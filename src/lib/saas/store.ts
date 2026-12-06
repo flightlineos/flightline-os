@@ -43,6 +43,7 @@ export type UserProfileRecord = {
 
 type SaasState = { organizations: SaasOrganization[]; members: UserProfileRecord[] };
 const STORE_PATH = path.join(process.cwd(), ".data", "saas_state.json");
+let memoryState: SaasState | null = null;
 
 const DEFAULT_STATE: SaasState = {
   organizations: [
@@ -114,26 +115,56 @@ const DEFAULT_STATE: SaasState = {
   ],
 };
 
+function isReadOnlyFsError(err: unknown): boolean {
+  const code = (err as { code?: string } | null)?.code;
+  return code === "EROFS" || code === "EACCES" || code === "EPERM";
+}
+
 function readState(): SaasState {
+  if (memoryState) return memoryState;
   try {
-    if (!fs.existsSync(STORE_PATH)) {
-      fs.mkdirSync(path.dirname(STORE_PATH), { recursive: true });
-      fs.writeFileSync(STORE_PATH, JSON.stringify(DEFAULT_STATE, null, 2));
-      return structuredClone(DEFAULT_STATE);
+    if (fs.existsSync(STORE_PATH)) {
+      memoryState = JSON.parse(fs.readFileSync(STORE_PATH, "utf8")) as SaasState;
+      return memoryState;
     }
-    return JSON.parse(fs.readFileSync(STORE_PATH, "utf8")) as SaasState;
-  } catch {
-    return structuredClone(DEFAULT_STATE);
+  } catch {}
+  memoryState = structuredClone(DEFAULT_STATE);
+  try {
+    fs.mkdirSync(path.dirname(STORE_PATH), { recursive: true });
+    fs.writeFileSync(STORE_PATH, JSON.stringify(memoryState, null, 2));
+  } catch (err) {
+    if (!isReadOnlyFsError(err)) throw err;
   }
+  return memoryState;
 }
 
 function writeState(state: SaasState): void {
-  fs.mkdirSync(path.dirname(STORE_PATH), { recursive: true });
-  fs.writeFileSync(STORE_PATH, JSON.stringify(state, null, 2));
+  memoryState = state;
+  try {
+    fs.mkdirSync(path.dirname(STORE_PATH), { recursive: true });
+    fs.writeFileSync(STORE_PATH, JSON.stringify(state, null, 2));
+  } catch (err) {
+    if (!isReadOnlyFsError(err)) throw err;
+  }
 }
 
 function priceCents(tier: PlanTier): number {
   return tier === "starter" ? 9900 : tier === "fleet" ? 34900 : 19900;
+}
+
+function mapOrgRow(r: Record<string, unknown>): SaasOrganization {
+  return {
+    id: String(r.id),
+    tenantKey: String(r.tenant_key),
+    name: String(r.name),
+    homeIcao: String(r.home_icao),
+    timezone: String(r.timezone),
+    planTier: (r.plan_tier as PlanTier) || "pro",
+    subscriptionStatus: (r.subscription_status as SubscriptionStatus) || "trialing",
+    monthlyPriceCents: Number(r.monthly_price_cents ?? 19900),
+    contactEmail: String(r.contact_email ?? ""),
+    createdAt: String(r.created_at ?? new Date().toISOString()),
+  };
 }
 
 export async function listOrganizations(): Promise<SaasOrganization[]> {
@@ -141,18 +172,7 @@ export async function listOrganizations(): Promise<SaasOrganization[]> {
     const svc = createServiceClient();
     const { data, error } = await svc.from("organizations").select("*").order("created_at", { ascending: false });
     if (!error && Array.isArray(data) && data.length > 0) {
-      return data.map((r) => ({
-        id: String(r.id),
-        tenantKey: String(r.tenant_key),
-        name: String(r.name),
-        homeIcao: String(r.home_icao),
-        timezone: String(r.timezone),
-        planTier: (r.plan_tier as PlanTier) || "pro",
-        subscriptionStatus: (r.subscription_status as SubscriptionStatus) || "trialing",
-        monthlyPriceCents: Number(r.monthly_price_cents ?? 19900),
-        contactEmail: String(r.contact_email ?? ""),
-        createdAt: String(r.created_at ?? new Date().toISOString()),
-      }));
+      return data.map((r) => mapOrgRow(r as Record<string, unknown>));
     }
   } catch {}
   return readState().organizations;
@@ -169,71 +189,83 @@ export async function createOrganizationClient(input: {
   const cleanName = input.name.trim();
   const cleanIcao = input.homeIcao.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4) || "KLSE";
   const slugBase = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 20) || "school";
-  const created: SaasOrganization = {
-    id: `org_${crypto.randomUUID()}`,
-    tenantKey: `org_${slugBase}_${crypto.randomBytes(2).toString("hex")}`,
-    name: cleanName,
-    homeIcao: cleanIcao,
-    timezone: input.timezone.trim() || "America/Chicago",
-    planTier: input.planTier,
-    subscriptionStatus: input.subscriptionStatus,
-    monthlyPriceCents: priceCents(input.planTier),
-    contactEmail: input.contactEmail.trim(),
-    createdAt: new Date().toISOString(),
-  };
-  try {
-    const svc = createServiceClient();
-    const { data, error } = await svc
-      .from("organizations")
-      .insert({
-        tenant_key: created.tenantKey,
-        name: created.name,
-        home_icao: created.homeIcao,
-        timezone: created.timezone,
-        plan_tier: created.planTier,
-        subscription_status: created.subscriptionStatus,
-        monthly_price_cents: created.monthlyPriceCents,
-        contact_email: created.contactEmail || null,
-      })
-      .select("*")
-      .single();
-    if (!error && data) return { ...created, id: String(data.id) };
-  } catch {}
-  const state = readState();
-  state.organizations.unshift(created);
-  writeState(state);
-  return created;
+  const tenantKey = `org_${slugBase}_${crypto.randomBytes(2).toString("hex")}`;
+  const monthlyPriceCents = priceCents(input.planTier);
+  const cleanTimezone = input.timezone.trim() || "America/Chicago";
+  const cleanEmail = input.contactEmail.trim();
+
+  const svc = createServiceClient();
+  const { data, error } = await svc
+    .from("organizations")
+    .insert({
+      tenant_key: tenantKey,
+      name: cleanName,
+      home_icao: cleanIcao,
+      timezone: cleanTimezone,
+      plan_tier: input.planTier,
+      subscription_status: input.subscriptionStatus,
+      monthly_price_cents: monthlyPriceCents,
+      contact_email: cleanEmail || null,
+    })
+    .select("*")
+    .single();
+
+  if (error || !data) {
+    throw new Error(`Failed to create organization in Supabase: ${error?.message ?? "unknown error"}`);
+  }
+
+  return mapOrgRow(data as Record<string, unknown>);
 }
 
 export async function updateOrganizationSubscription(
   orgId: string,
   patch: { planTier?: PlanTier; subscriptionStatus?: SubscriptionStatus }
 ): Promise<void> {
-  try {
-    const svc = createServiceClient();
-    const upd: Record<string, unknown> = {};
-    if (patch.planTier) {
-      upd.plan_tier = patch.planTier;
-      upd.monthly_price_cents = priceCents(patch.planTier);
-    }
-    if (patch.subscriptionStatus) upd.subscription_status = patch.subscriptionStatus;
-    if (Object.keys(upd).length > 0) await svc.from("organizations").update(upd).eq("id", orgId);
-  } catch {}
-  const state = readState();
-  state.organizations = state.organizations.map((o) =>
-    o.id !== orgId
-      ? o
-      : {
-          ...o,
-          planTier: patch.planTier ?? o.planTier,
-          monthlyPriceCents: patch.planTier ? priceCents(patch.planTier) : o.monthlyPriceCents,
-          subscriptionStatus: patch.subscriptionStatus ?? o.subscriptionStatus,
-        }
-  );
-  writeState(state);
+  const svc = createServiceClient();
+  const upd: Record<string, unknown> = {};
+  if (patch.planTier) {
+    upd.plan_tier = patch.planTier;
+    upd.monthly_price_cents = priceCents(patch.planTier);
+  }
+  if (patch.subscriptionStatus) upd.subscription_status = patch.subscriptionStatus;
+  if (Object.keys(upd).length > 0) {
+    const { error } = await svc.from("organizations").update(upd).eq("id", orgId);
+    if (error) throw new Error(`Failed to update organization subscription: ${error.message}`);
+  }
 }
 
 export async function listTeamMembers(organizationId?: string): Promise<UserProfileRecord[]> {
+  try {
+    const svc = createServiceClient();
+    let query = svc
+      .from("organization_members")
+      .select("id, organization_id, profile_id, role, status, profiles(*)");
+    if (organizationId) query = query.eq("organization_id", organizationId);
+    const { data, error } = await query;
+    if (!error && Array.isArray(data) && data.length > 0) {
+      return data.map((row) => {
+        const r = row as Record<string, unknown>;
+        const prof = (r.profiles ?? {}) as Record<string, unknown>;
+        return {
+          id: String(r.id),
+          organizationId: String(r.organization_id),
+          fullName: String(prof.full_name ?? ""),
+          email: String(prof.email ?? ""),
+          phoneE164: String(prof.phone_e164 ?? ""),
+          role: (r.role as AppRole) || "student",
+          status: (r.status as "active" | "suspended") || "active",
+          smsEnabled: Boolean(prof.sms_enabled ?? true),
+          calendarInvitesEnabled: Boolean(prof.calendar_invites_enabled ?? true),
+          certificateNumber: String(prof.certificate_number ?? ""),
+          medicalClass: prof.medical_class ? String(prof.medical_class) : undefined,
+          medicalExpiresAt: String(prof.medical_expires_at ?? ""),
+          medicalDocUrl: prof.medical_doc_path ? String(prof.medical_doc_path) : undefined,
+          driverLicenseExpiresAt: prof.driver_license_expires_at ? String(prof.driver_license_expires_at) : undefined,
+          driverLicenseDocUrl: prof.driver_license_doc_path ? String(prof.driver_license_doc_path) : undefined,
+        };
+      });
+    }
+  } catch {}
   const state = readState();
   if (!organizationId) return state.members;
   const filtered = state.members.filter((m) => m.organizationId === organizationId);
@@ -241,13 +273,67 @@ export async function listTeamMembers(organizationId?: string): Promise<UserProf
 }
 
 export async function createTeamMember(input: Omit<UserProfileRecord, "id" | "status">): Promise<UserProfileRecord> {
+  const cleanEmail = input.email.trim().toLowerCase();
+  const cleanName = input.fullName.trim();
+  const targetOrgId = input.organizationId || "org_default_001";
+
+  try {
+    const svc = createServiceClient();
+    const { data: prof, error: profErr } = await svc
+      .from("profiles")
+      .upsert(
+        {
+          full_name: cleanName,
+          email: cleanEmail,
+          phone_e164: input.phoneE164 || null,
+          sms_enabled: input.smsEnabled,
+          calendar_invites_enabled: input.calendarInvitesEnabled,
+          certificate_number: input.certificateNumber || null,
+          medical_class: input.medicalClass ?? null,
+          medical_expires_at: input.medicalExpiresAt || null,
+          medical_doc_path: input.medicalDocUrl ?? null,
+          driver_license_expires_at: input.driverLicenseExpiresAt || null,
+          driver_license_doc_path: input.driverLicenseDocUrl ?? null,
+        },
+        { onConflict: "email" }
+      )
+      .select("id")
+      .single();
+
+    if (!profErr && prof) {
+      const { data: mem, error: memErr } = await svc
+        .from("organization_members")
+        .upsert(
+          {
+            organization_id: targetOrgId,
+            profile_id: prof.id,
+            role: input.role,
+            status: "active",
+          },
+          { onConflict: "organization_id,profile_id" }
+        )
+        .select("id")
+        .single();
+      if (!memErr && mem) {
+        return {
+          ...input,
+          id: String(mem.id),
+          status: "active",
+          organizationId: targetOrgId,
+          fullName: cleanName,
+          email: cleanEmail,
+        };
+      }
+    }
+  } catch {}
+
   const record: UserProfileRecord = {
     ...input,
     id: `usr_${crypto.randomBytes(4).toString("hex")}`,
     status: "active",
-    organizationId: input.organizationId || "org_default_001",
-    fullName: input.fullName.trim(),
-    email: input.email.trim().toLowerCase(),
+    organizationId: targetOrgId,
+    fullName: cleanName,
+    email: cleanEmail,
   };
   const state = readState();
   state.members.unshift(record);
@@ -256,6 +342,15 @@ export async function createTeamMember(input: Omit<UserProfileRecord, "id" | "st
 }
 
 export async function toggleMemberStatus(memberId: string): Promise<void> {
+  try {
+    const svc = createServiceClient();
+    const { data: current } = await svc.from("organization_members").select("status").eq("id", memberId).single();
+    if (current) {
+      const nextStatus = current.status === "active" ? "suspended" : "active";
+      await svc.from("organization_members").update({ status: nextStatus }).eq("id", memberId);
+      return;
+    }
+  } catch {}
   const state = readState();
   state.members = state.members.map((m) =>
     m.id === memberId ? { ...m, status: m.status === "active" ? "suspended" : "active" } : m
@@ -264,6 +359,10 @@ export async function toggleMemberStatus(memberId: string): Promise<void> {
 }
 
 export async function removeTeamMember(memberId: string): Promise<void> {
+  try {
+    const svc = createServiceClient();
+    await svc.from("organization_members").delete().eq("id", memberId);
+  } catch {}
   const state = readState();
   state.members = state.members.filter((m) => m.id !== memberId);
   writeState(state);
