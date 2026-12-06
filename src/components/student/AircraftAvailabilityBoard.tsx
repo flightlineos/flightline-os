@@ -37,7 +37,7 @@ export default function AircraftAvailabilityBoard({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-lg font-bold text-ink">
-            <Plane className="h-5 w-5 text-accent" aria-hidden /> Aircraft Availability
+            <Plane className="h-5 w-5 text-emerald-400" aria-hidden /> Aircraft Availability
           </h2>
           <p className="text-xs text-ink-3">Tap any open green hour block to book that aircraft and time.</p>
         </div>
@@ -93,7 +93,7 @@ export default function AircraftAvailabilityBoard({
               onClick={() => setSelectedDate(d)}
               className={`whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                 active
-                  ? "border-accent bg-accent text-canvas"
+                  ? "border-emerald-500 bg-emerald-500 text-canvas"
                   : "border-line bg-panel-2 text-ink-2 hover:text-ink"
               }`}
             >

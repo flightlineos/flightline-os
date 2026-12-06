@@ -27,7 +27,7 @@ export default function SquawkFields({ drafts, onChange, disabled, max = 10, err
 
           <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Severity">
             {(["minor", "grounding"] as const).map((s) => (
-              <label key={s} className={`flex min-h-[48px] cursor-pointer items-center justify-center rounded-lg border text-sm font-semibold ${d.severity === s ? (s === "grounding" ? "border-red-700 bg-red-700 text-white" : "border-accent bg-accent text-canvas") : "border-line bg-panel text-ink"}`}>
+              <label key={s} className={`flex min-h-[48px] cursor-pointer items-center justify-center rounded-lg border text-sm font-semibold ${d.severity === s ? (s === "grounding" ? "border-red-700 bg-red-700 text-white" : "border-emerald-500 bg-emerald-500 text-canvas") : "border-line bg-panel text-ink"}`}>
                 <input type="radio" className="sr-only" name={`sev-${uid}-${i}`} checked={d.severity === s} onChange={() => patch(d.key, { severity: s })} />
                 {s === "minor" ? "Minor" : "Grounding"}
               </label>

@@ -34,7 +34,7 @@ function Card({ f, tz, nowMs, onCheckIn }: { f: MyFlight; tz: string; nowMs: num
       {f.status === "booked" && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {f.hasAircraft && <span className={`rounded-md px-2 py-1 text-xs font-bold uppercase ${style.chip}`}>{tone.label}</span>}
-          {f.weatherHold && <span className="inline-flex items-center gap-1 rounded-md bg-accent px-2 py-1 text-xs font-bold text-canvas"><Pause className="h-3 w-3" aria-hidden /> WEATHER HOLD</span>}
+          {f.weatherHold && <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500 px-2 py-1 text-xs font-bold text-canvas"><Pause className="h-3 w-3" aria-hidden /> WEATHER HOLD</span>}
         </div>
       )}
       {f.weatherHold && f.status === "booked" && <p className="mt-1 text-sm text-ink-2">Your school flagged this flight for weather. Watch for their message before you head out.</p>}
@@ -89,7 +89,7 @@ export default function MyFlightsClient({ data }: { data: MyFlightsData }) {
 
       <div className="flex items-center justify-between gap-2 pt-2">
         <h2 className="text-xl font-bold text-ink">My flights</h2>
-        <button type="button" onClick={() => openNewBooking()} className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-canvas"><CalendarPlus className="h-5 w-5" aria-hidden /> Book a flight</button>
+        <button type="button" onClick={() => openNewBooking()} className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-emerald-500 px-4 text-sm font-semibold text-canvas"><CalendarPlus className="h-5 w-5" aria-hidden /> Book a flight</button>
       </div>
 
       <section aria-label="Upcoming">

@@ -181,7 +181,7 @@ export function FlightCheckinCard({
           <button
             type="submit"
             disabled={isPending}
-            className="w-full rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 disabled:opacity-50"
+            className="w-full rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
           >
             {isPending ? "Saving..." : "Complete Check-In"}
           </button>

@@ -49,7 +49,7 @@ function ReportForm({ data, onDone }: { data: SquawkBoardData; onDone: () => voi
       <SquawkFields drafts={drafts} onChange={(n) => setDrafts(n.length ? n : [newDraft()])} disabled={pending} max={1} />
       {error && <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-sm font-medium text-red-300">{error}</p>}
       {notice && !error && <p role="status" className="rounded-lg bg-emerald-500/10 p-3 text-sm font-medium text-emerald-300">{notice}</p>}
-      <button type="submit" disabled={pending} className="inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 text-base font-bold text-canvas disabled:opacity-60">
+      <button type="submit" disabled={pending} className="inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 text-base font-bold text-canvas disabled:opacity-60">
         {pending && <Loader2 className="h-5 w-5 animate-spin" aria-hidden />} Submit squawk
       </button>
     </form>
@@ -71,7 +71,7 @@ export default function SquawkBoard({ data }: { data: SquawkBoardData }) {
 
       <div className="flex gap-2" role="group" aria-label="Filter">
         {(["open", "all"] as const).map((f) => (
-          <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`min-h-[48px] rounded-lg border px-4 text-sm font-semibold ${filter === f ? "border-accent bg-accent text-canvas" : "border-line bg-panel text-ink"}`}>{f === "open" ? "Open" : "All"}</button>
+          <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`min-h-[48px] rounded-lg border px-4 text-sm font-semibold ${filter === f ? "border-emerald-500 bg-emerald-500 text-canvas" : "border-line bg-panel text-ink"}`}>{f === "open" ? "Open" : "All"}</button>
         ))}
       </div>
       {error && <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-sm font-medium text-red-300">{error}</p>}

@@ -156,7 +156,7 @@ export default function ReservationModal({ data, state, onClose }: { data: Dispa
           <legend className={label}>Type{editing ? " (cancel and rebook to change)" : ""}</legend>
           <div className="grid grid-cols-4 gap-2">
             {TYPES.map((t) => (
-              <label key={t.value} className={`flex min-h-[48px] cursor-pointer items-center justify-center rounded-lg border text-sm font-semibold ${type === t.value ? "border-accent bg-accent text-canvas" : "border-line bg-panel text-ink"}`}>
+              <label key={t.value} className={`flex min-h-[48px] cursor-pointer items-center justify-center rounded-lg border text-sm font-semibold ${type === t.value ? "border-emerald-500 bg-emerald-500 text-canvas" : "border-line bg-panel text-ink"}`}>
                 <input type="radio" name="flightType" value={t.value} checked={type === t.value} onChange={() => setType(t.value)} className="sr-only" />
                 {t.text}
               </label>
@@ -247,7 +247,7 @@ export default function ReservationModal({ data, state, onClose }: { data: Dispa
         {serverError && <p role="alert" className="mt-3 rounded-lg bg-red-500/10 p-3 text-sm font-medium text-red-300">{serverError}</p>}
 
         <div className="mt-4 flex gap-2">
-          <button type="submit" disabled={pending} className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-4 text-base font-semibold text-canvas disabled:opacity-60">
+          <button type="submit" disabled={pending} className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 text-base font-semibold text-canvas disabled:opacity-60">
             {pending && <Loader2 className="h-5 w-5 animate-spin" aria-hidden />} {editing ? "Save changes" : "Book flight"}
           </button>
           <button type="button" onClick={onClose} className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-line px-4 text-base font-semibold">Cancel</button>

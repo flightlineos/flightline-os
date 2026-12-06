@@ -40,7 +40,7 @@ function BlockButton({ block, column, data, selected, onSelect }: { block: Block
       aria-pressed={selected}
       onClick={(e) => { e.stopPropagation(); onSelect(r.id); }}
       style={{ top: block.geometry.top, height: block.geometry.height }}
-      className={`absolute inset-x-1 overflow-hidden rounded-lg border-2 px-1.5 py-1 text-left text-xs leading-tight transition ${s.block} ${tone.partial ? "border-dashed" : ""} ${selected ? "ring-4 ring-accent/70" : "hover:brightness-125"} ${block.geometry.clippedTop ? "rounded-t-none" : ""} ${block.geometry.clippedBottom ? "rounded-b-none" : ""}`}
+      className={`absolute inset-x-1 overflow-hidden rounded-lg border-2 px-1.5 py-1 text-left text-xs leading-tight transition ${s.block} ${tone.partial ? "border-dashed" : ""} ${selected ? "ring-4 ring-emerald-500/70" : "hover:brightness-125"} ${block.geometry.clippedTop ? "rounded-t-none" : ""} ${block.geometry.clippedBottom ? "rounded-b-none" : ""}`}
     >
       <span className="flex items-center gap-1 font-semibold">
         <span className={`inline-flex h-4 items-center rounded-sm px-1 font-mono text-[10px] font-bold uppercase ${s.chip}`}>{tone.tone === "na" ? r.flightType : tone.tone === "done" ? "done" : tone.tone === "gray" ? "no wx" : tone.tone === "green" ? "ok" : tone.tone === "yellow" ? "marginal" : "exceeds"}</span>

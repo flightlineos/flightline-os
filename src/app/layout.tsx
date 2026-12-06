@@ -13,7 +13,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <body className="min-h-screen bg-canvas text-ink antialiased selection:bg-accent/30 selection:text-ink">
+      <body className="min-h-screen bg-canvas text-ink antialiased selection:bg-emerald-500/30 selection:text-ink">
         {children}
       </body>
     </html>

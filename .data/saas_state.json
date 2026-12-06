@@ -1,6 +1,18 @@
 {
   "organizations": [
     {
+      "id": "org_0805d128-911f-41dc-a208-d6ec75818c89",
+      "tenantKey": "org_driftless_flight_aca_33ba",
+      "name": "Driftless Flight Academy",
+      "homeIcao": "KLSE",
+      "timezone": "America/Chicago",
+      "planTier": "starter",
+      "subscriptionStatus": "trialing",
+      "monthlyPriceCents": 9900,
+      "contactEmail": "kelly@driftlessflight.example",
+      "createdAt": "2026-12-06T15:22:23.946Z"
+    },
+    {
       "id": "org_a60c75d7-bd52-491c-b77a-14d478187ca8",
       "tenantKey": "org_test_school_34bf",
       "name": "test school",
@@ -38,6 +50,19 @@
     }
   ],
   "members": [
+    {
+      "organizationId": "org_0805d128-911f-41dc-a208-d6ec75818c89",
+      "fullName": "Kelly Vance",
+      "email": "kelly@driftlessflight.example",
+      "phoneE164": "",
+      "role": "admin",
+      "smsEnabled": true,
+      "calendarInvitesEnabled": true,
+      "certificateNumber": "",
+      "medicalExpiresAt": "",
+      "id": "usr_01ed5f6a",
+      "status": "active"
+    },
     {
       "organizationId": "dev_location_001",
       "fullName": "Andrew Blexrud",

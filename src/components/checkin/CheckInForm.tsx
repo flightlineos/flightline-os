@@ -137,7 +137,7 @@ export default function CheckInForm({ target, timezone, mode, onFinished, onCanc
         ))}
         {uploading && <p className="flex items-center gap-2 text-sm text-ink-2"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Uploading photos…</p>}
         {failed && !uploading && <p className="text-sm text-amber-200">Some photos didn&apos;t upload. The check-in is saved; retry now or tell the school.</p>}
-        <button type="button" disabled={uploading} onClick={onFinished} className="inline-flex min-h-[56px] w-full items-center justify-center rounded-lg bg-accent px-4 text-base font-semibold text-canvas disabled:opacity-60">Done</button>
+        <button type="button" disabled={uploading} onClick={onFinished} className="inline-flex min-h-[56px] w-full items-center justify-center rounded-lg bg-emerald-500 px-4 text-base font-semibold text-canvas disabled:opacity-60">Done</button>
       </div>
     );
   }

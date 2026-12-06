@@ -7,7 +7,7 @@ import { AlertTriangle, CheckCircle2, Clock, Loader2, Plane, RotateCcw, Save, Wr
 import { updateAircraftMaintenance } from "@/lib/maintenance/actions";
 import type { MaintenanceAircraft, MaintenanceData } from "@/lib/maintenance/load";
 
-const field = "h-11 w-full rounded-lg border border-line bg-panel-2 px-3 font-mono text-sm tabular-nums text-ink focus:border-accent focus:outline-none disabled:opacity-60";
+const field = "h-11 w-full rounded-lg border border-line bg-panel-2 px-3 font-mono text-sm tabular-nums text-ink focus:border-emerald-500 focus:outline-none disabled:opacity-60";
 const lbl = "mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-3";
 
 function CountdownPill({ label, valueText, warn, overdue }: { label: string; valueText: string; warn: boolean; overdue: boolean }) {
@@ -67,7 +67,7 @@ function AircraftCard({ ac, canEdit }: { ac: MaintenanceAircraft; canEdit: boole
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3">
         <div>
           <div className="flex items-center gap-2.5">
-            <Plane className="h-5 w-5 text-accent" aria-hidden />
+            <Plane className="h-5 w-5 text-emerald-400" aria-hidden />
             <h2 className="font-mono text-lg font-bold tracking-wide text-ink">{ac.tail}</h2>
             <span className={`rounded-md border px-2 py-0.5 font-mono text-xs font-bold uppercase ${statusBadge}`}>{status}</span>
           </div>
@@ -89,7 +89,7 @@ function AircraftCard({ ac, canEdit }: { ac: MaintenanceAircraft; canEdit: boole
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label htmlFor={`status-${ac.id}`} className={lbl}>Airworthiness Status</label>
-          <select id={`status-${ac.id}`} disabled={!canEdit || pending} value={status} onChange={(e) => { setStatus(e.target.value as MaintenanceAircraft["status"]); setSavedMsg(null); }} className="h-11 w-full rounded-lg border border-line bg-panel-2 px-3 text-sm font-semibold text-ink focus:border-accent focus:outline-none disabled:opacity-60">
+          <select id={`status-${ac.id}`} disabled={!canEdit || pending} value={status} onChange={(e) => { setStatus(e.target.value as MaintenanceAircraft["status"]); setSavedMsg(null); }} className="h-11 w-full rounded-lg border border-line bg-panel-2 px-3 text-sm font-semibold text-ink focus:border-emerald-500 focus:outline-none disabled:opacity-60">
             <option value="available">Available</option>
             <option value="maintenance">In Maintenance</option>
             <option value="grounded">Grounded</option>
@@ -97,11 +97,11 @@ function AircraftCard({ ac, canEdit }: { ac: MaintenanceAircraft; canEdit: boole
         </div>
         <div className="sm:col-span-2 lg:col-span-2">
           <label htmlFor={`reason-${ac.id}`} className={lbl}>Grounded / Maintenance Note</label>
-          <input id={`reason-${ac.id}`} type="text" disabled={!canEdit || pending || status === "available"} placeholder={status === "available" ? "Cleared for flight" : "e.g. 100-hr inspection in progress"} value={status === "available" ? "" : groundedReason} onChange={(e) => { setGroundedReason(e.target.value); setSavedMsg(null); }} className="h-11 w-full rounded-lg border border-line bg-panel-2 px-3 text-sm text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none disabled:opacity-50" />
+          <input id={`reason-${ac.id}`} type="text" disabled={!canEdit || pending || status === "available"} placeholder={status === "available" ? "Cleared for flight" : "e.g. 100-hr inspection in progress"} value={status === "available" ? "" : groundedReason} onChange={(e) => { setGroundedReason(e.target.value); setSavedMsg(null); }} className="h-11 w-full rounded-lg border border-line bg-panel-2 px-3 text-sm text-ink placeholder:text-ink-3 focus:border-emerald-500 focus:outline-none disabled:opacity-50" />
         </div>
         <div className="flex items-end">
           <label className="flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg border border-line bg-panel-2 px-3 text-sm font-medium text-ink">
-            <input type="checkbox" disabled={!canEdit || pending} checked={isForHire} onChange={(e) => { setIsForHire(e.target.checked); setSavedMsg(null); }} className="h-4 w-4 accent-accent" />
+            <input type="checkbox" disabled={!canEdit || pending} checked={isForHire} onChange={(e) => { setIsForHire(e.target.checked); setSavedMsg(null); }} className="h-4 w-4 accent-emerald-500" />
             100-Hr Required (For Hire)
           </label>
         </div>
@@ -118,7 +118,7 @@ function AircraftCard({ ac, canEdit }: { ac: MaintenanceAircraft; canEdit: boole
           <div className="flex gap-2">
             <input id={`next100-${ac.id}`} type="number" step="0.1" disabled={!canEdit || pending || !isForHire} placeholder={isForHire ? "e.g. 1250.0" : "N/A"} value={next100} onChange={(e) => { setNext100(e.target.value); setSavedMsg(null); }} className={field} />
             {canEdit && isForHire && (
-              <button type="button" disabled={pending} onClick={() => { const b = Number.isFinite(parsedTach) ? parsedTach : ac.currentTach; setNext100((b + 100).toFixed(1)); setSavedMsg(null); }} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3 text-xs font-semibold text-ink hover:border-accent hover:text-accent disabled:opacity-50">
+              <button type="button" disabled={pending} onClick={() => { const b = Number.isFinite(parsedTach) ? parsedTach : ac.currentTach; setNext100((b + 100).toFixed(1)); setSavedMsg(null); }} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3 text-xs font-semibold text-ink hover:border-emerald-500 hover:text-emerald-400 disabled:opacity-50">
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden />+100.0h
               </button>
             )}
@@ -138,7 +138,7 @@ function AircraftCard({ ac, canEdit }: { ac: MaintenanceAircraft; canEdit: boole
         </div>
         {canEdit && (
           <div className="flex items-end justify-end">
-            <button type="submit" disabled={pending} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-bold text-canvas transition hover:brightness-110 disabled:opacity-60">
+            <button type="submit" disabled={pending} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 text-sm font-bold text-canvas transition hover:brightness-110 disabled:opacity-60">
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}Save {ac.tail}
             </button>
           </div>
@@ -156,7 +156,7 @@ export default function MaintenanceBoard({ data }: { data: MaintenanceData }) {
     <main className="mx-auto max-w-6xl space-y-4 p-3 md:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-ink"><Wrench className="h-5 w-5 text-accent" aria-hidden />Fleet Maintenance Setup</h1>
+          <h1 className="flex items-center gap-2 text-xl font-bold text-ink"><Wrench className="h-5 w-5 text-emerald-400" aria-hidden />Fleet Maintenance Setup</h1>
           <p className="text-sm text-ink-3">Track 100-hour tach thresholds, annual/ELT/transponder dates, and airworthiness status.</p>
         </div>
         <div className="flex items-center gap-2 text-xs text-ink-3">

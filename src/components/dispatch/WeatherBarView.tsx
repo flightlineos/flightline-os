@@ -50,15 +50,15 @@ export default function WeatherBarView({ stations, nowSec, allAirports = [], can
             <header className="flex flex-wrap items-center justify-between gap-2">
               {editing && canSwitchHome ? (
                 <form onSubmit={(e) => { e.preventDefault(); submitIcao(icaoDraft, airport.icao); }} className="flex flex-wrap items-center gap-1.5">
-                  <input autoFocus type="text" list="saved-home-airports" maxLength={4} aria-label="Home airport ICAO code" value={icaoDraft} disabled={isPending} onChange={(e) => setIcaoDraft(e.target.value.toUpperCase())} onKeyDown={(e) => { if (e.key === "Escape") { setEditing(false); setErrorMsg(null); } }} className="w-24 rounded-lg border border-accent bg-panel-2 px-2 py-0.5 font-mono text-base font-bold uppercase tracking-wide text-ink focus:outline-none disabled:opacity-50" />
+                  <input autoFocus type="text" list="saved-home-airports" maxLength={4} aria-label="Home airport ICAO code" value={icaoDraft} disabled={isPending} onChange={(e) => setIcaoDraft(e.target.value.toUpperCase())} onKeyDown={(e) => { if (e.key === "Escape") { setEditing(false); setErrorMsg(null); } }} className="w-24 rounded-lg border border-emerald-500 bg-panel-2 px-2 py-0.5 font-mono text-base font-bold uppercase tracking-wide text-ink focus:outline-none disabled:opacity-50" />
                   {selectableAirports.length > 1 && (<datalist id="saved-home-airports">{selectableAirports.map((a) => (<option key={a.id} value={a.icao} />))}</datalist>)}
-                  <button type="submit" disabled={isPending || !icaoDraft.trim()} className="rounded-lg bg-accent px-2.5 py-1 text-xs font-semibold text-canvas transition hover:brightness-110 disabled:opacity-50">{isPending ? "Saving..." : "Save"}</button>
+                  <button type="submit" disabled={isPending || !icaoDraft.trim()} className="rounded-lg bg-emerald-500 px-2.5 py-1 text-xs font-semibold text-canvas transition hover:brightness-110 disabled:opacity-50">{isPending ? "Saving..." : "Save"}</button>
                   <button type="button" disabled={isPending} onClick={() => { setEditing(false); setErrorMsg(null); }} className="rounded-lg border border-line px-2 py-1 text-xs font-medium text-ink-2 hover:text-ink disabled:opacity-50">Cancel</button>
                 </form>
               ) : (
                 <div className="flex items-center gap-2">
                   {canSwitchHome ? (
-                    <button type="button" onClick={() => startEditing(airport.icao)} title="Click to change home airport" className="group inline-flex items-center gap-1.5 rounded-lg px-1.5 py-0.5 -ml-1.5 font-mono text-base font-bold tracking-wide text-ink transition hover:bg-white/10 hover:text-accent"><span>{airport.icao}</span><Pencil className="h-3.5 w-3.5 text-ink-3 transition group-hover:text-accent" aria-hidden /></button>
+                    <button type="button" onClick={() => startEditing(airport.icao)} title="Click to change home airport" className="group inline-flex items-center gap-1.5 rounded-lg px-1.5 py-0.5 -ml-1.5 font-mono text-base font-bold tracking-wide text-ink transition hover:bg-white/10 hover:text-emerald-400"><span>{airport.icao}</span><Pencil className="h-3.5 w-3.5 text-ink-3 transition group-hover:text-emerald-400" aria-hidden /></button>
                   ) : (<h2 className="font-mono text-base font-bold tracking-wide text-ink">{airport.icao}</h2>)}
                   {airport.isHome && (<span className="rounded-sm border border-line px-1.5 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-2">Home</span>)}
                 </div>

@@ -80,7 +80,7 @@ export default function ReservationSheet({ data, reservation: r, onClose, onEdit
       <section aria-label="Weather" className="mt-4 rounded-lg border border-line p-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className={`rounded px-2 py-1 font-mono text-xs font-bold uppercase ${style.chip}`}>{tone.label}</span>
-          {r.weatherHold && <span className="inline-flex items-center gap-1 rounded bg-accent px-2 py-1 font-mono text-xs font-bold text-canvas"><Pause className="h-3 w-3" aria-hidden /> WEATHER HOLD</span>}
+          {r.weatherHold && <span className="inline-flex items-center gap-1 rounded bg-emerald-500 px-2 py-1 font-mono text-xs font-bold text-canvas"><Pause className="h-3 w-3" aria-hidden /> WEATHER HOLD</span>}
         </div>
 
         {r.weatherReasons.length > 0 ? (

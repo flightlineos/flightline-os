@@ -12,16 +12,19 @@ function safeNext(v: string | undefined): string {
 export default async function ConnectPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; role?: string }>;
 }) {
-  const { next } = await searchParams;
+  const { next, role } = await searchParams;
+  const portalRole = role === "student" ? "student" : "school";
+  const defaultNext = portalRole === "student" ? "/student" : "/dispatch";
   const allowedOrigins = [...DEFAULT_PARENT_ORIGINS, ...parseExtraOrigins(env().GHL_FRAME_ANCESTORS)];
   return (
     <GhlSessionBootstrap
       mode="gate"
+      role={portalRole}
       allowedOrigins={allowedOrigins}
-      next={safeNext(next)}
-      devLoginUrl={isDevAuthEnabled() ? "/api/dev/login?role=dispatcher" : null}
+      next={next ? safeNext(next) : defaultNext}
+      devLoginUrl={isDevAuthEnabled() ? (portalRole === "student" ? "/api/dev/login?role=student" : "/api/dev/login?role=dispatcher") : null}
     />
   );
 }

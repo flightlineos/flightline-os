@@ -257,7 +257,7 @@ export default function LocalWeatherMap() {
       const beacon = L.divIcon({
         className: "",
         html: `<div style="display:flex;align-items:center;gap:4px;transform:translate(-12px,-12px)">
-          <span style="width:14px;height:14px;border-radius:9999px;background:#38bdf8;border:2px solid #0b111a;box-shadow:0 0 14px #38bdf8"></span>
+          <span style="width:14px;height:14px;border-radius:9999px;background:#10b981;border:2px solid #0b111a;box-shadow:0 0 14px #10b981"></span>
           <span style="padding:2px 6px;border-radius:6px;background:rgba(11,17,26,0.88);border:1px solid rgba(255,255,255,0.25);color:#f8fafc;font-family:monospace;font-size:11px;font-weight:700">${icao}</span>
         </div>`,
         iconSize: [70, 24],
@@ -303,7 +303,7 @@ export default function LocalWeatherMap() {
       {/* Top-left Liquid Glass telemetry HUD */}
       <div className="liquid-glass-pill pointer-events-none absolute left-2.5 top-2.5 z-[500] flex flex-wrap items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs">
         <span className="inline-flex items-center gap-1 font-mono font-bold text-ink">
-          <CloudSun className="h-3.5 w-3.5 text-sky-400" aria-hidden />
+          <CloudSun className="h-3.5 w-3.5 text-emerald-400" aria-hidden />
           {activeCode}
         </span>
         {summary && (
@@ -365,7 +365,7 @@ export default function LocalWeatherMap() {
             <button
               type="submit"
               aria-label="Save home airport"
-              className="rounded-lg bg-sky-400/20 p-1 text-sky-300 hover:bg-sky-400/30"
+              className="rounded-lg bg-emerald-400/20 p-1 text-emerald-300 hover:bg-emerald-400/30"
             >
               <Check className="h-3.5 w-3.5" aria-hidden />
             </button>
@@ -390,7 +390,7 @@ export default function LocalWeatherMap() {
             }}
             className="liquid-glass-pill inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 font-mono text-[11px] font-semibold text-ink transition hover:brightness-110"
           >
-            <MapPin className="h-3.5 w-3.5 text-sky-400" aria-hidden />
+            <MapPin className="h-3.5 w-3.5 text-emerald-400" aria-hidden />
             Home: {homeIcao || activeCode}
           </button>
         )}

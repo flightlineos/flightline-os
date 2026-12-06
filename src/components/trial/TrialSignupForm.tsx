@@ -72,7 +72,7 @@ export default function TrialSignupForm() {
             placeholder="e.g. Gulf Coast Flight Academy"
             value={schoolName}
             onChange={(e) => setSchoolName(e.target.value)}
-            className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
+            className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-3 focus:border-emerald-500 focus:outline-none"
           />
         </div>
 
@@ -86,7 +86,7 @@ export default function TrialSignupForm() {
               placeholder="KLSE"
               value={homeIcao}
               onChange={(e) => setHomeIcao(e.target.value.toUpperCase())}
-              className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 font-mono text-sm uppercase text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
+              className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 font-mono text-sm uppercase text-ink placeholder:text-ink-3 focus:border-emerald-500 focus:outline-none"
             />
           </div>
           <div>
@@ -94,7 +94,7 @@ export default function TrialSignupForm() {
             <select
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
-              className="h-11 w-full rounded-xl border border-line bg-canvas px-3 text-sm text-ink focus:border-accent focus:outline-none"
+              className="h-11 w-full rounded-xl border border-line bg-canvas px-3 text-sm text-ink focus:border-emerald-500 focus:outline-none"
             >
               {TIMEZONES.map((tz) => (
                 <option key={tz.value} value={tz.value}>{tz.label}</option>
@@ -111,7 +111,7 @@ export default function TrialSignupForm() {
             placeholder="Chief CFI / Owner Name"
             value={ownerName}
             onChange={(e) => setOwnerName(e.target.value)}
-            className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
+            className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-3 focus:border-emerald-500 focus:outline-none"
           />
         </div>
 
@@ -123,7 +123,7 @@ export default function TrialSignupForm() {
             placeholder="you@flightschool.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
+            className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-3 focus:border-emerald-500 focus:outline-none"
           />
         </div>
       </div>

@@ -105,7 +105,7 @@ export default function UpcomingFlightsStrip({
                 type="button"
                 onClick={() => setShowAllDay(false)}
                 className={`rounded-lg px-2.5 py-1 font-semibold transition ${
-                  !showAllDay ? "bg-accent text-canvas" : "text-ink-2 hover:text-ink"
+                  !showAllDay ? "bg-emerald-500 text-canvas" : "text-ink-2 hover:text-ink"
                 }`}
               >
                 Upcoming
@@ -114,7 +114,7 @@ export default function UpcomingFlightsStrip({
                 type="button"
                 onClick={() => setShowAllDay(true)}
                 className={`rounded-lg px-2.5 py-1 font-semibold transition ${
-                  showAllDay ? "bg-accent text-canvas" : "text-ink-2 hover:text-ink"
+                  showAllDay ? "bg-emerald-500 text-canvas" : "text-ink-2 hover:text-ink"
                 }`}
               >
                 All Day ({sortedReservations.length})
@@ -129,7 +129,7 @@ export default function UpcomingFlightsStrip({
                 onClick={() => setOffset((prev) => Math.max(0, prev - 1))}
                 disabled={!canPrev}
                 aria-label="Previous flights"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-panel-2 text-ink transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-panel-2 text-ink transition hover:border-emerald-500 hover:text-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden />
               </button>
@@ -138,7 +138,7 @@ export default function UpcomingFlightsStrip({
                 onClick={() => setOffset((prev) => Math.min(maxOffset, prev + 1))}
                 disabled={!canNext}
                 aria-label="Next flights"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-panel-2 text-ink transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-panel-2 text-ink transition hover:border-emerald-500 hover:text-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden />
               </button>
@@ -165,11 +165,11 @@ export default function UpcomingFlightsStrip({
                 onClick={() => onSelect(r.id)}
                 className={`flex flex-col justify-between rounded-xl border-2 p-3 text-left transition hover:brightness-105 ${
                   toneStyle.block
-                } ${isSelected ? "ring-2 ring-accent ring-offset-2 ring-offset-panel" : ""}`}
+                } ${isSelected ? "ring-2 ring-emerald-500 ring-offset-2 ring-offset-panel" : ""}`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-1.5 font-mono text-sm font-bold text-ink">
-                    <Plane className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
+                    <Plane className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden />
                     <span>{r.tail ?? r.flightType.toUpperCase()}</span>
                   </div>
                   <span className="rounded bg-canvas/70 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-ink-2">

@@ -1,18 +1,19 @@
 import { Suspense } from "react";
 import { ExternalLink } from "lucide-react";
 import { redirect } from "next/navigation";
-import { requirePageSession } from "@/lib/session";
+import { readSession } from "@/lib/session";
 import { createTenantSupabaseClient } from "@/lib/supabase/tenant";
 import type { AirportLite } from "@/lib/dispatch/types";
 import { loadMyFlights } from "@/lib/student/load";
 import LocalWeatherMap from "@/components/dispatch/LocalWeatherMap";
 import WeatherBar, { WeatherBarSkeleton } from "@/components/dispatch/WeatherBar";
 import MyFlightsClient from "@/components/student/MyFlightsClient";
+import LandingPage from "@/components/LandingPage";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const session = await requirePageSession("/");
+  const session = await readSession(); if (!session) return <LandingPage />;
   if (session.userId === "dev-owner") redirect("/admin/clients");
   if (session.appRole !== "student") redirect("/dispatch");
 
@@ -49,7 +50,7 @@ export default async function Home() {
           href="https://aviationweather.gov"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-panel px-3 py-2 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-panel px-3 py-2 text-xs font-semibold text-ink transition-colors hover:border-emerald-500 hover:text-emerald-400"
         >
           <span>AviationWeather.gov</span>
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

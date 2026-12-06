@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, PlaneTakeoff, RefreshCw, ShieldAlert } from "lucide-react";
+import { Loader2, Plane, RefreshCw, ShieldAlert } from "lucide-react";
 import { originMatches } from "@/lib/ghl/origins";
 
 type Props = {
   /** "gate": full-screen handshake, then router.replace(next). "sync": invisible re-check on every load. */
   mode: "gate" | "sync";
+  role?: "student" | "school";
   allowedOrigins: string[];
   next?: string;
   devLoginUrl?: string | null;
@@ -24,7 +25,8 @@ const MESSAGES: Record<string, string> = {
   COOKIES_BLOCKED: "Your browser blocked the session cookie. Allow third-party cookies for this app and try again.",
 };
 
-export default function GhlSessionBootstrap({ mode, allowedOrigins, next = "/whoami", devLoginUrl }: Props) {
+export default function GhlSessionBootstrap({ mode,
+  role = "school", allowedOrigins, next = "/whoami", devLoginUrl }: Props) {
   const router = useRouter();
   const [status, setStatus] = useState<Status>("connecting");
   const [message, setMessage] = useState("");
@@ -113,8 +115,8 @@ export default function GhlSessionBootstrap({ mode, allowedOrigins, next = "/who
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-canvas p-6 text-ink">
       <div className="w-full max-w-sm space-y-6 text-center">
-        <PlaneTakeoff className="mx-auto h-10 w-10 text-sky-400" aria-hidden />
-        <h1 className="text-xl font-semibold">FlightLine OS</h1>
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-400"><Plane className="h-6 w-6" aria-hidden /></span>
+        <div className="space-y-1"><h1 className="text-xl font-semibold">FlightLine OS</h1><p className="font-mono text-xs font-bold uppercase tracking-wider text-emerald-400">{role === "student" ? "Student Pilot Portal" : "School & Dispatch Portal"}</p></div>
 
         {status === "connecting" && (
           <p className="flex items-center justify-center gap-2 text-ink-2">
@@ -124,14 +126,17 @@ export default function GhlSessionBootstrap({ mode, allowedOrigins, next = "/who
 
         {status === "not_embedded" && (
           <div className="space-y-4">
-            <p className="text-ink-2">Open FlightLine from the custom menu inside GoHighLevel.</p>
+            <p className="text-sm text-ink-2">{role === "student" ? "Sign in to view your upcoming flights, weather minimums, and pre-flight check-in." : "Sign in to manage fleet dispatch, aircraft squawks, and instructor schedules."}</p>
             {devLoginUrl && (
+              <div className="space-y-3">
               <a
                 href={devLoginUrl}
-                className="flex min-h-[48px] items-center justify-center rounded-lg bg-accent px-4 font-semibold text-canvas"
+                className="flex min-h-[48px] items-center justify-center rounded-lg bg-emerald-500 px-4 font-semibold text-canvas"
               >
-                Dev login
+                {role === "student" ? "Continue as Student" : "Continue as School / Dispatcher"}
               </a>
+            <div className="flex items-center justify-center gap-4 pt-1 text-xs text-ink-3"><a href={role === "student" ? "/connect?role=school&next=%2Fdispatch" : "/connect?role=student&next=%2Fstudent"} className="hover:text-ink underline">{role === "student" ? "Switch to School Sign In" : "Switch to Student Sign In"}</a><span>•</span><a href="/" className="hover:text-ink underline">Back to Home</a></div>
+              </div>
             )}
           </div>
         )}
@@ -144,7 +149,7 @@ export default function GhlSessionBootstrap({ mode, allowedOrigins, next = "/who
             <button
               type="button"
               onClick={() => setAttempt((a) => a + 1)}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 font-semibold text-canvas"
+              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 font-semibold text-canvas"
             >
               <RefreshCw className="h-5 w-5" aria-hidden /> Try again
             </button>

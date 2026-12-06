@@ -38,7 +38,7 @@ export const TONE_STYLES: Record<Tone, { block: string; chip: string }> = {
   yellow: { block: "bg-amber-400/15 border-amber-400 text-ink", chip: "bg-amber-400 text-canvas" },
   red: { block: "bg-red-500/15 border-red-500 text-ink", chip: "bg-red-500 text-canvas" },
   gray: { block: "bg-ink-3/20 border-ink-3 text-ink", chip: "bg-ink-3 text-canvas" },
-  na: { block: "bg-sky-400/10 border-sky-400/60 text-ink", chip: "bg-sky-400 text-canvas" },
+  na: { block: "bg-emerald-400/10 border-emerald-400/60 text-ink", chip: "bg-emerald-400 text-canvas" },
   done: { block: "bg-panel border-line text-ink-3", chip: "bg-line text-ink-2" },
 };
 

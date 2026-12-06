@@ -114,7 +114,7 @@ export default function TeamManager({
         className="liquid-glass space-y-4 rounded-2xl p-4"
       >
         <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <UserPlus className="h-4 w-4 text-accent" /> Add Person
+          <UserPlus className="h-4 w-4 text-emerald-400" /> Add Person
         </h2>
 
         <div role="radiogroup" aria-label="Role" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -127,7 +127,7 @@ export default function TeamManager({
               onClick={() => setRole(r.value)}
               className={
                 role === r.value
-                  ? "flex min-h-[48px] flex-col items-start justify-center rounded-xl border border-accent bg-accent/15 px-3 py-2 text-left text-ink transition"
+                  ? "flex min-h-[48px] flex-col items-start justify-center rounded-xl border border-emerald-500 bg-emerald-500/15 px-3 py-2 text-left text-ink transition"
                   : "flex min-h-[48px] flex-col items-start justify-center rounded-xl border border-line bg-panel-2/70 px-3 py-2 text-left text-ink-2 transition hover:text-ink"
               }
             >
@@ -158,8 +158,8 @@ export default function TeamManager({
                 </select>
                 <input type="date" value={medicalExpiresAt} onChange={(e) => setMedicalExpiresAt(e.target.value)} className="liquid-glass-pill h-11 flex-1 rounded-xl px-2 font-mono text-xs text-ink" />
               </div>
-              <label className="flex min-h-[40px] cursor-pointer items-center justify-between gap-2 rounded-xl border border-dashed border-line bg-canvas/60 px-3 py-1.5 text-xs text-ink-2 hover:border-accent">
-                <span className="flex items-center gap-1.5 truncate"><Upload className="h-3.5 w-3.5 text-accent" /> {medicalFile ? medicalFile.name : "Upload Medical"}</span>
+              <label className="flex min-h-[40px] cursor-pointer items-center justify-between gap-2 rounded-xl border border-dashed border-line bg-canvas/60 px-3 py-1.5 text-xs text-ink-2 hover:border-emerald-500">
+                <span className="flex items-center gap-1.5 truncate"><Upload className="h-3.5 w-3.5 text-emerald-400" /> {medicalFile ? medicalFile.name : "Upload Medical"}</span>
                 {medicalFile && <CheckCircle2 className="h-4 w-4 text-emerald-400" />}
                 <input type="file" accept=".pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => setMedicalFile(e.target.files?.[0] ?? null)} />
               </label>
@@ -168,8 +168,8 @@ export default function TeamManager({
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-ink-2">Driver&apos;s License</label>
               <input type="date" value={driverLicenseExpiresAt} onChange={(e) => setDriverLicenseExpiresAt(e.target.value)} className="liquid-glass-pill h-11 w-full rounded-xl px-3 font-mono text-xs text-ink" />
-              <label className="flex min-h-[40px] cursor-pointer items-center justify-between gap-2 rounded-xl border border-dashed border-line bg-canvas/60 px-3 py-1.5 text-xs text-ink-2 hover:border-accent">
-                <span className="flex items-center gap-1.5 truncate"><IdCard className="h-3.5 w-3.5 text-accent" /> {licenseFile ? licenseFile.name : "Upload Driver's License"}</span>
+              <label className="flex min-h-[40px] cursor-pointer items-center justify-between gap-2 rounded-xl border border-dashed border-line bg-canvas/60 px-3 py-1.5 text-xs text-ink-2 hover:border-emerald-500">
+                <span className="flex items-center gap-1.5 truncate"><IdCard className="h-3.5 w-3.5 text-emerald-400" /> {licenseFile ? licenseFile.name : "Upload Driver's License"}</span>
                 {licenseFile && <CheckCircle2 className="h-4 w-4 text-emerald-400" />}
                 <input type="file" accept=".pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => setLicenseFile(e.target.files?.[0] ?? null)} />
               </label>
@@ -181,10 +181,10 @@ export default function TeamManager({
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <label className="liquid-glass-pill flex h-10 cursor-pointer items-center gap-2 rounded-xl px-3 text-xs text-ink-2"><input type="checkbox" checked={smsEnabled} onChange={(e) => setSmsEnabled(e.target.checked)} /> <Bell className="h-3.5 w-3.5 text-sky-400" /> SMS</label>
+            <label className="liquid-glass-pill flex h-10 cursor-pointer items-center gap-2 rounded-xl px-3 text-xs text-ink-2"><input type="checkbox" checked={smsEnabled} onChange={(e) => setSmsEnabled(e.target.checked)} /> <Bell className="h-3.5 w-3.5 text-emerald-400" /> SMS</label>
             <label className="liquid-glass-pill flex h-10 cursor-pointer items-center gap-2 rounded-xl px-3 text-xs text-ink-2"><input type="checkbox" checked={calendarInvitesEnabled} onChange={(e) => setCalendarInvitesEnabled(e.target.checked)} /> <Calendar className="h-3.5 w-3.5 text-emerald-400" /> .ics</label>
           </div>
-          <button type="submit" disabled={pending} className="h-11 rounded-xl bg-accent px-5 text-sm font-bold text-canvas disabled:opacity-50">
+          <button type="submit" disabled={pending} className="h-11 rounded-xl bg-emerald-500 px-5 text-sm font-bold text-canvas disabled:opacity-50">
             {pending ? "Saving..." : "Add Person"}
           </button>
         </div>
@@ -192,7 +192,7 @@ export default function TeamManager({
 
       <div className="flex flex-wrap gap-2">
         {(["all", "student", "cfi", "dispatcher", "admin"] as const).map((f) => (
-          <button key={f} type="button" onClick={() => setFilter(f)} className={filter === f ? "rounded-xl border border-accent bg-accent px-3 py-1.5 text-xs font-semibold capitalize text-canvas" : "rounded-xl border border-line bg-panel px-3 py-1.5 text-xs font-semibold capitalize text-ink-2"}>
+          <button key={f} type="button" onClick={() => setFilter(f)} className={filter === f ? "rounded-xl border border-emerald-500 bg-emerald-500 px-3 py-1.5 text-xs font-semibold capitalize text-canvas" : "rounded-xl border border-line bg-panel px-3 py-1.5 text-xs font-semibold capitalize text-ink-2"}>
             {f === "all" ? `All (${initialMembers.length})` : f === "cfi" ? "CFIs" : `${f}s`}
           </button>
         ))}
@@ -204,7 +204,7 @@ export default function TeamManager({
             <div>
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-base font-semibold text-ink">{m.fullName}</h3>
-                <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] uppercase text-sky-300">{m.role}</span>
+                <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] uppercase text-emerald-300">{m.role}</span>
               </div>
               <p className="mt-1 text-xs text-ink-2">{m.email}</p>
               {m.phoneE164 && <p className="mt-1 flex items-center gap-1.5 font-mono text-xs text-ink-3"><Phone className="h-3 w-3 text-emerald-400" /> {m.phoneE164}</p>}
@@ -216,7 +216,7 @@ export default function TeamManager({
               {(m.medicalDocUrl || m.driverLicenseDocUrl) && (
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   {m.medicalDocUrl && <a href={m.medicalDocUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[11px] font-semibold text-emerald-200"><ShieldCheck className="h-3.5 w-3.5" /> Medical on file</a>}
-                  {m.driverLicenseDocUrl && <a href={m.driverLicenseDocUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2 py-1 text-[11px] font-semibold text-sky-200"><FileText className="h-3.5 w-3.5" /> Driver&apos;s license</a>}
+                  {m.driverLicenseDocUrl && <a href={m.driverLicenseDocUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[11px] font-semibold text-emerald-200"><FileText className="h-3.5 w-3.5" /> Driver&apos;s license</a>}
                 </div>
               )}
             </div>

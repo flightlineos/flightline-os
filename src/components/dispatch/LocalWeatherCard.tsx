@@ -66,11 +66,11 @@ export default function LocalWeatherCard() {
   const old = s.ageMinutes > 90;
 
   return (
-    <article className="min-w-[17rem] shrink-0 snap-start liquid-glass rounded-2xl border-sky-400/35 p-3.5 transition hover:border-sky-300/50">
+    <article className="min-w-[17rem] shrink-0 snap-start liquid-glass rounded-2xl border-emerald-400/35 p-3.5 transition hover:border-emerald-300/50">
       <header className="flex items-center justify-between gap-2">
         <h2 className="font-mono text-base font-bold tracking-wide text-ink">
           {airport.icao}
-          <span className="ml-2 rounded-sm border border-accent/40 bg-accent/10 px-1.5 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider text-accent">
+          <span className="ml-2 rounded-sm border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
             Local{data.distanceNm !== null ? ` · ${data.distanceNm} NM` : ""}
           </span>
         </h2>
