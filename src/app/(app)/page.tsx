@@ -1,0 +1,82 @@
+import { Suspense } from "react";
+import { ExternalLink } from "lucide-react";
+import { redirect } from "next/navigation";
+import { requirePageSession } from "@/lib/session";
+import { createTenantSupabaseClient } from "@/lib/supabase/tenant";
+import type { AirportLite } from "@/lib/dispatch/types";
+import { loadMyFlights } from "@/lib/student/load";
+import LocalWeatherMap from "@/components/dispatch/LocalWeatherMap";
+import WeatherBar, { WeatherBarSkeleton } from "@/components/dispatch/WeatherBar";
+import MyFlightsClient from "@/components/student/MyFlightsClient";
+
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const session = await requirePageSession("/");
+  if (session.userId === "dev-owner") redirect("/admin/clients");
+  if (session.appRole !== "student") redirect("/dispatch");
+
+  const { supabase, locationId } = await createTenantSupabaseClient();
+  const [{ data: rows }, flightsData] = await Promise.all([
+    supabase
+      .from("airports")
+      .select("id, icao_airport_code, name, primary_runway_heading, is_home_base")
+      .eq("ghl_location_id", locationId)
+      .order("is_home_base", { ascending: false }),
+    loadMyFlights(supabase, locationId, session.userId),
+  ]);
+
+  const airports: AirportLite[] = (rows ?? []).map((a) => {
+    const hdg = typeof a.primary_runway_heading === "number" ? a.primary_runway_heading : null;
+    return {
+      id: String(a.id),
+      icao: String(a.icao_airport_code),
+      name: (a.name as string | null) ?? null,
+      runwayHeadings: hdg !== null ? [hdg] : [],
+      magneticVariationDeg: 0,
+      isHome: Boolean(a.is_home_base),
+    };
+  });
+
+  return (
+    <main className="mx-auto max-w-[110rem] space-y-4 p-3 md:p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-ink">Flight Briefing &amp; Reservations</h1>
+          <p className="text-sm text-ink-3">Check live METAR/TAF conditions and book or manage your upcoming flights.</p>
+        </div>
+        <a
+          href="https://aviationweather.gov"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-panel px-3 py-2 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+        >
+          <span>AviationWeather.gov</span>
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <LocalWeatherMap />
+        </div>
+        <div className="lg:col-span-7">
+          <Suspense fallback={<WeatherBarSkeleton />}>
+            <WeatherBar airports={airports} />
+          </Suspense>
+        </div>
+      </div>
+
+      {flightsData ? (
+        <div className="[&>main]:max-w-none [&>main]:p-0">
+          <MyFlightsClient data={flightsData} />
+        </div>
+      ) : (
+        <section className="rounded-xl border border-line bg-panel p-4">
+          <h2 className="text-base font-semibold text-ink">Student profile not linked</h2>
+          <p className="mt-1 text-sm text-ink-3">Ask your flight school to add your student profile so you can book and manage flights here.</p>
+        </section>
+      )}
+    </main>
+  );
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "chk_mx27kakq",
+    "completedAt": "2026-11-29T19:04:23.690Z",
+    "reservationId": "res_local_01",
+    "organizationId": "org_test_school_34bf",
+    "tailNumber": "N172SP",
+    "hobbsDelta": 1.4,
+    "tachDelta": 1.2,
+    "tachEnd": 919.4,
+    "hoursUntil100Hr": 5.6,
+    "maintenanceAlert": "DUE_SOON"
+  }
+]

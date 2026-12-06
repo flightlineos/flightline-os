@@ -1,0 +1,84 @@
+@import "leaflet/dist/leaflet.css";
+/* FlightLine OS: EFB visual system (Tailwind CSS v4).
+   Tokens are the only place colors are defined; components use bg-canvas / bg-panel / text-ink ... classes.
+   Tailwind v3 project? Use compat-tailwind-v3/ instead (same tokens, config-file based). */
+@import "tailwindcss";
+
+@theme {
+  /* surfaces */
+  --color-canvas: #0B111A;   /* app background */
+  --color-panel: #111927;    /* cards, bars, grid */
+  --color-panel-2: #162032;  /* elevated: sheets, modals, insets */
+  --color-line: #243247;     /* 1px hairlines */
+  /* text */
+  --color-ink: #F1F5F9;      /* primary */
+  --color-ink-2: #94A3B8;    /* secondary */
+  --color-ink-3: #64748B;    /* muted */
+  /* interactive accent (selection, focus, primary buttons) */
+  --color-accent: #38BDF8;
+  /* FAA flight categories */
+  --color-vfr: #10B981;
+  --color-mvfr: #3B82F6;
+  --color-ifr: #EF4444;
+  --color-lifr: #D946EF;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+@layer base {
+  :root { color-scheme: dark; }
+  *, ::before, ::after { border-color: var(--color-line); }
+  html { background-color: var(--color-canvas); -webkit-text-size-adjust: 100%; }
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::placeholder { color: var(--color-ink-3); opacity: 1; }
+  ::selection { background: color-mix(in srgb, var(--color-accent) 35%, transparent); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  /* thin, dark scrollbars for the schedule grid and weather bar */
+  * { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 9999px; border: 2px solid var(--color-canvas); }
+  ::-webkit-scrollbar-corner { background: transparent; }
+  /* native date/time pickers and <select> popups stay dark */
+  input, select, textarea { color-scheme: dark; }
+  input[type="date"], input[type="time"] { font-variant-numeric: tabular-nums; }
+  summary { list-style-position: inside; }
+}
+
+/* Schedule grid hairlines (hour solid, half-hour faint) and the "aircraft unavailable" hatch. */
+@utility efb-hours {
+  background-image:
+    repeating-linear-gradient(to bottom, var(--color-line) 0, var(--color-line) 1px, transparent 1px, transparent var(--hour-px, 64px)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--hour-px, 64px) / 2 - 1px), color-mix(in srgb, var(--color-line) 45%, transparent) calc(var(--hour-px, 64px) / 2 - 1px), color-mix(in srgb, var(--color-line) 45%, transparent) calc(var(--hour-px, 64px) / 2), transparent calc(var(--hour-px, 64px) / 2), transparent var(--hour-px, 64px));
+}
+@utility efb-hatch {
+  background-image: repeating-linear-gradient(135deg, rgb(239 68 68 / 0.16) 0, rgb(239 68 68 / 0.16) 8px, transparent 8px, transparent 16px);
+}
+
+@utility liquid-glass {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.025) 48%, rgba(15, 23, 36, 0.65) 100%);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.26), inset 0 0 20px 0 rgba(255, 255, 255, 0.02), 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+}
+@utility liquid-glass-pill {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.03) 100%);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.25), 0 4px 16px -4px rgba(0, 0, 0, 0.45);
+}
+@utility liquid-glass-canvas {
+  background-color: var(--color-canvas);
+  background-image:
+    radial-gradient(ellipse 80% 45% at 18% -5%, rgba(56, 189, 248, 0.16), transparent 60%),
+    radial-gradient(ellipse 65% 40% at 85% 5%, rgba(16, 185, 129, 0.11), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 50% 100%, rgba(59, 130, 246, 0.09), transparent 65%);
+}

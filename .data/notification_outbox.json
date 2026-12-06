@@ -1,0 +1,78 @@
+[
+  {
+    "timestamp": "2026-11-29T21:34:28.503Z",
+    "channel": "calendar_email",
+    "event": "CANCELED",
+    "to": "andrewblex@gmail.com",
+    "recipient": "Andrew Blexrud",
+    "subject": "dual · a848d74a-6073-4666-8d4f-069d72f3538b (KLSE)",
+    "body": "La Crosse Aero & Dispatch: Canceled dual in a848d74a-6073-4666-8d4f-069d72f3538b at KLSE (2026-11-30 15:00Z-17:00Z).",
+    "deliveredViaProvider": false
+  },
+  {
+    "timestamp": "2026-11-29T21:34:28.503Z",
+    "channel": "sms",
+    "event": "CANCELED",
+    "to": "16085712951",
+    "recipient": "Andrew Blexrud",
+    "body": "La Crosse Aero & Dispatch: Canceled dual in a848d74a-6073-4666-8d4f-069d72f3538b at KLSE (2026-11-30 15:00Z-17:00Z).",
+    "deliveredViaProvider": false
+  },
+  {
+    "timestamp": "2026-11-29T21:34:21.554Z",
+    "channel": "calendar_email",
+    "event": "CANCELED",
+    "to": "andrewblex@gmail.com",
+    "recipient": "Andrew Blexrud",
+    "subject": "dual · a848d74a-6073-4666-8d4f-069d72f3538b (KLSE)",
+    "body": "La Crosse Aero & Dispatch: Canceled dual in a848d74a-6073-4666-8d4f-069d72f3538b at KLSE (2026-12-09 15:00Z-17:00Z).",
+    "deliveredViaProvider": false
+  },
+  {
+    "timestamp": "2026-11-29T21:34:21.554Z",
+    "channel": "sms",
+    "event": "CANCELED",
+    "to": "16085712951",
+    "recipient": "Andrew Blexrud",
+    "body": "La Crosse Aero & Dispatch: Canceled dual in a848d74a-6073-4666-8d4f-069d72f3538b at KLSE (2026-12-09 15:00Z-17:00Z).",
+    "deliveredViaProvider": false
+  },
+  {
+    "timestamp": "2026-11-29T20:00:16.399Z",
+    "channel": "calendar_email",
+    "event": "BOOKED",
+    "to": "andrewblex@gmail.com",
+    "recipient": "Andrew Blexrud",
+    "subject": "dual · a848d74a-6073-4666-8d4f-069d72f3538b (KLSE)",
+    "body": "La Crosse Aero & Dispatch: Confirmed dual in a848d74a-6073-4666-8d4f-069d72f3538b at KLSE (2026-12-09 15:00Z-17:00Z).",
+    "deliveredViaProvider": false
+  },
+  {
+    "timestamp": "2026-11-29T20:00:16.399Z",
+    "channel": "sms",
+    "event": "BOOKED",
+    "to": "16085712951",
+    "recipient": "Andrew Blexrud",
+    "body": "La Crosse Aero & Dispatch: Confirmed dual in a848d74a-6073-4666-8d4f-069d72f3538b at KLSE (2026-12-09 15:00Z-17:00Z).",
+    "deliveredViaProvider": false
+  },
+  {
+    "timestamp": "2026-11-29T19:33:48.755Z",
+    "channel": "calendar_email",
+    "event": "BOOKED",
+    "to": "andrewblex@gmail.com",
+    "recipient": "Andrew Blexrud",
+    "subject": "dual · a848d74a-6073-4666-8d4f-069d72f3538b (KLSE)",
+    "body": "La Crosse Aero & Dispatch: Confirmed dual in a848d74a-6073-4666-8d4f-069d72f3538b at KLSE (2026-11-30 15:00Z-17:00Z).",
+    "deliveredViaProvider": false
+  },
+  {
+    "timestamp": "2026-11-29T19:33:48.755Z",
+    "channel": "sms",
+    "event": "BOOKED",
+    "to": "16085712951",
+    "recipient": "Andrew Blexrud",
+    "body": "La Crosse Aero & Dispatch: Confirmed dual in a848d74a-6073-4666-8d4f-069d72f3538b at KLSE (2026-11-30 15:00Z-17:00Z).",
+    "deliveredViaProvider": false
+  }
+]

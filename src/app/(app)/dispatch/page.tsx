@@ -1,0 +1,44 @@
+import { Suspense } from "react";
+import { requirePageSession } from "@/lib/session";
+import { createTenantSupabaseClient } from "@/lib/supabase/tenant";
+import { loadDispatchData } from "@/lib/dispatch/load";
+import DayNav from "@/components/dispatch/DayNav";
+import DispatchClient from "@/components/dispatch/DispatchClient";
+import WeatherBar, { WeatherBarSkeleton } from "@/components/dispatch/WeatherBar";
+import LocalWeatherMap from "@/components/dispatch/LocalWeatherMap";
+import { FlightCheckinCard } from "@/components/dispatch/FlightCheckinCard";
+import { listFlightCheckins } from "@/lib/flightline/checkin";
+
+export const dynamic = "force-dynamic";
+
+export default async function DispatchPage({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
+  const session = await requirePageSession("/dispatch");
+  if (session.appRole === "student") {
+    return (
+      <main className="mx-auto max-w-md p-6">
+        <h1 className="text-xl font-semibold text-ink">Dispatch is for staff</h1>
+        <p className="mt-2 text-ink-2">Ask your school to schedule or change flights for you.</p>
+      </main>
+    );
+  }
+  const { date } = await searchParams;
+  const { supabase, locationId } = await createTenantSupabaseClient();
+  const data = await loadDispatchData(supabase, locationId, date, session.appRole);
+  return (
+    <main className="mx-auto max-w-[110rem] space-y-3 p-3 md:p-4">
+      <DayNav date={data.date} timezone={data.timezone} />
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <LocalWeatherMap />
+        </div>
+        <div className="lg:col-span-7">
+          <Suspense fallback={<WeatherBarSkeleton />}>
+            <WeatherBar airports={data.airports} canSwitchHome={session.appRole === "admin" || session.appRole === "dispatcher"} />
+          </Suspense>
+        </div>
+      </div>
+      <DispatchClient data={data} />
+      <FlightCheckinCard organizationId={locationId} initialRecords={listFlightCheckins(locationId)} />
+    </main>
+  );
+}
