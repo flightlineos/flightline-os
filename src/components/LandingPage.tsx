@@ -66,7 +66,7 @@ export default function LandingPage() {
           <div className="liquid-glass rounded-3xl p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-bold text-vfr">VFR • 10SM CLR • WIND 180@08KT</span>
-              <span className="text-xs font-semibold text-emerald-400">Live Dispatch and Airworthiness Board</span>
+              <span className="text-xs font-semibold text-emerald-400">Live Dispatch and Airworthiness Board</span></div><div className="mb-4 overflow-hidden rounded-2xl border border-line bg-canvas/70"><LocalWeatherMap /></div><div className="hidden">
             </div>
             
             
@@ -127,38 +127,6 @@ export default function LandingPage() {
           </div>
         </div>
       </div></section>
-      
-      <section id="weather-map" className="border-b border-line py-16 sm:py-24">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-vfr">Live Sectional &amp; METAR Map</span>
-              <h2 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">Pan &amp; Drag Live Airport Weather</h2>
-              <p className="mt-2 max-w-2xl text-sm text-ink-2">Drag the map or pick a home airport to inspect live flight categories, radar, and nearby stations.</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {PRESET_AIRPORTS.slice(0, 5).map((ap) => (
-                <button
-                  key={ap.code}
-                  type="button"
-                  onClick={() => {
-                    try { window.localStorage.setItem("flightline_home_icao", ap.code); } catch {}
-                    setIcao(ap.code);
-                    setAirportInput(ap.code);
-                    setMapKey((k) => k + 1);
-                  }}
-                  className={`rounded-xl border px-3 py-1.5 font-mono text-xs font-bold transition ${icao === ap.code ? "border-emerald-400 bg-emerald-500/20 text-vfr" : "border-line bg-panel text-ink-2 hover:border-emerald-400/40 hover:text-ink"}`}
-                >
-                  {ap.code}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="overflow-hidden rounded-3xl border border-line bg-panel p-2 sm:p-3">
-            <LocalWeatherMap key={`${icao}-${mapKey}`} />
-          </div>
-        </div>
-      </section>
 
       <section id="compare" className="border-b border-line py-16 sm:py-24"><div className="mx-auto max-w-5xl px-4 sm:px-6"><div className="text-center"><span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-vfr">Side-by-Side Comparison</span><h2 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">Why Flight Schools Switch to FlightLine OS</h2><p className="mx-auto mt-2 max-w-2xl text-sm text-ink-2">Stop paying per-tail software taxes or fighting cluttered legacy menus just to dispatch a trainer.</p></div><div className="mt-10 overflow-x-auto rounded-2xl border border-line bg-panel"><table className="w-full min-w-[680px] border-collapse text-left text-sm"><thead><tr className="border-b border-line bg-panel-2 text-xs uppercase tracking-wider"><th className="px-5 py-4 font-bold text-ink-3">Feature</th><th className="bg-emerald-500/10 px-5 py-4 font-extrabold text-vfr">FlightLine OS</th><th className="px-5 py-4 font-bold text-ink-2">Flight Schedule Pro</th><th className="px-5 py-4 font-bold text-ink-2">Flight Circle</th></tr></thead><tbody className="divide-y divide-line text-ink-2"><tr><td className="px-5 py-4 font-semibold text-ink">Pricing Structure</td><td className="bg-emerald-500/5 px-5 py-4 font-bold text-ink">$99/mo flat (6 mos), then $149/mo — unlimited fleet &amp; staff</td><td className="px-5 py-4">Custom quote; modular hubs &amp; per-aircraft tiers</td><td className="px-5 py-4">$10/mo per aircraft or simulator</td></tr><tr><td className="px-5 py-4 font-semibold text-ink">Per-Plane Growth Penalty</td><td className="bg-emerald-500/5 px-5 py-4 font-bold text-vfr">$0 — add trainers anytime</td><td className="px-5 py-4">Increases with fleet &amp; hub add-ons</td><td className="px-5 py-4">+$10/mo for every plane or sim added</td></tr><tr><td className="px-5 py-4 font-semibold text-ink">Squawk &amp; Grounding Lock</td><td className="bg-emerald-500/5 px-5 py-4 font-bold text-ink">1-tap squawk auto-locks aircraft from dispatch</td><td className="px-5 py-4">Maintenance hub &amp; squawk tracking</td><td className="px-5 py-4">Squawk manager &amp; reminders</td></tr><tr><td className="px-5 py-4 font-semibold text-ink">Hobbs, Tach &amp; 100-Hr Rollups</td><td className="bg-emerald-500/5 px-5 py-4 font-bold text-ink">Automatic meter validation &amp; countdown alerts</td><td className="px-5 py-4">Real-time usage &amp; mismatch alerts</td><td className="px-5 py-4">Maintenance interval reminders</td></tr><tr><td className="px-5 py-4 font-semibold text-ink">Live Weather on Dispatch</td><td className="bg-emerald-500/5 px-5 py-4 font-bold text-ink">Built-in METAR/TAF &amp; personal minimums check</td><td className="px-5 py-4">Separate weather / dispatch checks</td><td className="px-5 py-4">Basic scheduling &amp; club dispatch</td></tr><tr><td className="px-5 py-4 font-semibold text-ink">Onboarding &amp; UX</td><td className="bg-emerald-500/5 px-5 py-4 font-bold text-ink">Clean single-screen EFB workflow; live in minutes</td><td className="px-5 py-4">Guided enterprise onboarding; steeper learning curve</td><td className="px-5 py-4">Lightweight club scheduling interface</td></tr></tbody></table></div></div></section>
       <section id="pricing" className="border-b border-line py-16 sm:py-24">
