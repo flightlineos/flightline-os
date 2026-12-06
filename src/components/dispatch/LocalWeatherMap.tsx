@@ -52,7 +52,7 @@ const CAT_HEX: Record<FlightCategory, string> = {
   UNKNOWN: "#94a3b8",
 };
 
-export default function LocalWeatherMap({ hideAirportControls = false }: { hideAirportControls?: boolean }) {
+export default function LocalWeatherMap({ icao: externalIcao, hideAirportControls = false }: { icao?: string; hideAirportControls?: boolean }) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<LeafletMapLike | null>(null);
   const markerRef = useRef<LeafletMarkerLike | null>(null);
@@ -297,7 +297,7 @@ export default function LocalWeatherMap({ hideAirportControls = false }: { hideA
   const activeCode = data?.station?.airport?.icao ?? (homeIcao || "LOCAL");
 
   return (
-    <div className="liquid-glass relative h-44 w-full overflow-hidden rounded-2xl lg:h-full lg:min-h-[11rem]">
+    <div className="liquid-glass relative h-72 w-full overflow-hidden rounded-2xl sm:h-80">
       <div ref={mapContainerRef} className="h-full w-full" />
 
       {/* Top-left Liquid Glass telemetry HUD */}

@@ -66,13 +66,12 @@ export default function LandingPage() {
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <div className="liquid-glass rounded-3xl p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-bold text-vfr">VFR • 10SM CLR • WIND 180@08KT</span>
-              <span className="text-xs font-semibold text-emerald-400">Live Dispatch and Airworthiness Board</span></div>
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-bold text-vfr">VFR • 10SM CLR • WIND 180@08KT</span></div>
             <div className="mt-4 rounded-2xl border border-line bg-canvas/95 p-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                  <span className="font-mono text-xs font-bold uppercase text-ink">On-Page Live Weather Feed</span>
+                  <span className="font-mono text-xs font-bold uppercase text-ink">Live Weather Feed</span><span className="font-mono text-[10px] font-normal text-ink-3">aviationweather.gov</span>
                   <span className="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-vfr">{wx.station} • {wx.flightCategory}</span>
                   {wxLoading && <span className="font-mono text-[11px] text-ink-3">Updating...</span>}
                 </div>
@@ -96,10 +95,7 @@ export default function LandingPage() {
                 <div className="rounded-xl border border-line bg-panel/70 px-3 py-2"><span className="text-ink-3">TEMP / DEW: </span><strong className="text-ink">{wx.tempDew}</strong></div>
               </div>
             </div>
-            <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-canvas/70">
-              <LocalWeatherMap key={`${icao}-${mapKey}`} hideAirportControls />
-            </div><div className="mb-4 overflow-hidden rounded-2xl border border-line bg-canvas/70"><LocalWeatherMap /></div><div className="hidden">
-            </div>
+            <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-canvas/70"><LocalWeatherMap icao={icao} hideAirportControls /></div>
             
             
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
