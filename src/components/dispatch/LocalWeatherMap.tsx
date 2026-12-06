@@ -287,6 +287,15 @@ export default function LocalWeatherMap({ icao: externalIcao, hideAirportControl
   }, [data, homeIcao, fetchViewportAirports, cancelClose]);
 
   useEffect(() => {
+    if (!externalIcao) return;
+    const clean = externalIcao.trim().toUpperCase();
+    if (!clean) return;
+    try { window.localStorage.setItem(STORAGE_KEY, clean); } catch {}
+    setHomeIcao(clean);
+    setEditingHome(false);
+  }, [externalIcao]);
+
+  useEffect(() => {
     if (radarLayerRef.current) {
       radarLayerRef.current.setOpacity(radarOn ? 0.62 : 0);
     }
