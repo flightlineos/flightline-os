@@ -306,7 +306,7 @@ export default function LocalWeatherMap({ icao: externalIcao, hideAirportControl
   const activeCode = data?.station?.airport?.icao ?? (homeIcao || "LOCAL");
 
   return (
-    <div className="liquid-glass relative h-72 w-full overflow-hidden rounded-2xl sm:h-80">
+    <div className="liquid-glass relative h-48 w-full overflow-hidden rounded-2xl sm:h-56">
       <div ref={mapContainerRef} className="h-full w-full" />
 
       {/* Top-left Liquid Glass telemetry HUD */}
