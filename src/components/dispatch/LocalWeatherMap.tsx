@@ -52,7 +52,7 @@ const CAT_HEX: Record<FlightCategory, string> = {
   UNKNOWN: "#94a3b8",
 };
 
-export default function LocalWeatherMap() {
+export default function LocalWeatherMap({ hideAirportControls = false }: { hideAirportControls?: boolean }) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<LeafletMapLike | null>(null);
   const markerRef = useRef<LeafletMarkerLike | null>(null);

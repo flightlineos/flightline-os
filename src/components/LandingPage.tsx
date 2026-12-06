@@ -31,6 +31,7 @@ export default function LandingPage() {
   const [airportInput, setAirportInput] = useState("KLSE");
   const [wxLoading, setWxLoading] = useState(false);
   const [wxError, setWxError] = useState("");
+  useEffect(() => { try { window.localStorage.setItem("flightline_home_icao", icao); setMapKey((k) => k + 1); } catch {} }, [icao]);
   const [wx, setWx] = useState({ station: "KLSE", flightCategory: "VFR", rawMetar: "KLSE 062153Z 21008KT 10SM FEW045 SCT120 06/M04 A3012 RMK AO2", wind: "210° @ 8 kt", visibility: "10 SM", ceiling: "FEW045 / SCT120", tempDew: "6°C / -4°C" });
   const PRESET_AIRPORTS = [{ code: "KLSE", label: "KLSE — La Crosse, WI" },{ code: "KRST", label: "KRST — Rochester, MN" },{ code: "KMSN", label: "KMSN — Madison, WI" },{ code: "KOSH", label: "KOSH — Oshkosh, WI" },{ code: "KAPA", label: "KAPA — Centennial, CO" },{ code: "KDVT", label: "KDVT — Deer Valley, AZ" },{ code: "KFXE", label: "KFXE — Ft Lauderdale, FL" },{ code: "KPAO", label: "KPAO — Palo Alto, CA" }];
   const normalizeCode = (r: string) => { const c = r.trim().toUpperCase().replace(/[^A-Z0-9]/g, ""); return c.length === 3 && /^[A-Z]{3}$/.test(c) ? "K" + c : c.slice(0, 4); };
@@ -66,11 +67,42 @@ export default function LandingPage() {
           <div className="liquid-glass rounded-3xl p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-bold text-vfr">VFR • 10SM CLR • WIND 180@08KT</span>
-              <span className="text-xs font-semibold text-emerald-400">Live Dispatch and Airworthiness Board</span></div><div className="mb-4 overflow-hidden rounded-2xl border border-line bg-canvas/70"><LocalWeatherMap /></div><div className="hidden">
+              <span className="text-xs font-semibold text-emerald-400">Live Dispatch and Airworthiness Board</span></div>
+            <div className="mt-4 rounded-2xl border border-line bg-canvas/95 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                  <span className="font-mono text-xs font-bold uppercase text-ink">On-Page Live Weather Feed</span>
+                  <span className="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-vfr">{wx.station} • {wx.flightCategory}</span>
+                  {wxLoading && <span className="font-mono text-[11px] text-ink-3">Updating...</span>}
+                </div>
+                <form onSubmit={(e) => { e.preventDefault(); const n = normalizeCode(airportInput); if (n.length >= 3) { setAirportInput(n); setIcao(n); } else setWxError("Enter a 3- or 4-letter airport code"); }} className="flex flex-wrap items-center gap-2">
+                  <select aria-label="Choose airport" value={PRESET_AIRPORTS.some((a) => a.code === icao) ? icao : ""} onChange={(e) => { if (e.target.value) { setAirportInput(e.target.value); setIcao(e.target.value); } }} className="rounded-lg border border-line bg-panel px-2.5 py-1.5 font-mono text-xs font-semibold text-ink">
+                    <option value="" disabled>Select Airport...</option>
+                    {PRESET_AIRPORTS.map((a) => <option key={a.code} value={a.code}>{a.label}</option>)}
+                  </select>
+                  <div className="flex items-center overflow-hidden rounded-lg border border-line bg-panel">
+                    <input type="text" list="landing-airport-list" maxLength={4} value={airportInput} onChange={(e) => setAirportInput(e.target.value.toUpperCase())} placeholder="ICAO (KORD)" className="w-28 bg-transparent px-2.5 py-1.5 font-mono text-xs font-bold uppercase text-ink focus:outline-none" />
+                    <datalist id="landing-airport-list">{PRESET_AIRPORTS.map((a) => <option key={a.code} value={a.code}>{a.label}</option>)}</datalist>
+                    <button type="submit" className="border-l border-line bg-emerald-500/20 px-2.5 py-1.5 font-mono text-xs font-bold text-vfr hover:bg-emerald-500/30">Load</button>
+                  </div>
+                </form>
+              </div>
+              {wxError && <p className="mt-2 font-mono text-xs text-ifr">{wxError}</p>}
+              <p className="mt-3 rounded-xl border border-line bg-panel px-3 py-2 font-mono text-xs text-ink-2">{wx.rawMetar}</p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-3 font-mono text-xs">
+                <div className="rounded-xl border border-line bg-panel/70 px-3 py-2"><span className="text-ink-3">WIND: </span><strong className="text-ink">{wx.wind}</strong></div>
+                <div className="rounded-xl border border-line bg-panel/70 px-3 py-2"><span className="text-ink-3">VIS / CLG: </span><strong className="text-ink">{wx.visibility} • {wx.ceiling}</strong></div>
+                <div className="rounded-xl border border-line bg-panel/70 px-3 py-2"><span className="text-ink-3">TEMP / DEW: </span><strong className="text-ink">{wx.tempDew}</strong></div>
+              </div>
+            </div>
+            <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-canvas/70">
+              <LocalWeatherMap key={`${icao}-${mapKey}`} hideAirportControls />
+            </div><div className="mb-4 overflow-hidden rounded-2xl border border-line bg-canvas/70"><LocalWeatherMap /></div><div className="hidden">
             </div>
             
             
-            <div className="mt-4 rounded-2xl border border-line bg-canvas/95 p-4"><div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3"><div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-emerald-400" /><span className="font-mono text-xs font-bold uppercase text-ink">On-Page Live Weather Feed</span><span className="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-vfr">{wx.station} • {wx.flightCategory}</span>{wxLoading && <span className="font-mono text-[11px] text-ink-3">Updating...</span>}</div><form onSubmit={(e) => { e.preventDefault(); const n = normalizeCode(airportInput); if (n.length >= 3) { setAirportInput(n); setIcao(n); } else setWxError("Enter a 3- or 4-letter airport code"); }} className="flex flex-wrap items-center gap-2"><select aria-label="Choose airport" value={PRESET_AIRPORTS.some(a => a.code === icao) ? icao : ""} onChange={(e) => { if (e.target.value) { setAirportInput(e.target.value); setIcao(e.target.value); } }} className="rounded-lg border border-line bg-panel px-2.5 py-1.5 font-mono text-xs font-semibold text-ink"><option value="" disabled>Select Airport...</option>{PRESET_AIRPORTS.map(a => <option key={a.code} value={a.code}>{a.label}</option>)}</select><div className="flex items-center overflow-hidden rounded-lg border border-line bg-panel"><input type="text" list="landing-airport-list" maxLength={4} value={airportInput} onChange={(e) => setAirportInput(e.target.value.toUpperCase())} placeholder="ICAO (KORD)" className="w-28 bg-transparent px-2.5 py-1.5 font-mono text-xs font-bold uppercase text-ink focus:outline-none" /><datalist id="landing-airport-list">{PRESET_AIRPORTS.map(a => <option key={a.code} value={a.code}>{a.label}</option>)}</datalist><button type="submit" className="border-l border-line bg-emerald-500/20 px-2.5 py-1.5 font-mono text-xs font-bold text-vfr hover:bg-emerald-500/30">Load</button></div></form></div>{wxError && <p className="mt-2 font-mono text-xs text-ifr">{wxError}</p>}<p className="mt-3 rounded-xl border border-line bg-panel px-3 py-2 font-mono text-xs text-ink-2">{wx.rawMetar}</p><div className="mt-3 grid gap-2 sm:grid-cols-3 font-mono text-xs"><div className="rounded-xl border border-line bg-panel/70 px-3 py-2"><span className="text-ink-3">WIND: </span><strong className="text-ink">{wx.wind}</strong></div><div className="rounded-xl border border-line bg-panel/70 px-3 py-2"><span className="text-ink-3">VIS / CLG: </span><strong className="text-ink">{wx.visibility} • {wx.ceiling}</strong></div><div className="rounded-xl border border-line bg-panel/70 px-3 py-2"><span className="text-ink-3">TEMP / DEW: </span><strong className="text-ink">{wx.tempDew}</strong></div></div></div><div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
               <div className="rounded-2xl border border-line bg-panel p-4"><div className="flex justify-between"><span className="font-mono font-bold text-ink">N172FL</span><span className="text-xs font-bold text-vfr">READY</span></div><p className="mt-1 text-xs text-ink-2">Cessna 172S • 100-Hr: 42.6 hrs left</p></div>
               <div className="rounded-2xl border border-line bg-panel p-4"><div className="flex justify-between"><span className="font-mono font-bold text-ink">N28PA</span><span className="text-xs font-bold text-emerald-400">IN FLIGHT</span></div><p className="mt-1 text-xs text-ink-2">Piper Archer • Dual Instruction</p></div>
               <div className="rounded-2xl border border-ifr/40 bg-panel p-4"><div className="flex justify-between"><span className="font-mono font-bold text-ink">N940DA</span><span className="text-xs font-bold text-ifr">GROUNDED</span></div><p className="mt-1 text-xs text-ifr">Squawk Locked: Left mag drop 175 RPM</p></div>
