@@ -31,7 +31,25 @@ function verifyStripeSignature(rawBody: string, signatureHeader: string | null, 
 
 function parsePlanTier(raw: unknown): PlanTier | undefined {
   if (typeof raw !== "string") return undefined;
+  if (raw === "flat") return "starter";
   return (VALID_TIERS as string[]).includes(raw) ? (raw as PlanTier) : undefined;
+}
+
+function mapStripeSubStatus(raw: unknown): SubscriptionStatus | undefined {
+  switch (raw) {
+    case "trialing":
+      return "trialing";
+    case "active":
+      return "active";
+    case "past_due":
+    case "unpaid":
+      return "past_due";
+    case "canceled":
+    case "incomplete_expired":
+      return "canceled";
+    default:
+      return undefined;
+  }
 }
 
 export async function POST(req: Request) {
@@ -52,6 +70,9 @@ export async function POST(req: Request) {
     data?: {
       object?: {
         id?: string;
+        status?: string;
+        payment_status?: string;
+        trial_end?: number | null;
         customer?: string;
         metadata?: Record<string, string | undefined>;
         subscription_details?: { metadata?: Record<string, string | undefined> };
@@ -77,6 +98,12 @@ export async function POST(req: Request) {
   let nextStatus: SubscriptionStatus | undefined;
   switch (event.type) {
     case "checkout.session.completed":
+      nextStatus = obj?.payment_status === "no_payment_required" ? "trialing" : "active";
+      break;
+    case "customer.subscription.created":
+    case "customer.subscription.updated":
+      nextStatus = mapStripeSubStatus(obj?.status) ?? (obj?.trial_end ? "trialing" : "active");
+      break;
     case "invoice.paid":
       nextStatus = "active";
       break;
