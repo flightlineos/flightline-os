@@ -1,0 +1,152 @@
+"use client";
+
+import { useState } from "react";
+import { ArrowRight, CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
+
+const TIMEZONES = [
+  { value: "America/New_York", label: "Eastern (ET)" },
+  { value: "America/Chicago", label: "Central (CT)" },
+  { value: "America/Denver", label: "Mountain (MT)" },
+  { value: "America/Phoenix", label: "Arizona (MST)" },
+  { value: "America/Los_Angeles", label: "Pacific (PT)" },
+  { value: "America/Anchorage", label: "Alaska (AKT)" },
+  { value: "Pacific/Honolulu", label: "Hawaii (HST)" },
+];
+
+export default function TrialSignupForm() {
+  const [schoolName, setSchoolName] = useState("");
+  const [homeIcao, setHomeIcao] = useState("");
+  const [timezone, setTimezone] = useState("America/Chicago");
+  const [ownerName, setOwnerName] = useState("");
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await fetch("/api/trial/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ schoolName, homeIcao, timezone, ownerName, email }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string; checkoutUrl?: string };
+      if (!res.ok || !data.ok || !data.checkoutUrl) {
+        setError(data.error || "Could not start your trial. Please try again.");
+        setLoading(false);
+        return;
+      }
+      window.location.href = data.checkoutUrl;
+    } catch {
+      setError("Network error starting trial. Please try again.");
+      setLoading(false);
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-line bg-panel p-6 shadow-xl">
+      <div>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> 14-Day Free Trial - No Per-Aircraft Fees
+        </span>
+        <h2 className="mt-3 text-xl font-bold text-ink">Set up your flight school in 2 minutes</h2>
+        <p className="mt-1 text-sm text-ink-3">
+          Free for 14 days, then <span className="font-semibold text-ink">$99/mo</span> for your first 6 months ($149/mo flat rate after). Cancel anytime.
+        </p>
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-200">
+          {error}
+        </div>
+      )}
+
+      <div className="space-y-3">
+        <div>
+          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-3">Flight School or Club Name</label>
+          <input
+            type="text"
+            required
+            placeholder="e.g. Gulf Coast Flight Academy"
+            value={schoolName}
+            onChange={(e) => setSchoolName(e.target.value)}
+            className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-3">Home Airport (ICAO)</label>
+            <input
+              type="text"
+              required
+              maxLength={4}
+              placeholder="KLSE"
+              value={homeIcao}
+              onChange={(e) => setHomeIcao(e.target.value.toUpperCase())}
+              className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 font-mono text-sm uppercase text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-3">Local Timezone</label>
+            <select
+              value={timezone}
+              onChange={(e) => setTimezone(e.target.value)}
+              className="h-11 w-full rounded-xl border border-line bg-canvas px-3 text-sm text-ink focus:border-accent focus:outline-none"
+            >
+              {TIMEZONES.map((tz) => (
+                <option key={tz.value} value={tz.value}>{tz.label}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-3">Your Full Name</label>
+          <input
+            type="text"
+            required
+            placeholder="Chief CFI / Owner Name"
+            value={ownerName}
+            onChange={(e) => setOwnerName(e.target.value)}
+            className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-3">Work Email</label>
+          <input
+            type="email"
+            required
+            placeholder="you@flightschool.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        disabled={loading}
+        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-base font-bold text-white transition hover:bg-emerald-500 disabled:opacity-60"
+      >
+        {loading ? (
+          <>
+            <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> Setting up your trial...
+          </>
+        ) : (
+          <>
+            Start 14-Day Free Trial <ArrowRight className="h-5 w-5" aria-hidden />
+          </>
+        )}
+      </button>
+
+      <p className="flex items-center justify-center gap-1.5 text-center text-xs text-ink-3">
+        <ShieldCheck className="h-4 w-4 text-emerald-400" aria-hidden /> Unlimited aircraft, CFIs and students included.
+      </p>
+    </form>
+  );
+}
