@@ -16,6 +16,7 @@ const MetarRaw = z
     wgst: z.number().nullish(),
     visib: z.union([z.number(), z.string()]).nullish(),
     clouds: z.array(Cloud).nullish(),
+    cover: z.string().nullish(),
     vertVis: z.number().nullish(),
     wxString: z.string().nullish(),
   })
@@ -57,7 +58,7 @@ export function normalizeMetars(body: unknown): Metar[] {
     const p = MetarRaw.safeParse(item);
     if (!p.success || !p.data.obsTime) continue;
     const m = p.data;
-    const sky = ceilingFromClouds(m.clouds as { cover?: string; base?: number }[] | undefined, m.vertVis);
+    const sky = ceilingFromClouds(m.clouds as { cover?: string; base?: number }[] | undefined, m.vertVis, m.cover);
     out.push({
       icao: m.icaoId.toUpperCase(),
       obsTime: m.obsTime as number,

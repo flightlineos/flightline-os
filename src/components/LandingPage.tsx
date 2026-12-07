@@ -1,8 +1,8 @@
 "use client";
 
-import LocalWeatherMap from "@/components/dispatch/LocalWeatherMap";
+import LocalWeatherMap, { type LocalPayload } from "@/components/dispatch/LocalWeatherMap";
 import { toLandingWeather, type LandingWeather } from "@/lib/weather/landing";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, CalendarCheck, Check, CheckCircle2, ClipboardCheck, CloudSun, Gauge, Plane, ShieldCheck, Sparkles, Wrench, X } from "lucide-react";
 
@@ -36,30 +36,31 @@ export default function LandingPage() {
     return () => document.removeEventListener("mousedown", onDocClick);
   }, []);
   const [icao, setIcao] = useState("KLSE");
-  const [mapKey, setMapKey] = useState(0);
   const [airportInput, setAirportInput] = useState("KLSE");
-  const [wxLoading, setWxLoading] = useState(false);
+  const [wxLoading, setWxLoading] = useState(true);
   const [wxError, setWxError] = useState("");
-  useEffect(() => { try { window.localStorage.setItem("flightline_home_icao", icao); setMapKey((k) => k + 1); } catch {} }, [icao]);
   const [wx, setWx] = useState<LandingWeather | null>(null);
   const PRESET_AIRPORTS = [{ code: "KLSE", label: "KLSE — La Crosse, WI" },{ code: "KRST", label: "KRST — Rochester, MN" },{ code: "KMSN", label: "KMSN — Madison, WI" },{ code: "KOSH", label: "KOSH — Oshkosh, WI" },{ code: "KAPA", label: "KAPA — Centennial, CO" },{ code: "KDVT", label: "KDVT — Deer Valley, AZ" },{ code: "KFXE", label: "KFXE — Ft Lauderdale, FL" },{ code: "KPAO", label: "KPAO — Palo Alto, CA" }];
   const normalizeCode = (r: string) => { const c = r.trim().toUpperCase().replace(/[^A-Z0-9]/g, ""); return c.length === 3 && /^[A-Z]{3}$/.test(c) ? "K" + c : c.slice(0, 4); };
-  useEffect(() => {
-    let active = true;
-    setWxLoading(true);
-    setWxError("");
-    fetch(`/api/weather/local?icao=${encodeURIComponent(icao)}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null)
-      .then((body) => {
-        if (!active) return;
-        setWx(toLandingWeather(icao, body));
-        setWxLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [icao]);
+  // One picker drives everything: the map fetches the weather once and hands it back here,
+  // so the text and the map always show the same airport and observation.
+  const selectAirport = useCallback(
+    (code: string) => {
+      setWxError("");
+      setAirportInput(code);
+      if (code === icao) return;
+      setWxLoading(true);
+      setIcao(code);
+    },
+    [icao]
+  );
+  const handleWeather = useCallback(
+    (payload: LocalPayload | null) => {
+      setWx(toLandingWeather(icao, payload));
+      setWxLoading(false);
+    },
+    [icao]
+  );
 
   return (
     <div className="min-h-screen text-ink">
@@ -89,18 +90,16 @@ export default function LandingPage() {
       <section className="border-b border-line py-14">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <div className="liquid-glass rounded-3xl p-4 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-bold text-vfr">VFR • 10SM CLR • WIND 180@08KT</span></div>
-            <div className="mt-4 rounded-2xl border border-line bg-canvas/95 p-4">
+            <div className="rounded-2xl border border-line bg-canvas/95 p-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-emerald-400" />
                   <span className="font-mono text-xs font-bold uppercase text-ink">Live Weather Feed</span><span className="font-mono text-[10px] font-normal text-ink-3">aviationweather.gov</span>
                   {wx && <span className={`rounded-md border border-line bg-panel px-2 py-0.5 font-mono text-[11px] font-bold ${CATEGORY_TEXT[wx.flightCategory]}`}>{wx.station} • {wx.flightCategory}</span>}
-                  {wxLoading && <span className="font-mono text-[11px] text-ink-3">Updating...</span>}
+                  {wxLoading && <span className="font-mono text-[11px] text-ink-3">Updating…</span>}
                 </div>
-                <form onSubmit={(e) => { e.preventDefault(); const n = normalizeCode(airportInput); if (n.length >= 3) { setAirportInput(n); setIcao(n); } else setWxError("Enter a 3- or 4-letter airport code"); }} className="flex flex-wrap items-center gap-2">
-                  <select aria-label="Choose airport" value={PRESET_AIRPORTS.some((a) => a.code === icao) ? icao : ""} onChange={(e) => { if (e.target.value) { setAirportInput(e.target.value); setIcao(e.target.value); } }} className="rounded-lg border border-line bg-panel px-2.5 py-1.5 font-mono text-xs font-semibold text-ink">
+                <form onSubmit={(e) => { e.preventDefault(); const n = normalizeCode(airportInput); if (n.length >= 3) selectAirport(n); else setWxError("Enter a 3- or 4-letter airport code"); }} className="flex flex-wrap items-center gap-2">
+                  <select aria-label="Choose airport" value={PRESET_AIRPORTS.some((a) => a.code === icao) ? icao : ""} onChange={(e) => { if (e.target.value) selectAirport(e.target.value); }} className="rounded-lg border border-line bg-panel px-2.5 py-1.5 font-mono text-xs font-semibold text-ink">
                     <option value="" disabled>Select Airport...</option>
                     {PRESET_AIRPORTS.map((a) => <option key={a.code} value={a.code}>{a.label}</option>)}
                   </select>
@@ -129,7 +128,7 @@ export default function LandingPage() {
                 )
               )}
             </div>
-            <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-canvas/70"><LocalWeatherMap icao={icao} hideAirportControls /></div>
+            <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-canvas/70"><LocalWeatherMap icao={icao} onData={handleWeather} onSelectAirport={selectAirport} /></div>
             
             
             <div className="mt-4 grid gap-3 sm:grid-cols-3">

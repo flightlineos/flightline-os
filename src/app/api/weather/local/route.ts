@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { flightCategory, windText } from "@/lib/weather/category";
+import { CLEAR_SKY_COVERS } from "@/lib/weather/units";
 import type { Conditions, Metar, Taf } from "@/lib/weather/types";
 import type { StationView } from "@/components/dispatch/WeatherBarView";
 
@@ -14,6 +15,7 @@ type AwcMetar = {
   wgst?: number | null;
   visib?: number | string | null;
   clouds?: Array<{ cover?: string; base?: number | null }>;
+  cover?: string;
   wxString?: string | null;
   rawOb?: string | null;
 };
@@ -62,12 +64,12 @@ function parseVisib(v: number | string | null | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-function parseCeiling(clouds?: Array<{ cover?: string; base?: number | null }>): {
+function parseCeiling(clouds?: Array<{ cover?: string; base?: number | null }>, reportedCover?: string): {
   ceilingFt: number | null;
   ceilingKnown: boolean;
 } {
   if (!Array.isArray(clouds) || clouds.length === 0) {
-    return { ceilingFt: null, ceilingKnown: false };
+    return { ceilingFt: null, ceilingKnown: CLEAR_SKY_COVERS.has((reportedCover ?? "").toUpperCase()) };
   }
   const ceilingCovers = new Set(["BKN", "OVC", "VV"]);
   let lowest: number | null = null;
@@ -80,7 +82,7 @@ function parseCeiling(clouds?: Array<{ cover?: string; base?: number | null }>):
 }
 
 function toConditions(m: AwcMetar): Conditions {
-  const { ceilingFt, ceilingKnown } = parseCeiling(m.clouds);
+  const { ceilingFt, ceilingKnown } = parseCeiling(m.clouds, m.cover);
   let wdir: number | "VRB" | null = null;
   if (m.wdir === "VRB") wdir = "VRB";
   else if (typeof m.wdir === "number" && Number.isFinite(m.wdir)) wdir = m.wdir;

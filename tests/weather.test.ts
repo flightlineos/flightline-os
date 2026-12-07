@@ -175,3 +175,10 @@ test("normalizeTafs: AWC shape -> groups sorted, change codes mapped", () => {
   assert.equal(t[0].groups[1].fcstChange, "PROB");
   assert.equal(t[0].groups[1].probability, 40);
 });
+
+test("clear-sky reports (empty layers + CLR/SKC cover) are a known sky with no ceiling", () => {
+  assert.deepEqual(ceilingFromClouds([], null, "CLR"), { known: true, ceilingFt: null });
+  assert.deepEqual(ceilingFromClouds([], null, "SKC"), { known: true, ceilingFt: null });
+  assert.deepEqual(ceilingFromClouds([], null, null), { known: false, ceilingFt: null });
+  assert.deepEqual(ceilingFromClouds([{ cover: "BKN", base: 1200 }], null, "BKN"), { known: true, ceilingFt: 1200 });
+});

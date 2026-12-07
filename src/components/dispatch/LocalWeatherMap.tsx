@@ -8,7 +8,7 @@ import type { MapAirportPin } from "@/app/api/weather/local/route";
 
 const STORAGE_KEY = "flightline_home_icao";
 
-type LocalPayload = {
+export type LocalPayload = {
   station: StationView | null;
   stationName: string | null;
   distanceNm: number | null;
@@ -30,6 +30,7 @@ type LeafletLayerGroupLike = {
 
 type LeafletMarkerLike = {
   setLatLng: (pos: [number, number]) => LeafletMarkerLike;
+  setIcon: (icon: unknown) => LeafletMarkerLike;
   bindPopup: (html: string) => LeafletMarkerLike;
   getElement: () => HTMLElement | undefined;
   addTo: (target: LeafletMapLike | LeafletLayerGroupLike) => LeafletMarkerLike;
@@ -37,6 +38,7 @@ type LeafletMarkerLike = {
 
 type LeafletMapLike = {
   setView: (center: [number, number], zoom?: number) => void;
+  flyTo: (center: [number, number], zoom?: number, opts?: { duration?: number }) => void;
   getBounds: () => LeafletBoundsLike;
   getPane: (name: string) => HTMLElement | undefined;
   on: (event: string, cb: () => void) => void;
@@ -52,7 +54,40 @@ const CAT_HEX: Record<FlightCategory, string> = {
   UNKNOWN: "#94a3b8",
 };
 
-export default function LocalWeatherMap({ icao: externalIcao, hideAirportControls = false }: { icao?: string; hideAirportControls?: boolean }) {
+const DEFAULT_CENTER: [number, number] = [43.879, -91.256];
+const ZOOM = 7;
+
+function beaconIcon(L: any, icao: string) {
+  return L.divIcon({
+    className: "",
+    html: `<div style="display:flex;align-items:center;gap:4px;transform:translate(-12px,-12px)">
+      <span style="width:14px;height:14px;border-radius:9999px;background:#10b981;border:2px solid #0b111a;box-shadow:0 0 14px #10b981"></span>
+      <span style="padding:2px 6px;border-radius:6px;background:rgba(11,17,26,0.88);border:1px solid rgba(255,255,255,0.25);color:#f8fafc;font-family:monospace;font-size:11px;font-weight:700">${icao}</span>
+    </div>`,
+    iconSize: [70, 24],
+  });
+}
+
+type Props = {
+  /** Controlled mode: the parent picks the airport (its own picker), so the map's Home picker is hidden. */
+  icao?: string;
+  hideAirportControls?: boolean;
+  /** Called with each weather payload the map loads (null on failure), so the parent can show the same data. */
+  onData?: (payload: LocalPayload | null) => void;
+  /** Called when a station dot on the map is clicked (controlled mode). */
+  onSelectAirport?: (icao: string) => void;
+};
+
+export default function LocalWeatherMap({ icao: externalIcao, hideAirportControls = false, onData, onSelectAirport }: Props) {
+  const controlled = externalIcao !== undefined;
+  const showHomeControls = !controlled && !hideAirportControls;
+  const onDataRef = useRef(onData);
+  const onSelectRef = useRef(onSelectAirport);
+  onDataRef.current = onData;
+  onSelectRef.current = onSelectAirport;
+  const requestIdRef = useRef(0);
+  /** The airport under the big beacon; its regular dot is skipped so labels don't overlap. */
+  const selectedIcaoRef = useRef("");
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<LeafletMapLike | null>(null);
   const markerRef = useRef<LeafletMarkerLike | null>(null);
@@ -68,6 +103,9 @@ export default function LocalWeatherMap({ icao: externalIcao, hideAirportControl
   const [hoveredPin, setHoveredPin] = useState<MapAirportPin | null>(null);
   const [visibleCount, setVisibleCount] = useState<number>(0);
   const [radarOn, setRadarOn] = useState(true);
+  const radarOnRef = useRef(true);
+  radarOnRef.current = radarOn;
+  const [mapReady, setMapReady] = useState(false);
   const [nowSec] = useState(() => Math.floor(Date.now() / 1000));
 
   const cancelClose = useCallback(() => {
@@ -103,6 +141,7 @@ export default function LocalWeatherMap({ icao: externalIcao, hideAirportControl
       setVisibleCount(pins.length);
 
       for (const pin of pins) {
+        if (pin.icao === selectedIcaoRef.current) continue;
         const color = CAT_HEX[pin.category] ?? CAT_HEX.UNKNOWN;
         const icon = L.divIcon({
           className: "",
@@ -120,6 +159,7 @@ export default function LocalWeatherMap({ icao: externalIcao, hideAirportControl
         if (el) {
           el.addEventListener("mouseenter", () => showPin(pin));
           el.addEventListener("mouseleave", scheduleClose);
+          el.addEventListener("click", () => onSelectRef.current?.(pin.icao));
         }
       }
     },
@@ -146,23 +186,38 @@ export default function LocalWeatherMap({ icao: externalIcao, hideAirportControl
   }, [renderViewportPins]);
 
   const fetchWeatherForIcao = useCallback(async (icao?: string) => {
+    const requestId = ++requestIdRef.current;
     const query = icao ? `?icao=${encodeURIComponent(icao)}` : "";
+    let json: LocalPayload | null = null;
     try {
       const res = await fetch(`/api/weather/local${query}`);
-      if (!res.ok) return;
-      const json = (await res.json()) as LocalPayload;
-      setData(json);
+      if (res.ok) json = (await res.json()) as LocalPayload;
     } catch {
-      // Keep existing state on transient network error
+      json = null;
     }
+    // A newer airport was picked while this was in flight: drop the stale answer.
+    if (requestId !== requestIdRef.current) return;
+    if (json) setData(json);
+    onDataRef.current?.(json);
   }, []);
 
+  // Uncontrolled (dispatch board, student home): the saved Home airport, or auto-located.
   useEffect(() => {
+    if (controlled) return;
     const saved = typeof window !== "undefined" ? window.localStorage.getItem(STORAGE_KEY) ?? "" : "";
     setHomeIcao(saved);
     setDraftIcao(saved || "KLSE");
     void fetchWeatherForIcao(saved || undefined);
-  }, [fetchWeatherForIcao]);
+  }, [controlled, fetchWeatherForIcao]);
+
+  // Controlled (landing page): follow the parent's picker. Never touches the saved Home airport.
+  useEffect(() => {
+    if (!controlled) return;
+    const clean = (externalIcao ?? "").trim().toUpperCase();
+    if (!clean) return;
+    setHomeIcao(clean);
+    void fetchWeatherForIcao(clean);
+  }, [controlled, externalIcao, fetchWeatherForIcao]);
 
   const handleSaveHome = (e: React.FormEvent) => {
     e.preventDefault();
@@ -182,21 +237,8 @@ export default function LocalWeatherMap({ icao: externalIcao, hideAirportControl
     void fetchWeatherForIcao(undefined);
   };
 
+  // Build the map once. Weather changes move it (below) instead of rebuilding it.
   useEffect(() => {
-    const lat = data?.coords?.lat ?? 43.879;
-    const lon = data?.coords?.lon ?? -91.256;
-    const icao = data?.station?.airport?.icao ?? (homeIcao || "KLSE");
-    const stationName = data?.stationName ?? "Local Airport";
-
-    if (!mapContainerRef.current) return;
-
-    if (mapInstanceRef.current && markerRef.current && mapInstanceRef.current.getPane("markerPane")) {
-      mapInstanceRef.current.setView([lat, lon], 7);
-      markerRef.current.setLatLng([lat, lon]).bindPopup(`<strong>${icao}</strong><br/>${stationName}`);
-      void fetchViewportAirports();
-      return;
-    }
-
     let mounted = true;
     let moveTimer: ReturnType<typeof setTimeout> | null = null;
     const onMoveEnd = () => {
@@ -207,69 +249,47 @@ export default function LocalWeatherMap({ icao: externalIcao, hideAirportControl
     };
 
     (async () => {
-      const mod = await import("leaflet"); const L = (mod as any).default ?? mod;
+      const mod = await import("leaflet");
+      const L = (mod as any).default ?? mod;
       leafletModRef.current = L;
       if (!mounted || !mapContainerRef.current) return;
 
       const map = L.map(mapContainerRef.current, {
-        center: [lat, lon],
-        zoom: 7,
+        center: DEFAULT_CENTER,
+        zoom: ZOOM,
         zoomControl: false,
         attributionControl: false,
       }) as unknown as LeafletMapLike;
-
       if (!mounted || !map.getPane("markerPane")) {
         map.remove();
         return;
       }
-
       mapInstanceRef.current = map;
 
-      L.tileLayer(
-          "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-          { maxZoom: 16 }
-        )
-        .addTo(map as unknown as import("leaflet").Map);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 16,
+      }).addTo(map);
+
+      airportsGroupRef.current = L.layerGroup().addTo(map) as LeafletLayerGroupLike;
+      markerRef.current = null;
+      map.on("moveend", onMoveEnd);
+      setMapReady(true);
 
       try {
         const rv = await fetch("https://api.rainviewer.com/public/weather-maps.json").then((r) => r.json());
         const past = rv?.radar?.past;
         const latest = Array.isArray(past) && past.length > 0 ? past[past.length - 1] : null;
         if (latest?.path && mounted && map.getPane("overlayPane")) {
-          const radar = L.tileLayer(`https://tilecache.rainviewer.com${latest.path}/256/{z}/{x}/{y}/2/1_1.png`, {
-              opacity: 0.62,
-              zIndex: 10,
-              maxNativeZoom: 7,
-              maxZoom: 16,
-            })
-            .addTo(map as unknown as import("leaflet").Map);
-          radarLayerRef.current = radar;
+          radarLayerRef.current = L.tileLayer(`https://tilecache.rainviewer.com${latest.path}/256/{z}/{x}/{y}/2/1_1.png`, {
+            opacity: radarOnRef.current ? 0.62 : 0,
+            zIndex: 10,
+            maxNativeZoom: 7,
+            maxZoom: 16,
+          }).addTo(map);
         }
       } catch {
         // Radar overlay optional
       }
-
-      if (!mounted || !map.getPane("markerPane")) return;
-
-      const airportsGroup = L.layerGroup().addTo(map as unknown as import("leaflet").Map) as unknown as LeafletLayerGroupLike;
-      airportsGroupRef.current = airportsGroup;
-
-      const beacon = L.divIcon({
-        className: "",
-        html: `<div style="display:flex;align-items:center;gap:4px;transform:translate(-12px,-12px)">
-          <span style="width:14px;height:14px;border-radius:9999px;background:#10b981;border:2px solid #0b111a;box-shadow:0 0 14px #10b981"></span>
-          <span style="padding:2px 6px;border-radius:6px;background:rgba(11,17,26,0.88);border:1px solid rgba(255,255,255,0.25);color:#f8fafc;font-family:monospace;font-size:11px;font-weight:700">${icao}</span>
-        </div>`,
-        iconSize: [70, 24],
-      });
-
-      const marker = L.marker([lat, lon], { icon: beacon })
-        .bindPopup(`<strong>${icao}</strong><br/>${stationName}`)
-        .addTo(map as unknown as import("leaflet").Map) as unknown as LeafletMarkerLike;
-      markerRef.current = marker;
-
-      map.on("moveend", onMoveEnd);
-      void fetchViewportAirports();
     })();
 
     return () => {
@@ -283,17 +303,30 @@ export default function LocalWeatherMap({ icao: externalIcao, hideAirportControl
       }
       airportsGroupRef.current = null;
       markerRef.current = null;
+      radarLayerRef.current = null;
+      setMapReady(false);
     };
-  }, [data, homeIcao, fetchViewportAirports, cancelClose]);
+  }, [fetchViewportAirports, cancelClose]);
 
+  // Glide to the selected airport and relabel its beacon whenever new weather arrives.
   useEffect(() => {
-    if (!externalIcao) return;
-    const clean = externalIcao.trim().toUpperCase();
-    if (!clean) return;
-    try { window.localStorage.setItem(STORAGE_KEY, clean); } catch {}
-    setHomeIcao(clean);
-    setEditingHome(false);
-  }, [externalIcao]);
+    const L = leafletModRef.current;
+    const map = mapInstanceRef.current;
+    if (!mapReady || !L || !map || !data) return;
+    const center: [number, number] = [data.coords?.lat ?? DEFAULT_CENTER[0], data.coords?.lon ?? DEFAULT_CENTER[1]];
+    const icao = data.station?.airport?.icao ?? (homeIcao || "KLSE");
+    const popup = `<strong>${icao}</strong><br/>${data.stationName ?? "Local Airport"}`;
+    selectedIcaoRef.current = icao;
+
+    if (markerRef.current) {
+      markerRef.current.setLatLng(center).setIcon(beaconIcon(L, icao)).bindPopup(popup);
+      map.flyTo(center, ZOOM, { duration: 0.9 });
+    } else {
+      markerRef.current = (L.marker(center, { icon: beaconIcon(L, icao) }).bindPopup(popup).addTo(map)) as LeafletMarkerLike;
+      map.setView(center, ZOOM);
+    }
+    // flyTo/setView fire "moveend", which refreshes the station dots for the new area.
+  }, [data, mapReady, homeIcao]);
 
   useEffect(() => {
     if (radarLayerRef.current) {
@@ -360,7 +393,7 @@ export default function LocalWeatherMap({ icao: externalIcao, hideAirportControl
 
       {/* Top-right Home ICAO + Radar controls */}
       <div className="absolute right-2.5 top-2.5 z-[500] flex items-center gap-1.5">
-        {editingHome ? (
+        {!showHomeControls ? null : editingHome ? (
           <form onSubmit={handleSaveHome} className="liquid-glass-pill flex items-center gap-1 rounded-xl px-2 py-1">
             <input
               type="text"

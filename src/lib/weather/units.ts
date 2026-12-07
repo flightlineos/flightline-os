@@ -26,14 +26,22 @@ export type CloudLayer = { cover?: string | null; base?: number | null };
 /**
  * Ceiling = lowest BKN / OVC layer, or vertical visibility (OVX / VV).
  * Returns { known, ceilingFt }: known=false when no sky info at all (don't assume unlimited).
+ * `reportedCover` is AWC's top-level sky summary: clear-sky reports (CLR/SKC/NSC/CAVOK) come with
+ * an empty layer list, so they count as a known sky with no ceiling.
  */
+export const CLEAR_SKY_COVERS = new Set(["CLR", "SKC", "NSC", "NCD", "CAVOK"]);
+
 export function ceilingFromClouds(
   clouds: CloudLayer[] | null | undefined,
   vertVis?: number | null,
+  reportedCover?: string | null,
 ): { known: boolean; ceilingFt: number | null } {
   const layers = Array.isArray(clouds) ? clouds : [];
   const hasVV = typeof vertVis === "number" && Number.isFinite(vertVis);
-  if (layers.length === 0 && !hasVV) return { known: false, ceilingFt: null };
+  if (layers.length === 0 && !hasVV) {
+    const clear = CLEAR_SKY_COVERS.has((reportedCover ?? "").toUpperCase());
+    return { known: clear, ceilingFt: null };
+  }
 
   let lowest: number | null = null;
   for (const l of layers) {
