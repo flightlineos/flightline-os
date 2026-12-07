@@ -1,28 +1,31 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Mail, Plane, ShieldAlert } from "lucide-react";
-import { isDevAuthEnabled } from "@/lib/env";
 import { redirect } from "next/navigation";
+import { ArrowRight, LogIn, Plane, ShieldAlert } from "lucide-react";
+import { isDevAuthEnabled } from "@/lib/env";
 import { landingFor, safeNext } from "@/lib/auth/landing";
 import { readSession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 const ERRORS: Record<string, string> = {
-  invalid_email: "Enter a valid email address.",
-  link_expired: "That sign-in link is invalid or has expired. Request a new one below.",
-  not_provisioned: "This email isn't linked to an active FlightLine account. Ask your school admin to add you.",
-  email_unavailable: "Email sign-in isn't configured on this server yet. Contact support.",
+  invalid_credentials: "That username and password don't match an active account.",
+  too_many_attempts: "Too many failed attempts. Wait 15 minutes and try again.",
+  unavailable: "Sign-in is temporarily unavailable. Try again in a moment.",
   bad_origin: "Request blocked for security reasons. Reload the page and try again.",
 };
+
+const inputClass =
+  "h-12 w-full rounded-lg border border-line bg-canvas px-3 text-sm text-ink placeholder:text-ink-3 focus:border-emerald-400 focus:outline-none";
 
 export default async function ConnectPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; role?: string; sent?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; role?: string; error?: string; u?: string }>;
 }) {
-  const { next, role, sent, error } = await searchParams;
+  const { next, role, error, u } = await searchParams;
   const session = await readSession();
   if (session) redirect(landingFor(session.appRole, next));
+
   const isStudent = role === "student";
   const nextPath = safeNext(next);
   const errorMessage = error ? (ERRORS[error] ?? "Something went wrong. Try again.") : null;
@@ -41,55 +44,52 @@ export default async function ConnectPage({
           </p>
         </div>
 
-        {sent === "1" ? (
-          <div className="space-y-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-4 text-left text-sm text-ink-2">
-            <p className="flex items-center gap-2 font-semibold text-ink">
-              <CheckCircle2 className="h-5 w-5 text-emerald-400" aria-hidden /> Check your email
+        <form method="post" action="/api/auth/login" className="space-y-3 text-left">
+          <p className="text-center text-sm text-ink-2">
+            {isStudent
+              ? "Sign in to view your upcoming flights, weather minimums, and pre-flight check-in."
+              : "Sign in to manage fleet dispatch, aircraft squawks, and instructor schedules."}
+          </p>
+          {errorMessage && (
+            <p role="alert" className="flex items-start gap-2 rounded-lg bg-red-950/60 p-3 text-sm text-red-200">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {errorMessage}
             </p>
-            <p>If that address belongs to an active account, we&apos;ve sent a sign-in link. It expires in 15 minutes.</p>
-            <a href={isStudent ? "/connect?role=student" : "/connect"} className="text-xs underline hover:text-ink">
-              Use a different email
-            </a>
-          </div>
-        ) : (
-          <form method="post" action="/api/auth/login" className="space-y-3 text-left">
-            <p className="text-center text-sm text-ink-2">
-              {isStudent
-                ? "Sign in to view your upcoming flights, weather minimums, and pre-flight check-in."
-                : "Sign in to manage fleet dispatch, aircraft squawks, and instructor schedules."}
-            </p>
-            {errorMessage && (
-              <p className="flex items-start gap-2 rounded-lg bg-red-950/60 p-3 text-sm text-red-200">
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {errorMessage}
-              </p>
-            )}
-            <input type="hidden" name="role" value={isStudent ? "student" : "school"} />
-            {nextPath && <input type="hidden" name="next" value={nextPath} />}
-            <label className="block text-xs font-semibold text-ink-2" htmlFor="email">
-              Email address
-            </label>
+          )}
+          <input type="hidden" name="role" value={isStudent ? "student" : "school"} />
+          {nextPath && <input type="hidden" name="next" value={nextPath} />}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-ink-2" htmlFor="username">Username</label>
             <input
-              id="email"
-              name="email"
-              type="email"
+              id="username"
+              name="username"
+              type="text"
               required
-              autoComplete="email"
-              placeholder="you@flightschool.com"
-              className="h-12 w-full rounded-lg border border-line bg-canvas px-3 text-sm text-ink placeholder:text-ink-3 focus:border-emerald-400 focus:outline-none"
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              defaultValue={u ?? ""}
+              autoFocus={!u}
+              className={inputClass}
             />
-            <button
-              type="submit"
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 font-semibold text-canvas"
-            >
-              <Mail className="h-5 w-5" aria-hidden /> Email me a sign-in link
-            </button>
-            {devLoginUrl && (
-              <a href={devLoginUrl} className="block text-center text-xs text-ink-3 underline hover:text-ink">
-                Dev: continue as {isStudent ? "student" : "dispatcher"}
-              </a>
-            )}
-          </form>
-        )}
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-ink-2" htmlFor="password">Password</label>
+            <input id="password" name="password" type="password" required autoComplete="current-password" autoFocus={Boolean(u)} className={inputClass} />
+          </div>
+          <button
+            type="submit"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 font-semibold text-canvas"
+          >
+            <LogIn className="h-5 w-5" aria-hidden /> Sign in
+          </button>
+          <p className="text-center text-xs text-ink-3">Forgot your password? Ask your school admin to reset it.</p>
+          {devLoginUrl && (
+            <a href={devLoginUrl} className="block text-center text-xs text-ink-3 underline hover:text-ink">
+              Dev: continue as {isStudent ? "student" : "dispatcher"}
+            </a>
+          )}
+        </form>
 
         {!isStudent && (
           <div className="space-y-2 border-t border-line pt-5">

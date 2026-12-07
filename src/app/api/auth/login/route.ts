@@ -1,28 +1,26 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isDevAuthEnabled } from "@/lib/env";
-import { normalizeEmail, resolveIdentity } from "@/lib/auth/resolve-identity";
-import { isLoginEmailConfigured, sendLoginEmail, signLoginToken, verifyLoginToken } from "@/lib/auth/magic-link";
+import { authenticate } from "@/lib/auth/resolve-identity";
+import { normalizeUsername } from "@/lib/auth/password";
 import { landingFor, safeNext } from "@/lib/auth/landing";
 import { appOrigin, isSameOrigin } from "@/lib/auth/origin";
+import { clearFailures, isLockedOut, recordFailure } from "@/lib/auth/rate-limit";
 import { buildSessionCookie, signSession } from "@/lib/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function toConnect(req: NextRequest, params: Record<string, string>): NextResponse {
-  const url = new URL("/connect", appOrigin(req));
+function redirectTo(req: NextRequest, path: string, params: Record<string, string> = {}): NextResponse {
+  const url = new URL(path, appOrigin(req));
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   const res = NextResponse.redirect(url, 303);
   res.headers.set("Cache-Control", "no-store");
   return res;
 }
 
-/**
- * Step 1: POST email (form or JSON). Emails a short-lived sign-in link to active members.
- * Always lands on the same "check your email" screen so it can't be used to enumerate accounts.
- */
+/** POST username + password (form or JSON). Signs the session cookie and lands the user on their dashboard. */
 export async function POST(req: NextRequest) {
-  if (!isSameOrigin(req)) return toConnect(req, { error: "bad_origin" });
+  if (!isSameOrigin(req)) return redirectTo(req, "/connect", { error: "bad_origin" });
 
   let body: Record<string, unknown> = {};
   const type = req.headers.get("content-type") ?? "";
@@ -34,53 +32,43 @@ export async function POST(req: NextRequest) {
   }
 
   const role = body.role === "student" ? "student" : "school";
-  const email = normalizeEmail(body.email);
   const next = safeNext(body.next);
-  if (!email) return toConnect(req, { error: "invalid_email", role });
+  const username = normalizeUsername(body.username);
+  const back = (error: string) =>
+    redirectTo(req, "/connect", { error, role, ...(next ? { next } : {}), ...(username ? { u: username } : {}) });
 
-  const identity = await resolveIdentity(email).catch((e) => {
-    console.error("[auth/login] resolve failed", e);
-    return null;
-  });
+  if (!username || typeof body.password !== "string" || !body.password) return back("invalid_credentials");
 
-  const devDirect = isDevAuthEnabled() && !isLoginEmailConfigured();
-  if (!isLoginEmailConfigured() && !devDirect) return toConnect(req, { error: "email_unavailable", role });
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "local";
+  const keys = [`u:${username}`, `ip:${ip}`];
+  if (keys.some(isLockedOut)) return back("too_many_attempts");
 
-  if (identity) {
-    const token = await signLoginToken(identity.email, next);
-    const link = new URL("/api/auth/login", appOrigin(req));
-    link.searchParams.set("token", token);
-    // Local dev without an email provider: skip the inbox round-trip.
-    if (devDirect) {
-      const res = NextResponse.redirect(link, 303);
-      res.headers.set("Cache-Control", "no-store");
-      return res;
-    }
-    const sent = await sendLoginEmail(identity.email, link.toString(), identity.name);
-    if (!sent) console.error("[auth/login] email send failed");
+  let identity: Awaited<ReturnType<typeof authenticate>>;
+  try {
+    identity = await authenticate(username, body.password);
+  } catch (e) {
+    console.error("[auth/login] lookup failed", e);
+    return back("unavailable");
   }
-
-  return toConnect(req, { sent: "1", role });
-}
-
-/** Step 2: the emailed link. Verifies the token, re-checks membership, signs the session, redirects. */
-export async function GET(req: NextRequest) {
-  const claims = await verifyLoginToken(req.nextUrl.searchParams.get("token") ?? "");
-  if (!claims) return toConnect(req, { error: "link_expired" });
-
-  const identity = await resolveIdentity(claims.email).catch(() => null);
-  if (!identity) return toConnect(req, { error: "not_provisioned" });
+  if (!identity) {
+    keys.forEach(recordFailure);
+    return back("invalid_credentials");
+  }
+  clearFailures(`u:${username}`);
 
   const token = await signSession({
     userId: identity.userId,
+    memberId: identity.memberId,
     locationId: identity.locationId,
     appRole: identity.appRole,
     email: identity.email,
     name: identity.name,
   });
 
-  const res = NextResponse.redirect(new URL(landingFor(identity.appRole, claims.next), appOrigin(req)), 303);
+  const landing = landingFor(identity.appRole, next);
+  const res = identity.mustChangePassword
+    ? redirectTo(req, "/account/password", { first: "1", next: landing })
+    : redirectTo(req, landing);
   res.headers.append("Set-Cookie", buildSessionCookie(token, { devInsecure: isDevAuthEnabled() }));
-  res.headers.set("Cache-Control", "no-store");
   return res;
 }

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, Calendar, CheckCircle2, FileText, IdCard, Phone, ShieldCheck, Trash2, Upload, UserPlus } from "lucide-react";
+import { AtSign, Bell, Calendar, CheckCircle2, FileText, IdCard, KeyRound, Phone, ShieldCheck, Trash2, Upload, UserPlus } from "lucide-react";
 import type { AppRole } from "@/lib/session";
 import type { UserProfileRecord } from "@/lib/saas/store";
 
@@ -12,6 +12,8 @@ const ROLES: { value: AppRole; label: string; hint: string }[] = [
   { value: "dispatcher", label: "Dispatcher", hint: "Front desk & ops" },
   { value: "admin", label: "Admin", hint: "School admin" },
 ];
+
+export type TeamActionResult = { ok: true } | { ok: false; error: string };
 
 const MED_CLASSES = ["1st Class", "2nd Class", "3rd Class", "BasicMed", "None yet"];
 
@@ -29,18 +31,23 @@ export default function TeamManager({
   onAddMember,
   onToggleStatus,
   onRemoveMember,
+  onResetPassword,
 }: {
   organizationId: string;
   initialMembers: UserProfileRecord[];
-  onAddMember: (input: Omit<UserProfileRecord, "id" | "status">) => Promise<void>;
-  onToggleStatus: (id: string) => Promise<void>;
-  onRemoveMember: (id: string) => Promise<void>;
+  onAddMember: (input: Omit<UserProfileRecord, "id" | "status"> & { temporaryPassword: string }) => Promise<TeamActionResult>;
+  onToggleStatus: (id: string) => Promise<TeamActionResult>;
+  onRemoveMember: (id: string) => Promise<TeamActionResult>;
+  onResetPassword: (id: string, temporaryPassword: string) => Promise<TeamActionResult>;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [role, setRole] = useState<AppRole>("student");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
+  const [temporaryPassword, setTemporaryPassword] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
   const [phoneE164, setPhoneE164] = useState("");
   const [certificateNumber, setCertificateNumber] = useState("");
   const [medicalClass, setMedicalClass] = useState("1st Class");
@@ -61,8 +68,9 @@ export default function TeamManager({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (!fullName.trim() || !email.trim()) return;
+          if (!fullName.trim() || !email.trim() || !username.trim() || !temporaryPassword) return;
           setErr(null);
+          setNotice(null);
           start(async () => {
             let medicalDocUrl: string | undefined;
             let medicalDocName: string | undefined;
@@ -82,10 +90,12 @@ export default function TeamManager({
               driverLicenseDocName = u.name;
             }
 
-            await onAddMember({
+            const result = await onAddMember({
               organizationId,
               fullName,
               email,
+              username,
+              temporaryPassword,
               phoneE164,
               role,
               smsEnabled,
@@ -99,8 +109,12 @@ export default function TeamManager({
               driverLicenseDocUrl,
               driverLicenseDocName,
             });
+            if (!result.ok) return setErr(result.error);
 
+            setNotice(`Added ${fullName.trim()}. Give them username "${username.trim().toLowerCase()}" and the temporary password; they'll choose their own at first sign-in.`);
             setFullName("");
+            setUsername("");
+            setTemporaryPassword("");
             setEmail("");
             setPhoneE164("");
             setCertificateNumber("");
@@ -143,6 +157,11 @@ export default function TeamManager({
           <input type="tel" value={phoneE164} onChange={(e) => setPhoneE164(e.target.value)} placeholder="Phone (+16085550199)" className="liquid-glass-pill h-11 rounded-xl px-3 font-mono text-sm text-ink" />
         </div>
 
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <input required value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Username (e.g. arivera)" autoComplete="off" autoCapitalize="none" spellCheck={false} minLength={3} maxLength={32} pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,31}" title="3-32 characters: letters, numbers, dots, dashes or underscores" className="liquid-glass-pill h-11 rounded-xl px-3 font-mono text-sm text-ink" />
+          <input required value={temporaryPassword} onChange={(e) => setTemporaryPassword(e.target.value)} placeholder="Temporary password (8+ characters)" autoComplete="new-password" minLength={8} className="liquid-glass-pill h-11 rounded-xl px-3 font-mono text-sm text-ink" />
+        </div>
+
         {isPilot && (
           <div className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-panel-2/50 p-3 md:grid-cols-3">
             <div className="space-y-1.5">
@@ -178,6 +197,7 @@ export default function TeamManager({
         )}
 
         {err && <p role="alert" className="rounded-lg bg-red-500/15 px-3 py-2 text-xs font-medium text-red-300">{err}</p>}
+        {notice && <p role="status" className="rounded-lg bg-emerald-500/15 px-3 py-2 text-xs font-medium text-emerald-200">{notice}</p>}
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -206,6 +226,7 @@ export default function TeamManager({
                 <h3 className="text-base font-semibold text-ink">{m.fullName}</h3>
                 <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] uppercase text-emerald-300">{m.role}</span>
               </div>
+              {m.username && <p className="mt-1 flex items-center gap-1 font-mono text-xs text-ink"><AtSign className="h-3 w-3 text-emerald-400" />{m.username}</p>}
               <p className="mt-1 text-xs text-ink-2">{m.email}</p>
               {m.phoneE164 && <p className="mt-1 flex items-center gap-1.5 font-mono text-xs text-ink-3"><Phone className="h-3 w-3 text-emerald-400" /> {m.phoneE164}</p>}
               <div className="mt-2 flex flex-wrap gap-2 font-mono text-[11px] text-ink-3">
@@ -221,8 +242,39 @@ export default function TeamManager({
               )}
             </div>
             <div className="flex items-center justify-between border-t border-white/10 pt-3">
-              <button type="button" onClick={() => start(async () => { await onToggleStatus(m.id); router.refresh(); })} className={m.status === "active" ? "rounded-xl bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300" : "rounded-xl bg-amber-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-amber-300"}>{m.status === "active" ? "Active" : "Suspended"}</button>
-              <button type="button" onClick={() => start(async () => { await onRemoveMember(m.id); router.refresh(); })} className="rounded-xl p-1.5 text-ink-3 hover:bg-red-500/20 hover:text-red-300"><Trash2 className="h-4 w-4" /></button>
+              <button type="button" onClick={() => start(async () => { const r = await onToggleStatus(m.id); if (!r.ok) setErr(r.error); router.refresh(); })} className={m.status === "active" ? "rounded-xl bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300" : "rounded-xl bg-amber-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-amber-300"}>{m.status === "active" ? "Active" : "Suspended"}</button>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  title="Reset password"
+                  aria-label={`Reset password for ${m.fullName}`}
+                  onClick={() => {
+                    const pw = window.prompt(`New temporary password for ${m.fullName} (8+ characters). They'll be asked to change it at next sign-in.`);
+                    if (!pw) return;
+                    setErr(null);
+                    setNotice(null);
+                    start(async () => {
+                      const r = await onResetPassword(m.id, pw);
+                      if (!r.ok) return setErr(r.error);
+                      setNotice(`Password reset for ${m.fullName}. Share the new temporary password with them.`);
+                    });
+                  }}
+                  className="rounded-xl p-1.5 text-ink-3 hover:bg-white/10 hover:text-ink"
+                >
+                  <KeyRound className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Remove ${m.fullName}`}
+                  onClick={() => {
+                    if (!window.confirm(`Remove ${m.fullName}? They will no longer be able to sign in.`)) return;
+                    start(async () => { const r = await onRemoveMember(m.id); if (!r.ok) setErr(r.error); router.refresh(); });
+                  }}
+                  className="rounded-xl p-1.5 text-ink-3 hover:bg-red-500/20 hover:text-red-300"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           </div>
         ))}

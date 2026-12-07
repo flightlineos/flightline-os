@@ -11,6 +11,8 @@ export type Session = {
   appRole: AppRole;
   email?: string;
   name?: string;
+  /** Organization member id; lets middleware re-check the account. Absent on dev-bypass sessions. */
+  memberId?: string;
 };
 
 /** Sessions expire after 30 days without use; middleware re-issues them at most once a day while active. */
@@ -27,6 +29,7 @@ const Claims = z.object({
   role: AppRoleSchema,
   email: z.string().optional(),
   name: z.string().optional(),
+  mid: z.string().optional(),
   iat: z.number(),
 });
 
@@ -37,7 +40,7 @@ function key(): Uint8Array {
 }
 
 export async function signSession(s: Session): Promise<string> {
-  return new SignJWT({ loc: s.locationId, role: s.appRole, email: s.email, name: s.name })
+  return new SignJWT({ loc: s.locationId, role: s.appRole, email: s.email, name: s.name, mid: s.memberId })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(s.userId)
     .setIssuer(ISSUER)
@@ -50,7 +53,7 @@ export async function verifySessionToken(token: string): Promise<(Session & { is
   try {
     const { payload } = await jwtVerify(token, key(), { issuer: ISSUER, algorithms: ["HS256"] });
     const c = Claims.parse(payload);
-    return { userId: c.sub, locationId: c.loc, appRole: c.role, email: c.email, name: c.name, issuedAt: c.iat };
+    return { userId: c.sub, locationId: c.loc, appRole: c.role, email: c.email, name: c.name, memberId: c.mid, issuedAt: c.iat };
   } catch {
     return null;
   }

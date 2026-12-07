@@ -39,9 +39,24 @@ export type UserProfileRecord = {
   driverLicenseExpiresAt?: string;
   driverLicenseDocUrl?: string;
   driverLicenseDocName?: string;
+  username?: string;
+  mustChangePassword?: boolean;
 };
 
-type SaasState = { organizations: SaasOrganization[]; members: UserProfileRecord[] };
+/** Local-store member: the profile plus its password hash, which never leaves this module. */
+type StoredMember = UserProfileRecord & { passwordHash?: string };
+
+/** What sign-in needs: the member plus the stored hash. Only returned by findMemberCredentials. */
+export type MemberCredentials = { member: UserProfileRecord; passwordHash: string | null };
+
+export class StoreError extends Error {
+  constructor(public code: "USERNAME_TAKEN" | "EMAIL_TAKEN" | "NOT_FOUND" | "DB_ERROR", message?: string) {
+    super(message ?? code);
+    this.name = "StoreError";
+  }
+}
+
+type SaasState = { organizations: SaasOrganization[]; members: StoredMember[] };
 const STORE_PATH = path.join(process.cwd(), ".data", "saas_state.json");
 let memoryState: SaasState | null = null;
 
@@ -242,6 +257,18 @@ export async function createOrganizationClient(input: {
   return mapOrgRow(data as Record<string, unknown>);
 }
 
+/** Rolls back an organization created moments ago (e.g. its owner account couldn't be saved). */
+export async function deleteOrganization(orgId: string): Promise<void> {
+  const svc = serviceOrNull();
+  if (svc) {
+    const { error } = await svc.from("organizations").delete().eq("id", orgId);
+    if (error) console.error("[store] deleteOrganization", error.message);
+  }
+  const state = readState();
+  state.organizations = state.organizations.filter((o) => o.id !== orgId);
+  writeState(state);
+}
+
 export async function updateOrganizationSubscription(
   orgId: string,
   patch: { planTier?: PlanTier; subscriptionStatus?: SubscriptionStatus }
@@ -259,143 +286,288 @@ export async function updateOrganizationSubscription(
   }
 }
 
-export async function listTeamMembers(organizationId?: string): Promise<UserProfileRecord[]> {
-  try {
-    const svc = createServiceClient();
-    let query = svc
-      .from("organization_members")
-      .select("id, organization_id, profile_id, role, status, profiles(*)");
-    if (organizationId) query = query.eq("organization_id", organizationId);
-    const { data, error } = await query;
-    if (!error && Array.isArray(data) && data.length > 0) {
-      return data.map((row) => {
-        const r = row as Record<string, unknown>;
-        const prof = (r.profiles ?? {}) as Record<string, unknown>;
-        return {
-          id: String(r.id),
-          organizationId: String(r.organization_id),
-          fullName: String(prof.full_name ?? ""),
-          email: String(prof.email ?? ""),
-          phoneE164: String(prof.phone_e164 ?? ""),
-          role: (r.role as AppRole) || "student",
-          status: (r.status as "active" | "suspended") || "active",
-          smsEnabled: Boolean(prof.sms_enabled ?? true),
-          calendarInvitesEnabled: Boolean(prof.calendar_invites_enabled ?? true),
-          certificateNumber: String(prof.certificate_number ?? ""),
-          medicalClass: prof.medical_class ? String(prof.medical_class) : undefined,
-          medicalExpiresAt: String(prof.medical_expires_at ?? ""),
-          medicalDocUrl: prof.medical_doc_path ? String(prof.medical_doc_path) : undefined,
-          driverLicenseExpiresAt: prof.driver_license_expires_at ? String(prof.driver_license_expires_at) : undefined,
-          driverLicenseDocUrl: prof.driver_license_doc_path ? String(prof.driver_license_doc_path) : undefined,
-        };
-      });
-    }
-  } catch {}
-  const state = readState();
-  if (!organizationId) return state.members;
-  return state.members.filter((m) => m.organizationId === organizationId);
+// ---------------------------------------------------------------------------------------------
+// Members
+//
+// Organizations created through the app live in Supabase and have uuid ids; the built-in demo
+// organizations only exist in the local store. Member operations route by organization id, and
+// Supabase errors are thrown rather than silently falling back to the (non-persistent on Vercel)
+// local store, so a failed save can never look like a success.
+// ---------------------------------------------------------------------------------------------
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isSupabaseId = (id: string) => UUID_RE.test(id);
+
+function stripSecret({ passwordHash: _passwordHash, ...m }: StoredMember): UserProfileRecord {
+  return m;
 }
 
-export async function createTeamMember(input: Omit<UserProfileRecord, "id" | "status">): Promise<UserProfileRecord> {
-  const cleanEmail = input.email.trim().toLowerCase();
-  const cleanName = input.fullName.trim();
-  const targetOrgId = input.organizationId || "org_default_001";
+const PROFILE_COLUMNS =
+  "id, full_name, email, phone_e164, sms_enabled, calendar_invites_enabled, certificate_number, medical_class, medical_expires_at, medical_doc_path, driver_license_expires_at, driver_license_doc_path, username, must_change_password";
 
-  try {
-    const svc = createServiceClient();
-    const { data: prof, error: profErr } = await svc
-      .from("profiles")
-      .upsert(
-        {
-          full_name: cleanName,
-          email: cleanEmail,
-          phone_e164: input.phoneE164 || null,
-          sms_enabled: input.smsEnabled,
-          calendar_invites_enabled: input.calendarInvitesEnabled,
-          certificate_number: input.certificateNumber || null,
-          medical_class: input.medicalClass ?? null,
-          medical_expires_at: input.medicalExpiresAt || null,
-          medical_doc_path: input.medicalDocUrl ?? null,
-          driver_license_expires_at: input.driverLicenseExpiresAt || null,
-          driver_license_doc_path: input.driverLicenseDocUrl ?? null,
-        },
-        { onConflict: "email" }
-      )
-      .select("id")
-      .single();
-
-    if (!profErr && prof) {
-      const { data: mem, error: memErr } = await svc
-        .from("organization_members")
-        .upsert(
-          {
-            organization_id: targetOrgId,
-            profile_id: prof.id,
-            role: input.role,
-            status: "active",
-          },
-          { onConflict: "organization_id,profile_id" }
-        )
-        .select("id")
-        .single();
-      if (!memErr && mem) {
-        return {
-          ...input,
-          id: String(mem.id),
-          status: "active",
-          organizationId: targetOrgId,
-          fullName: cleanName,
-          email: cleanEmail,
-        };
-      }
-    }
-  } catch {}
-
-  const record: UserProfileRecord = {
-    ...input,
-    id: `usr_${crypto.randomBytes(4).toString("hex")}`,
-    status: "active",
-    organizationId: targetOrgId,
-    fullName: cleanName,
-    email: cleanEmail,
+function mapMemberRow(r: Record<string, unknown>, prof: Record<string, unknown>): UserProfileRecord {
+  return {
+    id: String(r.id),
+    organizationId: String(r.organization_id),
+    fullName: String(prof.full_name ?? ""),
+    email: String(prof.email ?? ""),
+    phoneE164: String(prof.phone_e164 ?? ""),
+    role: (r.role as AppRole) || "student",
+    status: (r.status as "active" | "suspended") || "active",
+    smsEnabled: Boolean(prof.sms_enabled ?? true),
+    calendarInvitesEnabled: Boolean(prof.calendar_invites_enabled ?? true),
+    certificateNumber: String(prof.certificate_number ?? ""),
+    medicalClass: prof.medical_class ? String(prof.medical_class) : undefined,
+    medicalExpiresAt: String(prof.medical_expires_at ?? ""),
+    medicalDocUrl: prof.medical_doc_path ? String(prof.medical_doc_path) : undefined,
+    driverLicenseExpiresAt: prof.driver_license_expires_at ? String(prof.driver_license_expires_at) : undefined,
+    driverLicenseDocUrl: prof.driver_license_doc_path ? String(prof.driver_license_doc_path) : undefined,
+    username: prof.username ? String(prof.username) : undefined,
+    mustChangePassword: Boolean(prof.must_change_password ?? false),
   };
-  const state = readState();
-  state.members.unshift(record);
-  writeState(state);
-  return record;
+}
+
+/** Service client, or null when Supabase isn't configured (local dev without a service key). */
+function serviceOrNull() {
+  try {
+    return createServiceClient();
+  } catch {
+    return null;
+  }
+}
+
+export async function listTeamMembers(organizationId?: string): Promise<UserProfileRecord[]> {
+  const local = readState().members.filter((m) => !organizationId || m.organizationId === organizationId).map(stripSecret);
+  if (organizationId && !isSupabaseId(organizationId)) return local;
+
+  const svc = serviceOrNull();
+  if (!svc) return local;
+  let query = svc.from("organization_members").select(`id, organization_id, role, status, profiles(${PROFILE_COLUMNS})`);
+  if (organizationId) query = query.eq("organization_id", organizationId);
+  const { data, error } = await query;
+  if (error) {
+    console.error("[store] listTeamMembers", error.message);
+    return organizationId ? [] : local;
+  }
+  const remote = (data ?? []).map((row) => {
+    const r = row as Record<string, unknown>;
+    return mapMemberRow(r, (r.profiles ?? {}) as Record<string, unknown>);
+  });
+  return organizationId ? remote : [...remote, ...local];
+}
+
+export async function isUsernameTaken(username: string): Promise<boolean> {
+  const u = username.toLowerCase();
+  if (readState().members.some((m) => m.username?.toLowerCase() === u)) return true;
+  const svc = serviceOrNull();
+  if (!svc) return false;
+  const { data, error } = await svc.from("profiles").select("id").eq("username", u).limit(1);
+  if (error) throw new StoreError("DB_ERROR", error.message);
+  return (data ?? []).length > 0;
+}
+
+export async function isEmailTaken(email: string): Promise<boolean> {
+  const e = email.trim().toLowerCase();
+  if (readState().members.some((m) => m.email.toLowerCase() === e)) return true;
+  const svc = serviceOrNull();
+  if (!svc) return false;
+  const { data, error } = await svc.from("profiles").select("id").eq("email", e).limit(1);
+  if (error) throw new StoreError("DB_ERROR", error.message);
+  return (data ?? []).length > 0;
+}
+
+export async function createTeamMember(
+  input: Omit<UserProfileRecord, "id" | "status"> & { passwordHash?: string }
+): Promise<UserProfileRecord> {
+  const { passwordHash, ...profile } = input;
+  const cleanEmail = profile.email.trim().toLowerCase();
+  const cleanName = profile.fullName.trim();
+  const username = profile.username?.trim().toLowerCase() || undefined;
+  const orgId = profile.organizationId;
+  if (!orgId) throw new StoreError("NOT_FOUND", "Missing organization");
+  if (username && (await isUsernameTaken(username))) throw new StoreError("USERNAME_TAKEN");
+
+  if (!isSupabaseId(orgId)) {
+    const state = readState();
+    if (cleanEmail && state.members.some((m) => m.email.toLowerCase() === cleanEmail)) throw new StoreError("EMAIL_TAKEN");
+    const record: StoredMember = {
+      ...profile,
+      id: `usr_${crypto.randomBytes(4).toString("hex")}`,
+      status: "active",
+      organizationId: orgId,
+      fullName: cleanName,
+      email: cleanEmail,
+      username,
+      passwordHash,
+      mustChangePassword: profile.mustChangePassword ?? false,
+    };
+    state.members.unshift(record);
+    writeState(state);
+    return stripSecret(record);
+  }
+
+  const svc = createServiceClient();
+  // Profiles are never shared or overwritten: updating an existing profile here would let one
+  // school's admin set the password of another school's user.
+  const { data: existing, error: lookupErr } = await svc.from("profiles").select("id").eq("email", cleanEmail).limit(1);
+  if (lookupErr) throw new StoreError("DB_ERROR", lookupErr.message);
+  if ((existing ?? []).length > 0) throw new StoreError("EMAIL_TAKEN");
+
+  const { data: prof, error: profErr } = await svc
+    .from("profiles")
+    .insert({
+      full_name: cleanName,
+      email: cleanEmail,
+      phone_e164: profile.phoneE164 || null,
+      sms_enabled: profile.smsEnabled,
+      calendar_invites_enabled: profile.calendarInvitesEnabled,
+      certificate_number: profile.certificateNumber || null,
+      medical_class: profile.medicalClass ?? null,
+      medical_expires_at: profile.medicalExpiresAt || null,
+      medical_doc_path: profile.medicalDocUrl ?? null,
+      driver_license_expires_at: profile.driverLicenseExpiresAt || null,
+      driver_license_doc_path: profile.driverLicenseDocUrl ?? null,
+      username: username ?? null,
+      password_hash: passwordHash ?? null,
+      must_change_password: profile.mustChangePassword ?? false,
+    })
+    .select("id")
+    .single();
+  if (profErr || !prof) {
+    if (profErr?.code === "23505") throw new StoreError(profErr.message.includes("username") ? "USERNAME_TAKEN" : "EMAIL_TAKEN");
+    throw new StoreError("DB_ERROR", profErr?.message);
+  }
+
+  const { data: mem, error: memErr } = await svc
+    .from("organization_members")
+    .insert({ organization_id: orgId, profile_id: prof.id, role: profile.role, status: "active" })
+    .select("id")
+    .single();
+  if (memErr || !mem) {
+    await svc.from("profiles").delete().eq("id", prof.id);
+    throw new StoreError("DB_ERROR", memErr?.message);
+  }
+
+  return { ...profile, id: String(mem.id), status: "active", organizationId: orgId, fullName: cleanName, email: cleanEmail, username };
+}
+
+/** Sign-in lookup. The only function that returns a password hash. */
+export async function findMemberCredentials(username: string): Promise<MemberCredentials | null> {
+  const u = username.toLowerCase();
+  const local = readState().members.find((m) => m.username?.toLowerCase() === u);
+  if (local) return { member: stripSecret(local), passwordHash: local.passwordHash ?? null };
+
+  const svc = serviceOrNull();
+  if (!svc) return null;
+  const { data, error } = await svc
+    .from("profiles")
+    .select(`${PROFILE_COLUMNS}, password_hash, organization_members(id, organization_id, role, status)`)
+    .eq("username", u)
+    .maybeSingle();
+  if (error) throw new StoreError("DB_ERROR", error.message);
+  if (!data) return null;
+  const prof = data as Record<string, unknown>;
+  const memberships = (prof.organization_members ?? []) as Record<string, unknown>[];
+  const membership = memberships.find((m) => m.status === "active") ?? memberships[0];
+  if (!membership) return null;
+  return { member: mapMemberRow(membership, prof), passwordHash: prof.password_hash ? String(prof.password_hash) : null };
+}
+
+export async function getMemberById(memberId: string): Promise<UserProfileRecord | null> {
+  const local = readState().members.find((m) => m.id === memberId);
+  if (local) return stripSecret(local);
+  if (!isSupabaseId(memberId)) return null;
+  const svc = serviceOrNull();
+  if (!svc) return null;
+  const { data, error } = await svc
+    .from("organization_members")
+    .select(`id, organization_id, role, status, profiles(${PROFILE_COLUMNS})`)
+    .eq("id", memberId)
+    .maybeSingle();
+  if (error) throw new StoreError("DB_ERROR", error.message);
+  if (!data) return null;
+  const r = data as Record<string, unknown>;
+  return mapMemberRow(r, (r.profiles ?? {}) as Record<string, unknown>);
+}
+
+/** Sets a member's password. Scoped to organizationId so admins can only reset their own school's members. */
+export async function setMemberPassword(
+  organizationId: string,
+  memberId: string,
+  passwordHash: string,
+  mustChangePassword: boolean
+): Promise<void> {
+  if (!isSupabaseId(organizationId)) {
+    const state = readState();
+    const m = state.members.find((x) => x.id === memberId && x.organizationId === organizationId);
+    if (!m) throw new StoreError("NOT_FOUND");
+    m.passwordHash = passwordHash;
+    m.mustChangePassword = mustChangePassword;
+    writeState(state);
+    return;
+  }
+  const svc = createServiceClient();
+  const { data: mem, error } = await svc
+    .from("organization_members")
+    .select("profile_id")
+    .eq("id", memberId)
+    .eq("organization_id", organizationId)
+    .maybeSingle();
+  if (error) throw new StoreError("DB_ERROR", error.message);
+  if (!mem) throw new StoreError("NOT_FOUND");
+  const { error: updErr } = await svc
+    .from("profiles")
+    .update({ password_hash: passwordHash, must_change_password: mustChangePassword })
+    .eq("id", mem.profile_id);
+  if (updErr) throw new StoreError("DB_ERROR", updErr.message);
 }
 
 /** Both mutations are scoped to organizationId so one school can never touch another's members. */
 export async function toggleMemberStatus(organizationId: string, memberId: string): Promise<void> {
-  try {
-    const svc = createServiceClient();
-    const { data: current } = await svc
-      .from("organization_members")
-      .select("status")
-      .eq("id", memberId)
-      .eq("organization_id", organizationId)
-      .single();
-    if (current) {
-      const nextStatus = current.status === "active" ? "suspended" : "active";
-      await svc.from("organization_members").update({ status: nextStatus }).eq("id", memberId).eq("organization_id", organizationId);
-      return;
-    }
-  } catch {}
-  const state = readState();
-  state.members = state.members.map((m) =>
-    m.id === memberId && m.organizationId === organizationId
-      ? { ...m, status: m.status === "active" ? "suspended" : "active" }
-      : m
-  );
-  writeState(state);
+  if (!isSupabaseId(organizationId)) {
+    const state = readState();
+    state.members = state.members.map((m) =>
+      m.id === memberId && m.organizationId === organizationId
+        ? { ...m, status: m.status === "active" ? "suspended" : "active" }
+        : m
+    );
+    writeState(state);
+    return;
+  }
+  const svc = createServiceClient();
+  const { data: current, error } = await svc
+    .from("organization_members")
+    .select("status")
+    .eq("id", memberId)
+    .eq("organization_id", organizationId)
+    .maybeSingle();
+  if (error) throw new StoreError("DB_ERROR", error.message);
+  if (!current) throw new StoreError("NOT_FOUND");
+  const nextStatus = current.status === "active" ? "suspended" : "active";
+  const { error: updErr } = await svc
+    .from("organization_members")
+    .update({ status: nextStatus })
+    .eq("id", memberId)
+    .eq("organization_id", organizationId);
+  if (updErr) throw new StoreError("DB_ERROR", updErr.message);
 }
 
 export async function removeTeamMember(organizationId: string, memberId: string): Promise<void> {
-  try {
-    const svc = createServiceClient();
-    await svc.from("organization_members").delete().eq("id", memberId).eq("organization_id", organizationId);
-  } catch {}
-  const state = readState();
-  state.members = state.members.filter((m) => !(m.id === memberId && m.organizationId === organizationId));
-  writeState(state);
+  if (!isSupabaseId(organizationId)) {
+    const state = readState();
+    state.members = state.members.filter((m) => !(m.id === memberId && m.organizationId === organizationId));
+    writeState(state);
+    return;
+  }
+  const svc = createServiceClient();
+  const { data: mem, error } = await svc
+    .from("organization_members")
+    .delete()
+    .eq("id", memberId)
+    .eq("organization_id", organizationId)
+    .select("profile_id")
+    .maybeSingle();
+  if (error) throw new StoreError("DB_ERROR", error.message);
+  // Profiles belong to exactly one membership now; remove it so the username and email can be reused.
+  if (mem?.profile_id) await svc.from("profiles").delete().eq("id", mem.profile_id);
 }

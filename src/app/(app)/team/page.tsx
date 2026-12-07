@@ -1,17 +1,30 @@
 import { redirect } from "next/navigation";
 import { requirePageSession, type Session } from "@/lib/session";
 import { homeFor } from "@/lib/auth/landing";
+import { PasswordSchema, UsernameSchema, hashPassword } from "@/lib/auth/password";
 import {
+  StoreError,
   createTeamMember,
   listTeamMembers,
   removeTeamMember,
   resolveOrganization,
+  setMemberPassword,
   toggleMemberStatus,
   type UserProfileRecord,
 } from "@/lib/saas/store";
-import TeamManager from "@/components/team/TeamManager";
+import TeamManager, { type TeamActionResult } from "@/components/team/TeamManager";
 
 export const dynamic = "force-dynamic";
+
+function failure(e: unknown): TeamActionResult {
+  if (e instanceof StoreError) {
+    if (e.code === "USERNAME_TAKEN") return { ok: false, error: "That username is taken. Try another." };
+    if (e.code === "EMAIL_TAKEN") return { ok: false, error: "That email already has a FlightLine account." };
+    if (e.code === "NOT_FOUND") return { ok: false, error: "That person isn't in your school." };
+  }
+  console.error("[team]", e);
+  return { ok: false, error: "Couldn't save. Try again in a moment." };
+}
 
 const canManageTeam = (s: Session) => s.appRole === "admin" || s.appRole === "dispatcher";
 
@@ -27,26 +40,67 @@ export default async function TeamPage() {
   const { organizationId } = await requireTeamManager();
   const members = await listTeamMembers(organizationId);
 
-  async function addMemberAction(input: Omit<UserProfileRecord, "id" | "status">) {
+  async function addMemberAction(
+    input: Omit<UserProfileRecord, "id" | "status"> & { temporaryPassword: string }
+  ): Promise<TeamActionResult> {
     "use server";
     const ctx = await requireTeamManager();
-    await createTeamMember({ ...input, organizationId: ctx.organizationId });
+    const { temporaryPassword, ...profile } = input;
+    const username = UsernameSchema.safeParse(profile.username);
+    if (!username.success) return { ok: false, error: username.error.issues[0]?.message ?? "Invalid username" };
+    const pw = PasswordSchema.safeParse(temporaryPassword);
+    if (!pw.success) return { ok: false, error: pw.error.issues[0]?.message ?? "Invalid password" };
+    try {
+      await createTeamMember({
+        ...profile,
+        organizationId: ctx.organizationId,
+        username: username.data,
+        passwordHash: await hashPassword(pw.data),
+        mustChangePassword: true,
+      });
+      return { ok: true };
+    } catch (e) {
+      return failure(e);
+    }
   }
-  async function toggleStatusAction(id: string) {
+  async function resetPasswordAction(id: string, temporaryPassword: string): Promise<TeamActionResult> {
     "use server";
     const ctx = await requireTeamManager();
-    await toggleMemberStatus(ctx.organizationId, id);
+    const pw = PasswordSchema.safeParse(temporaryPassword);
+    if (!pw.success) return { ok: false, error: pw.error.issues[0]?.message ?? "Invalid password" };
+    try {
+      await setMemberPassword(ctx.organizationId, id, await hashPassword(pw.data), true);
+      return { ok: true };
+    } catch (e) {
+      return failure(e);
+    }
   }
-  async function removeMemberAction(id: string) {
+  async function toggleStatusAction(id: string): Promise<TeamActionResult> {
     "use server";
     const ctx = await requireTeamManager();
-    await removeTeamMember(ctx.organizationId, id);
+    try {
+      await toggleMemberStatus(ctx.organizationId, id);
+      return { ok: true };
+    } catch (e) {
+      return failure(e);
+    }
+  }
+  async function removeMemberAction(id: string): Promise<TeamActionResult> {
+    "use server";
+    const ctx = await requireTeamManager();
+    if (id === ctx.session.memberId) return { ok: false, error: "You can't remove yourself." };
+    try {
+      await removeTeamMember(ctx.organizationId, id);
+      return { ok: true };
+    } catch (e) {
+      return failure(e);
+    }
   }
 
   return (
     <main className="mx-auto max-w-[110rem] space-y-4 p-3 md:p-4">
       <div><h1 className="text-xl font-bold text-ink">Users, Profiles & Alerts</h1><p className="text-sm text-ink-3">Create student, CFI, and dispatcher profiles, manage SMS/calendar preferences, or remove access.</p></div>
-      <TeamManager organizationId={organizationId} initialMembers={members} onAddMember={addMemberAction} onToggleStatus={toggleStatusAction} onRemoveMember={removeMemberAction} />
+      <TeamManager organizationId={organizationId} initialMembers={members} onAddMember={addMemberAction} onToggleStatus={toggleStatusAction} onRemoveMember={removeMemberAction} onResetPassword={resetPasswordAction} />
     </main>
   );
 }

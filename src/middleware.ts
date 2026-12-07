@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { resolveIdentity } from "@/lib/auth/resolve-identity";
+import { resolveMember } from "@/lib/auth/resolve-identity";
 import {
   SESSION_COOKIE,
   SESSION_REFRESH_AFTER_SECONDS,
@@ -26,11 +26,10 @@ export async function middleware(req: NextRequest) {
   if (ageSeconds < SESSION_REFRESH_AFTER_SECONDS) return NextResponse.next();
 
   const { issuedAt: _issuedAt, ...renewed } = session;
-  // Dev bypass sessions and legacy sessions without an email have nothing to re-check against.
-  if (session.email && !session.userId.startsWith("dev-")) {
-    let identity: Awaited<ReturnType<typeof resolveIdentity>>;
+  if (session.memberId) {
+    let identity: Awaited<ReturnType<typeof resolveMember>>;
     try {
-      identity = await resolveIdentity(session.email);
+      identity = await resolveMember(session.memberId);
     } catch (e) {
       // Transient store/DB failure: keep the current session and retry on a later request.
       console.error("[middleware] session re-check failed", e);
@@ -39,6 +38,9 @@ export async function middleware(req: NextRequest) {
     if (!identity) return signOut(req);
     renewed.appRole = identity.appRole;
     renewed.name = identity.name ?? renewed.name;
+  } else if (!session.userId.startsWith("dev-")) {
+    // Sessions from before password sign-in can't be re-checked: let them expire instead of renewing.
+    return NextResponse.next();
   }
 
   const res = NextResponse.next();

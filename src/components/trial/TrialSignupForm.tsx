@@ -19,6 +19,8 @@ export default function TrialSignupForm() {
   const [timezone, setTimezone] = useState("America/Chicago");
   const [ownerName, setOwnerName] = useState("");
   const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,7 +32,7 @@ export default function TrialSignupForm() {
       const res = await fetch("/api/trial/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ schoolName, homeIcao, timezone, ownerName, email }),
+        body: JSON.stringify({ schoolName, homeIcao, timezone, ownerName, email, username, password }),
       });
       const data = (await res.json()) as { ok?: boolean; error?: string; checkoutUrl?: string };
       if (!res.ok || !data.ok || !data.checkoutUrl) {
@@ -125,6 +127,40 @@ export default function TrialSignupForm() {
             onChange={(e) => setEmail(e.target.value)}
             className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-3 focus:border-emerald-500 focus:outline-none"
           />
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-3">Username</label>
+            <input
+              type="text"
+              required
+              minLength={3}
+              maxLength={32}
+              pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,31}"
+              title="3-32 characters: letters, numbers, dots, dashes or underscores"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="e.g. kvance"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-3 focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-3">Password</label>
+            <input
+              type="password"
+              required
+              minLength={8}
+              autoComplete="new-password"
+              placeholder="8+ characters"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-3 focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
         </div>
       </div>
 

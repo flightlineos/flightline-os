@@ -1,49 +1,58 @@
 import "server-only";
-import { z } from "zod";
-import { getOrganizationById, listTeamMembers } from "@/lib/saas/store";
+import { findMemberCredentials, getMemberById, getOrganizationById, type UserProfileRecord } from "@/lib/saas/store";
 import { createClientForClaims } from "@/lib/supabase/tenant";
+import { verifyPassword, normalizeUsername } from "@/lib/auth/password";
 import type { AppRole } from "@/lib/session";
 
 export type ResolvedIdentity = {
   userId: string;
+  memberId: string;
   /** Tenant key (organizations.tenant_key); matches people/aircraft ghl_location_id rows. */
   locationId: string;
   organizationId: string;
   appRole: AppRole;
-  email: string;
+  email?: string;
   name?: string;
+  mustChangePassword: boolean;
 };
 
-const Email = z.string().trim().toLowerCase().email().max(254);
-
-export function normalizeEmail(raw: unknown): string | null {
-  const r = Email.safeParse(raw);
-  return r.success ? r.data : null;
+/**
+ * Username + password sign-in against the SaaS store (src/lib/saas/store.ts).
+ * Returns null for unknown users, wrong passwords, suspended members and canceled schools alike,
+ * so callers can't reveal which one it was.
+ */
+export async function authenticate(rawUsername: unknown, password: unknown): Promise<ResolvedIdentity | null> {
+  const username = normalizeUsername(rawUsername);
+  const pw = typeof password === "string" ? password : "";
+  const creds = username ? await findMemberCredentials(username) : null;
+  // verifyPassword runs even when there's no account, keeping timing uniform.
+  const ok = await verifyPassword(pw, creds?.passwordHash);
+  if (!ok || !creds) return null;
+  return toIdentity(creds.member);
 }
 
-/**
- * Maps an email address to an active organization member (src/lib/saas/store.ts).
- * Returns null for unknown, suspended, or malformed emails; callers must not reveal which.
- */
-export async function resolveIdentity(rawEmail: string): Promise<ResolvedIdentity | null> {
-  const email = normalizeEmail(rawEmail);
-  if (!email) return null;
+/** Re-checks an existing session's member (used by middleware when renewing sessions). */
+export async function resolveMember(memberId: string): Promise<ResolvedIdentity | null> {
+  const member = await getMemberById(memberId);
+  return member ? toIdentity(member) : null;
+}
 
-  const members = await listTeamMembers();
-  const member = members.find((m) => m.status === "active" && m.email.trim().toLowerCase() === email);
-  if (!member) return null;
-
+async function toIdentity(member: UserProfileRecord): Promise<ResolvedIdentity | null> {
+  if (member.status !== "active") return null;
   const org = await getOrganizationById(member.organizationId);
   if (org?.subscriptionStatus === "canceled") return null;
   const locationId = org?.tenantKey ?? member.organizationId;
+  const email = member.email || undefined;
 
   return {
-    userId: await linkedPersonId(locationId, email, member.id),
+    userId: email ? await linkedPersonId(locationId, email, member.id) : member.id,
+    memberId: member.id,
     locationId,
     organizationId: member.organizationId,
     appRole: member.role,
     email,
     name: member.fullName || undefined,
+    mustChangePassword: Boolean(member.mustChangePassword),
   };
 }
 

@@ -6,7 +6,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/weather.test.ts tests/step4.test.ts tests/dispatch.test.ts tests/step6.test.ts"
+    "test": "tsx --test tests/weather.test.ts tests/step4.test.ts tests/dispatch.test.ts tests/step6.test.ts tests/auth.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { buildSessionCookie, signSession } from "@/lib/session";
 import { z } from "zod";
 import { env, isDevAuthEnabled } from "@/lib/env";
-import { createOrganizationClient, createTeamMember } from "@/lib/saas/store";
+import { StoreError, createOrganizationClient, createTeamMember, deleteOrganization, isEmailTaken, isUsernameTaken } from "@/lib/saas/store";
+import { PasswordSchema, UsernameSchema, hashPassword } from "@/lib/auth/password";
 
 const StartTrialSchema = z.object({
   schoolName: z.string().min(2, "Enter your flight school name").max(120),
@@ -10,6 +11,8 @@ const StartTrialSchema = z.object({
   timezone: z.string().min(3).default("America/Chicago"),
   ownerName: z.string().min(2, "Enter your full name").max(100),
   email: z.string().email("Enter a valid email address"),
+  username: UsernameSchema,
+  password: PasswordSchema,
 });
 
 export async function POST(req: Request) {
@@ -21,7 +24,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: msg }, { status: 400 });
     }
 
-    const { schoolName, homeIcao, timezone, ownerName, email } = parsed.data;
+    const { schoolName, homeIcao, timezone, ownerName, email, username, password } = parsed.data;
+    // Check before creating the organization so a taken username doesn't leave an orphaned school.
+    if (await isUsernameTaken(username)) {
+      return NextResponse.json({ ok: false, error: "That username is taken. Try another." }, { status: 409 });
+    }
+    if (await isEmailTaken(email)) {
+      return NextResponse.json({ ok: false, error: "That email already has a FlightLine account. Sign in instead." }, { status: 409 });
+    }
+    const passwordHash = await hashPassword(password);
     const org = await createOrganizationClient({
       name: schoolName,
       homeIcao,
@@ -31,22 +42,31 @@ export async function POST(req: Request) {
       contactEmail: email,
     });
 
-    const owner = await createTeamMember({
-      organizationId: org.id,
-      fullName: ownerName,
-      email,
-      phoneE164: "",
-      role: "admin",
-      smsEnabled: true,
-      calendarInvitesEnabled: true,
-      certificateNumber: "",
-      medicalExpiresAt: "",
-    });
+    let owner: Awaited<ReturnType<typeof createTeamMember>>;
+    try {
+      owner = await createTeamMember({
+        organizationId: org.id,
+        fullName: ownerName,
+        email,
+        phoneE164: "",
+        role: "admin",
+        smsEnabled: true,
+        calendarInvitesEnabled: true,
+        certificateNumber: "",
+        medicalExpiresAt: "",
+        username,
+        passwordHash,
+      });
+    } catch (err) {
+      await deleteOrganization(org.id);
+      throw err;
+    }
 
     // Sign the owner in immediately so "Open Dispatch" works with no extra step.
     const sessionCookie = buildSessionCookie(
       await signSession({
         userId: owner.id,
+        memberId: owner.id,
         locationId: org.tenantKey,
         appRole: "admin",
         email: owner.email,
@@ -113,6 +133,10 @@ export async function POST(req: Request) {
     res.headers.append("Set-Cookie", sessionCookie);
     return res;
   } catch (err) {
+    if (err instanceof StoreError && (err.code === "USERNAME_TAKEN" || err.code === "EMAIL_TAKEN")) {
+      const msg = err.code === "USERNAME_TAKEN" ? "That username is taken. Try another." : "That email already has a FlightLine account. Sign in instead.";
+      return NextResponse.json({ ok: false, error: msg }, { status: 409 });
+    }
     console.error("[trial/start] error", err);
     return NextResponse.json({ ok: false, error: "Could not create trial account" }, { status: 500 });
   }
