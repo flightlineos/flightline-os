@@ -157,7 +157,7 @@ export default function LandingPage() {
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <div className="text-center">
             <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-vfr">Founders Offer • Save $300 Over 6 Months</span>
-            <h2 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">Everything Included When You Start Your Free Trial Today:</h2>
+            <h2 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">Unlimited Fleet, Calendar &amp; Staff. One Flat Rate.</h2>
           </div>
           <div className="liquid-glass mt-10 rounded-3xl p-6 sm:p-10">
             <div className="divide-y divide-line">
@@ -178,23 +178,6 @@ export default function LandingPage() {
               <div className="mt-6"><Link href="/trial" className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400 sm:text-lg"><ClipboardCheck className="h-5 w-5" aria-hidden /><span>Activate My 14-Day Free Trial ($0 Due Today)</span><ArrowRight className="h-5 w-5" aria-hidden /></Link></div>
               <div className="mt-5 flex items-center justify-center gap-2 text-xs text-ink-2"><ShieldCheck className="h-4 w-4 shrink-0 text-vfr" aria-hidden /><span><strong className="text-ink">100% Risk-Free 14-Day Trial:</strong> Cancel anytime in 1 click before day 14 and pay $0.</span></div>
             </div>
-          </div>
-        </div>
-      </section>
-      
-      <section id="pricing" className="border-b border-line py-16 sm:py-24">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6">
-          <div className="liquid-glass rounded-3xl p-6 text-center sm:p-10">
-            <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-vfr">Founders Offer • Save $300 Over 6 Months</span>
-            <h2 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">Unlimited Fleet, Calendar &amp; Staff. One Flat Rate.</h2>
-            <p className="mt-2 text-xs text-ink-3 line-through">Total Combined Value: $554/month</p>
-            <div className="mt-3 flex items-baseline justify-center gap-2"><span className="text-5xl font-extrabold text-ink sm:text-6xl">$99</span><span className="text-base font-semibold text-ink-2">/month</span></div>
-            <p className="mt-1.5 text-xs text-ink-2">Locked in for your first <strong className="text-ink">6 months</strong> ($149/mo flat rate thereafter)</p>
-            <div className="mt-6 space-y-2 text-left text-sm text-ink-2">
-              {VALUE_STACK.map((row) => (<p key={row.item} className="flex items-start gap-2.5"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-vfr" aria-hidden /><span><strong className="text-ink">{row.item}</strong> — {row.detail}</span></p>))}
-            </div>
-            <Link href="/trial" className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400 sm:text-lg"><ClipboardCheck className="h-5 w-5" aria-hidden /><span>Activate My 14-Day Free Trial ($0 Due Today)</span><ArrowRight className="h-5 w-5" aria-hidden /></Link>
-            <p className="mt-4 inline-flex items-center justify-center gap-2 text-xs text-ink-2"><ShieldCheck className="h-4 w-4 text-vfr" aria-hidden /><span><strong className="text-ink">100% Risk-Free 14-Day Trial:</strong> Cancel anytime in 1 click before day 14 and pay $0.</span></p>
           </div>
         </div>
       </section>
