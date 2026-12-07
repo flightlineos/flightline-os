@@ -1,29 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { env, isDevAuthEnabled } from "@/lib/env";
+import { isDevAuthEnabled } from "@/lib/env";
 import { normalizeEmail, resolveIdentity } from "@/lib/auth/resolve-identity";
-import {
-  isLoginEmailConfigured,
-  safeNext,
-  sendLoginEmail,
-  signLoginToken,
-  verifyLoginToken,
-} from "@/lib/auth/magic-link";
-import { buildSessionCookie, signSession, type AppRole } from "@/lib/session";
+import { isLoginEmailConfigured, sendLoginEmail, signLoginToken, verifyLoginToken } from "@/lib/auth/magic-link";
+import { landingFor, safeNext } from "@/lib/auth/landing";
+import { appOrigin, isSameOrigin } from "@/lib/auth/origin";
+import { buildSessionCookie, signSession } from "@/lib/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-function homeFor(role: AppRole): string {
-  return role === "student" ? "/student" : "/dispatch";
-}
-
-function appOrigin(req: NextRequest): string {
-  try {
-    return new URL(env().APP_URL).origin;
-  } catch {
-    return req.nextUrl.origin;
-  }
-}
 
 function toConnect(req: NextRequest, params: Record<string, string>): NextResponse {
   const url = new URL("/connect", appOrigin(req));
@@ -31,14 +15,6 @@ function toConnect(req: NextRequest, params: Record<string, string>): NextRespon
   const res = NextResponse.redirect(url, 303);
   res.headers.set("Cache-Control", "no-store");
   return res;
-}
-
-/** The session cookie is SameSite=None, so reject cross-site form posts. */
-function isSameOrigin(req: NextRequest): boolean {
-  const origin = req.headers.get("origin");
-  const site = req.headers.get("sec-fetch-site");
-  if (site && site !== "same-origin") return false;
-  return !origin || origin === appOrigin(req) || origin === req.nextUrl.origin;
 }
 
 /**
@@ -103,7 +79,7 @@ export async function GET(req: NextRequest) {
     name: identity.name,
   });
 
-  const res = NextResponse.redirect(new URL(claims.next ?? homeFor(identity.appRole), appOrigin(req)), 303);
+  const res = NextResponse.redirect(new URL(landingFor(identity.appRole, claims.next), appOrigin(req)), 303);
   res.headers.append("Set-Cookie", buildSessionCookie(token, { devInsecure: isDevAuthEnabled() }));
   res.headers.set("Cache-Control", "no-store");
   return res;

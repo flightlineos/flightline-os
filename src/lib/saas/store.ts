@@ -188,6 +188,21 @@ export async function getOrganizationById(id: string): Promise<SaasOrganization 
   return readState().organizations.find((o) => o.id === id) ?? null;
 }
 
+/** Looks up one organization by tenant key in Supabase, falling back to the local store. */
+export async function getOrganizationByTenantKey(tenantKey: string): Promise<SaasOrganization | null> {
+  try {
+    const svc = createServiceClient();
+    const { data, error } = await svc.from("organizations").select("*").eq("tenant_key", tenantKey).maybeSingle();
+    if (!error && data) return mapOrgRow(data as Record<string, unknown>);
+  } catch {}
+  return readState().organizations.find((o) => o.tenantKey === tenantKey) ?? null;
+}
+
+/** Resolves a session's locationId (tenant key, or an organization id from older trial sessions). */
+export async function resolveOrganization(locationId: string): Promise<SaasOrganization | null> {
+  return (await getOrganizationByTenantKey(locationId)) ?? (await getOrganizationById(locationId));
+}
+
 export async function createOrganizationClient(input: {
   name: string;
   homeIcao: string;
@@ -278,8 +293,7 @@ export async function listTeamMembers(organizationId?: string): Promise<UserProf
   } catch {}
   const state = readState();
   if (!organizationId) return state.members;
-  const filtered = state.members.filter((m) => m.organizationId === organizationId);
-  return filtered.length > 0 || state.members.length === 0 ? filtered : state.members;
+  return state.members.filter((m) => m.organizationId === organizationId);
 }
 
 export async function createTeamMember(input: Omit<UserProfileRecord, "id" | "status">): Promise<UserProfileRecord> {
@@ -351,29 +365,37 @@ export async function createTeamMember(input: Omit<UserProfileRecord, "id" | "st
   return record;
 }
 
-export async function toggleMemberStatus(memberId: string): Promise<void> {
+/** Both mutations are scoped to organizationId so one school can never touch another's members. */
+export async function toggleMemberStatus(organizationId: string, memberId: string): Promise<void> {
   try {
     const svc = createServiceClient();
-    const { data: current } = await svc.from("organization_members").select("status").eq("id", memberId).single();
+    const { data: current } = await svc
+      .from("organization_members")
+      .select("status")
+      .eq("id", memberId)
+      .eq("organization_id", organizationId)
+      .single();
     if (current) {
       const nextStatus = current.status === "active" ? "suspended" : "active";
-      await svc.from("organization_members").update({ status: nextStatus }).eq("id", memberId);
+      await svc.from("organization_members").update({ status: nextStatus }).eq("id", memberId).eq("organization_id", organizationId);
       return;
     }
   } catch {}
   const state = readState();
   state.members = state.members.map((m) =>
-    m.id === memberId ? { ...m, status: m.status === "active" ? "suspended" : "active" } : m
+    m.id === memberId && m.organizationId === organizationId
+      ? { ...m, status: m.status === "active" ? "suspended" : "active" }
+      : m
   );
   writeState(state);
 }
 
-export async function removeTeamMember(memberId: string): Promise<void> {
+export async function removeTeamMember(organizationId: string, memberId: string): Promise<void> {
   try {
     const svc = createServiceClient();
-    await svc.from("organization_members").delete().eq("id", memberId);
+    await svc.from("organization_members").delete().eq("id", memberId).eq("organization_id", organizationId);
   } catch {}
   const state = readState();
-  state.members = state.members.filter((m) => m.id !== memberId);
+  state.members = state.members.filter((m) => !(m.id === memberId && m.organizationId === organizationId));
   writeState(state);
 }

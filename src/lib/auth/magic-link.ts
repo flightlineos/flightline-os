@@ -2,17 +2,13 @@ import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { z } from "zod";
 import { env } from "@/lib/env";
+import { safeNext } from "@/lib/auth/landing";
 
 const ISSUER = "flightline";
 const AUDIENCE = "fl-login";
 export const LOGIN_LINK_TTL_MINUTES = 15;
 
 const key = () => new TextEncoder().encode(env().SESSION_SECRET);
-
-/** Only same-site relative paths; blocks open redirects like //evil.com or https://evil.com. */
-export function safeNext(v: unknown): string | null {
-  return typeof v === "string" && /^\/(?!\/)[\w\-./?=&%]*$/.test(v) ? v : null;
-}
 
 export async function signLoginToken(email: string, next: string | null): Promise<string> {
   return new SignJWT(next ? { next } : {})

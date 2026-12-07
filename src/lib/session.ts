@@ -55,6 +55,15 @@ export function buildSessionCookie(token: string, opts: { devInsecure?: boolean 
   return opts.devInsecure ? `${base}; SameSite=Lax` : `${base}; Secure; SameSite=None; Partitioned`;
 }
 
+/**
+ * Set-Cookie values that delete the session. Both variants are emitted because the cookie may have been
+ * set Partitioned (production) or Lax (dev), and browsers store those separately.
+ */
+export function buildClearedSessionCookies(): string[] {
+  const base = `${SESSION_COOKIE}=; Path=/; HttpOnly; Max-Age=0`;
+  return [`${base}; Secure; SameSite=None; Partitioned`, `${base}; Secure; SameSite=None`, `${base}; SameSite=Lax`];
+}
+
 export async function readSession(): Promise<Session | null> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;

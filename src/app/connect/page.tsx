@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Mail, Plane, ShieldAlert } from "lucide-react";
 import { isDevAuthEnabled } from "@/lib/env";
-import { safeNext } from "@/lib/auth/magic-link";
+import { redirect } from "next/navigation";
+import { landingFor, safeNext } from "@/lib/auth/landing";
+import { readSession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +21,8 @@ export default async function ConnectPage({
   searchParams: Promise<{ next?: string; role?: string; sent?: string; error?: string }>;
 }) {
   const { next, role, sent, error } = await searchParams;
+  const session = await readSession();
+  if (session) redirect(landingFor(session.appRole, next));
   const isStudent = role === "student";
   const nextPath = safeNext(next);
   const errorMessage = error ? (ERRORS[error] ?? "Something went wrong. Try again.") : null;

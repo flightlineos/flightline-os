@@ -32,6 +32,11 @@ export default function AppNavLinks({ links, roleLabel }: { links: { href: strin
       <div className="ml-2 flex shrink-0 items-center gap-3">
         <ZuluClock />
         {roleLabel && <span className="hidden rounded border border-line px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-ink-2 sm:inline">{roleLabel}</span>}
+        <form method="post" action="/api/auth/logout">
+          <button type="submit" className="inline-flex min-h-[36px] items-center whitespace-nowrap rounded px-2 text-xs font-semibold text-ink-3 hover:text-ink">
+            Sign out
+          </button>
+        </form>
       </div>
     </header>
   );

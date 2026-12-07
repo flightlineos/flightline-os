@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { buildSessionCookie, signSession } from "@/lib/session";
 import { z } from "zod";
-import { env } from "@/lib/env";
+import { env, isDevAuthEnabled } from "@/lib/env";
 import { createOrganizationClient, createTeamMember } from "@/lib/saas/store";
 
 const StartTrialSchema = z.object({
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
       contactEmail: email,
     });
 
-    await createTeamMember({
+    const owner = await createTeamMember({
       organizationId: org.id,
       fullName: ownerName,
       email,
@@ -43,19 +43,33 @@ export async function POST(req: Request) {
       medicalExpiresAt: "",
     });
 
+    // Sign the owner in immediately so "Open Dispatch" works with no extra step.
+    const sessionCookie = buildSessionCookie(
+      await signSession({
+        userId: owner.id,
+        locationId: org.tenantKey,
+        appRole: "admin",
+        email: owner.email,
+        name: owner.fullName,
+      }),
+      { devInsecure: isDevAuthEnabled() },
+    );
+
     const secretKey = process.env.STRIPE_SECRET_KEY;
     const priceId = process.env.STRIPE_PRICE_FLAT || process.env.STRIPE_PRICE_STARTER;
     const introCoupon = process.env.STRIPE_INTRO_COUPON_ID;
     const baseUrl = env().APP_URL.replace(/\/+$/, "");
 
     if (!secretKey || !priceId) {
-      return NextResponse.json({
+      const preview = NextResponse.json({
         ok: true,
         mode: "preview",
         organizationId: org.id,
         tenantKey: org.tenantKey,
         checkoutUrl: `${baseUrl}/trial?activated=1&school=${encodeURIComponent(org.name)}&icao=${encodeURIComponent(org.homeIcao)}`,
       });
+      preview.headers.append("Set-Cookie", sessionCookie);
+      return preview;
     }
 
     const params = new URLSearchParams({
@@ -90,21 +104,13 @@ export async function POST(req: Request) {
       );
     }
 
-    const token = await signSession({
-      userId: `trial-${org.id}`,
-      locationId: org.id,
-      appRole: "admin",
-    });
     const res = NextResponse.json({
       ok: true,
       mode: "live",
       organizationId: org.id,
       checkoutUrl: session.url,
     });
-    const cookieHeader = buildSessionCookie(token);
-    if (cookieHeader) {
-      res.headers.append("Set-Cookie", cookieHeader);
-    }
+    res.headers.append("Set-Cookie", sessionCookie);
     return res;
   } catch (err) {
     console.error("[trial/start] error", err);

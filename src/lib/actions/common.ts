@@ -8,7 +8,7 @@ import {
   type BookingAlertRecipient,
   type BookingLifecycleEvent,
 } from "@/lib/notifications/dispatch";
-import { listOrganizations, listTeamMembers } from "@/lib/saas/store";
+import { listTeamMembers, resolveOrganization } from "@/lib/saas/store";
 import type { Session } from "@/lib/session";
 
 export type Fail = { ok: false; code: string; message: string; fieldErrors?: Record<string, string[]> };
@@ -76,11 +76,8 @@ export function scheduleBookingNotification(input: ScheduleBookingNotificationIn
   try {
     after(async () => {
       try {
-        const [orgs, members] = await Promise.all([
-          listOrganizations(),
-          input.recipients ? Promise.resolve([]) : listTeamMembers(input.locationId),
-        ]);
-        const org = orgs.find((o) => o.tenantKey === input.locationId || o.id === input.locationId);
+        const org = await resolveOrganization(input.locationId);
+        const members = input.recipients || !org ? [] : await listTeamMembers(org.id);
         const recipients: BookingAlertRecipient[] =
           input.recipients && input.recipients.length > 0
             ? input.recipients
