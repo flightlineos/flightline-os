@@ -87,9 +87,14 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-      <section className="border-b border-line py-14">
+      <section id="demo" className="border-b border-line py-14">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <div className="liquid-glass rounded-3xl p-4 sm:p-6">
+          <div className="text-center">
+            <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-vfr">See It in Action</span>
+            <h2 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">Weather and Dispatch on One Screen</h2>
+            <p className="mx-auto mt-2 max-w-2xl text-sm text-ink-2">Pick any airport to load its live weather, then see the board your CFIs and dispatchers use to run the day.</p>
+          </div>
+          <div className="liquid-glass mt-8 rounded-3xl p-4 sm:p-6">
             <div className="rounded-2xl border border-line bg-canvas/95 p-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
                 <div className="flex items-center gap-2">
