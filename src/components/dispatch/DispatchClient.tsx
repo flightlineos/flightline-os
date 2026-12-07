@@ -7,6 +7,7 @@ import type { DispatchData, ReservationLite } from "@/lib/dispatch/types";
 import AutoRefresh from "./AutoRefresh";
 import DispatchGrid, { type GridHeightMode, type SlotPick } from "./DispatchGrid";
 import ReservationModal, { type ModalState } from "./ReservationModal";
+import ReadyToCheckIn from "./ReadyToCheckIn";
 import ReservationSheet from "./ReservationSheet";
 import UpcomingFlightsStrip from "./UpcomingFlightsStrip";
 
@@ -16,6 +17,7 @@ const LEGEND: { tone: Tone; text: string }[] = [
 
 export default function DispatchClient({ data }: { data: DispatchData }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [checkInId, setCheckInId] = useState<string | null>(null);
   const [modal, setModal] = useState<ModalState | null>(null);
   const [gridHeight, setGridHeight] = useState<GridHeightMode>("split");
 
@@ -35,6 +37,7 @@ export default function DispatchClient({ data }: { data: DispatchData }) {
   const selected: ReservationLite | null = useMemo(() => data.reservations.find((r) => r.id === selectedId) ?? null, [data.reservations, selectedId]);
 
   const closeModal = useCallback(() => setModal(null), []);
+  const selectFlight = useCallback((id: string | null) => { setCheckInId(null); setSelectedId(id); }, []);
   const onSlot = useCallback((s: SlotPick) => { setSelectedId(null); setModal({ mode: "new", prefill: s }); }, []);
 
   return (
@@ -63,12 +66,14 @@ export default function DispatchClient({ data }: { data: DispatchData }) {
         </ul>
       </div>
 
-      <DispatchGrid data={data} selectedId={selectedId} gridHeight={gridHeight} onSelect={setSelectedId} onSlot={onSlot} />
+      <ReadyToCheckIn data={data} onCheckIn={(id) => { setModal(null); setCheckInId(id); setSelectedId(id); }} />
 
-      <UpcomingFlightsStrip data={data} selectedId={selectedId} onSelect={setSelectedId} />
+      <DispatchGrid data={data} selectedId={selectedId} gridHeight={gridHeight} onSelect={selectFlight} onSlot={onSlot} />
+
+      <UpcomingFlightsStrip data={data} selectedId={selectedId} onSelect={selectFlight} />
 
       {selected && !modal && (
-        <ReservationSheet key={selected.id} data={data} reservation={selected} onClose={() => setSelectedId(null)} onEdit={(r) => setModal({ mode: "edit", reservation: r })} />
+        <ReservationSheet key={`${selected.id}:${checkInId === selected.id}`} data={data} reservation={selected} startCheckIn={checkInId === selected.id} onClose={() => { setSelectedId(null); setCheckInId(null); }} onEdit={(r) => setModal({ mode: "edit", reservation: r })} />
       )}
       {modal && <ReservationModal key={modal.mode === "edit" ? modal.reservation.id : `new:${modal.prefill?.id ?? ""}:${modal.prefill?.startMs ?? ""}`} data={data} state={modal} onClose={closeModal} />}
     </div>

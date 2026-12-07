@@ -3,13 +3,11 @@ import assert from "node:assert/strict";
 import { angleDiff, windComponents } from "../src/lib/weather/crosswind";
 import { ceilingFromClouds, parseVisibilitySm } from "../src/lib/weather/units";
 import { normalizeMetars, normalizeTafs } from "../src/lib/weather/awc";
-import type { Conditions } from "../src/lib/weather/types";
 
 const NOW = 1_800_000_000;
 const H = 3600;
 const near = (a: number, b: number, eps = 0.05) => assert.ok(Math.abs(a - b) <= eps, `${a} !~ ${b}`);
 
-const clear: Conditions = { wdir: 360, wspd: 8, wgst: null, visibSm: 10, ceilingFt: null, ceilingKnown: true, wx: "" };
 
 test("angleDiff wraps around north", () => {
   assert.equal(angleDiff(350, 10), 20);

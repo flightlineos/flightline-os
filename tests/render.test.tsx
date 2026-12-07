@@ -45,7 +45,6 @@ test("sheet shows hold vs release controls", () => {
 
 import CheckInForm from "@/components/checkin/CheckInForm";
 import SquawkBoard from "@/components/squawks/SquawkBoard";
-import FlightLineClient from "@/components/flightline/FlightLineClient";
 import MyFlightsClient from "@/components/student/MyFlightsClient";
 import StudentBookingModal from "@/components/student/StudentBookingModal";
 import AppNavLinks from "@/components/AppNavLinks";
@@ -79,9 +78,9 @@ test("squawk board shows photos from signed urls; resolve only for admin/dispatc
   const b = renderToString(<SquawkBoard data={{ ...sq, viewerRole: "cfi" }} />);
   assert.ok(!b.includes("Mark resolved"));
 });
-test("flight line lists today's flights with big Check in buttons", () => {
-  const html = renderToString(<FlightLineClient data={{ timezone: "America/Chicago", date: "2026-11-22", nowMs: g, items: [{ ...target(), status: "booked" }] }} />);
-  assert.ok(html.includes("N123AB") && html.includes("Sam Student") && html.includes("Check in") && html.includes("Report squawk"));
+test("dispatch: ready-to-check-in list stays out of the server render (clock read after mount)", () => {
+  const h = renderToString(<DispatchClient data={data({ isToday: true })} />);
+  assert.ok(!h.includes("Ready to check in"));
 });
 const now = Date.UTC(2026, 10, 22, 18, 0);
 const flight = (over: Partial<MyFlight>): MyFlight => ({ id: "f1", flightType: "solo", status: "booked", startMs: now - 3600e3, endMs: now + 3600e3, tail: "N123AB", cfiName: null, weatherHold: false, hasAircraft: true, target: target(), ...over });

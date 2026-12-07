@@ -15,20 +15,22 @@ type Props = {
   reservation: ReservationLite;
   onClose: () => void;
   onEdit: (r: ReservationLite) => void;
+  /** Open straight into the check-in form (from the "Ready to check in" list). */
+  startCheckIn?: boolean;
 };
 
 const btn = "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold disabled:opacity-60";
 
 const TYPE_LABEL: Record<ReservationLite["flightType"], string> = { dual: "Dual flight", solo: "Solo flight", ground: "Ground instruction", sim: "Simulator" };
 
-export default function ReservationSheet({ data, reservation: r, onClose, onEdit }: Props) {
+export default function ReservationSheet({ data, reservation: r, onClose, onEdit, startCheckIn = false }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [confirm, setConfirm] = useState<null | "hold" | "cancel">(null);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const [checkingIn, setCheckingIn] = useState(false);
+  const [checkingIn, setCheckingIn] = useState(startCheckIn && r.status === "booked");
 
   const tone = reservationTone(r);
   const style = TONE_STYLES[tone.tone];
