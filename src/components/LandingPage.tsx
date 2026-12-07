@@ -2,6 +2,7 @@
 
 import LocalWeatherMap, { type LocalPayload } from "@/components/dispatch/LocalWeatherMap";
 import { toLandingWeather, type LandingWeather } from "@/lib/weather/landing";
+import DemoDispatchBoard from "@/components/landing/DemoDispatchBoard";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, CalendarCheck, Check, CheckCircle2, ClipboardCheck, CloudSun, Gauge, Plane, ShieldCheck, Sparkles, Wrench, X } from "lucide-react";
@@ -23,7 +24,6 @@ const CATEGORY_TEXT: Record<LandingWeather["flightCategory"], string> = {
   UNKNOWN: "text-ink-3",
 };
 
-const HOURS = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00"];
 
 export default function LandingPage() {
   const [signInOpen, setSignInOpen] = useState(false);
@@ -99,8 +99,8 @@ export default function LandingPage() {
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                  <span className="font-mono text-xs font-bold uppercase text-ink">Live Weather Feed</span><span className="font-mono text-[10px] font-normal text-ink-3">aviationweather.gov</span>
-                  {wx && <span className={`rounded-md border border-line bg-panel px-2 py-0.5 font-mono text-[11px] font-bold ${CATEGORY_TEXT[wx.flightCategory]}`}>{wx.station} • {wx.flightCategory}</span>}
+                  <span className="whitespace-nowrap font-mono text-xs font-bold uppercase text-ink">Live Weather Feed</span><span className="hidden font-mono text-[10px] font-normal text-ink-3 sm:inline">aviationweather.gov</span>
+                  {wx && <span className={`whitespace-nowrap rounded-md border border-line bg-panel px-2 py-0.5 font-mono text-[11px] font-bold ${CATEGORY_TEXT[wx.flightCategory]}`}>{wx.station} • {wx.flightCategory}</span>}
                   {wxLoading && <span className="font-mono text-[11px] text-ink-3">Updating…</span>}
                 </div>
                 <form onSubmit={(e) => { e.preventDefault(); const n = normalizeCode(airportInput); if (n.length >= 3) selectAirport(n); else setWxError("Enter a 3- or 4-letter airport code"); }} className="flex flex-wrap items-center gap-2">
@@ -134,47 +134,9 @@ export default function LandingPage() {
               )}
             </div>
             <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-canvas/70"><LocalWeatherMap icao={icao} onData={handleWeather} onSelectAirport={selectAirport} /></div>
-            
-            
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-line bg-panel p-4"><div className="flex justify-between"><span className="font-mono font-bold text-ink">N172FL</span><span className="text-xs font-bold text-vfr">READY</span></div><p className="mt-1 text-xs text-ink-2">Cessna 172S • 100-Hr: 42.6 hrs left</p></div>
-              <div className="rounded-2xl border border-line bg-panel p-4"><div className="flex justify-between"><span className="font-mono font-bold text-ink">N28PA</span><span className="text-xs font-bold text-emerald-400">IN FLIGHT</span></div><p className="mt-1 text-xs text-ink-2">Piper Archer • Dual Instruction</p></div>
-              <div className="rounded-2xl border border-ifr/40 bg-panel p-4"><div className="flex justify-between"><span className="font-mono font-bold text-ink">N940DA</span><span className="text-xs font-bold text-ifr">GROUNDED</span></div><p className="mt-1 text-xs text-ifr">Squawk Locked: Left mag drop 175 RPM</p></div>
+            <div className="mt-4">
+              <DemoDispatchBoard />
             </div>
-            <div className="mt-4 overflow-hidden rounded-2xl border border-line">
-<div className="overflow-x-auto bg-canvas/90">
-              <div className="min-w-[760px]">
-                <div className="grid grid-cols-[76px_repeat(4,1fr)] border-b border-line bg-panel text-left">
-                  <div className="border-r border-line px-3 py-3 font-mono text-[11px] font-semibold text-ink-3">LOCAL</div>
-                  <div className="border-r border-line px-3 py-2.5"><div className="flex items-center justify-between"><span className="font-mono text-sm font-extrabold text-ink">N172FL</span><span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-vfr">42.6h to 100hr</span></div><p className="text-[11px] text-ink-3">Cessna 172S • Hobbs 4812.4</p></div>
-                  <div className="border-r border-line px-3 py-2.5"><div className="flex items-center justify-between"><span className="font-mono text-sm font-extrabold text-ink">N28PA</span><span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-vfr">68.1h to 100hr</span></div><p className="text-[11px] text-ink-3">Piper Archer • Hobbs 3190.8</p></div>
-                  <div className="border-r border-line px-3 py-2.5"><div className="flex items-center justify-between"><span className="font-mono text-sm font-extrabold text-ink">N940DA</span><span className="rounded bg-ifr/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-ifr">GROUNDED</span></div><p className="text-[11px] text-ifr">Diamond DA40 • Left Mag Squawk</p></div>
-                  <div className="px-3 py-2.5"><div className="flex items-center justify-between"><span className="font-mono text-sm font-extrabold text-ink">CFI • MILLER</span><span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-400">MEI / CFII</span></div><p className="text-[11px] text-ink-3">Instructor Schedule</p></div>
-                </div>
-                <div className="grid grid-cols-[76px_repeat(4,1fr)]" style={{ ["--hour-px" as string]: "52px" }}>
-                  <div className="border-r border-line bg-panel/50">
-                    {HOURS.map((hr) => (<div key={hr} className="flex h-[52px] items-start justify-end border-b border-line/60 pr-2.5 pt-1 font-mono text-[11px] text-ink-3">{hr}</div>))}
-                  </div>
-                  <div className="efb-hours relative h-[364px] border-r border-line">
-                    <div className="absolute inset-x-1.5 top-[12px] h-[96px] rounded-xl border border-emerald-500/60 bg-emerald-500/20 p-2.5"><div className="flex justify-between font-mono text-[10px] font-bold text-emerald-400"><span>08:15 – 10:00</span><span>DUAL</span></div><p className="mt-0.5 text-xs font-bold text-ink">J. Carter • Steep Turns</p><p className="text-[11px] text-ink-2">CFI: M. Miller • Checked Out</p></div>
-                    <div className="absolute inset-x-1.5 top-[164px] h-[104px] rounded-xl border border-vfr/60 bg-vfr/20 p-2.5"><div className="flex justify-between font-mono text-[10px] font-bold text-vfr"><span>11:10 – 13:10</span><span>SOLO XC</span></div><p className="mt-0.5 text-xs font-bold text-ink">A. Brooks • KONA → KLSE</p></div>
-                  </div>
-                  <div className="efb-hours relative h-[364px] border-r border-line">
-                    <div className="absolute inset-x-1.5 top-[58px] h-[104px] rounded-xl border border-emerald-500/60 bg-emerald-500/20 p-2.5"><div className="flex justify-between font-mono text-[10px] font-bold text-emerald-400"><span>09:05 – 11:05</span><span>IFR DUAL</span></div><p className="mt-0.5 text-xs font-bold text-ink">R. Patel • ILS Approaches</p></div>
-                    <div className="absolute inset-x-1.5 top-[216px] h-[96px] rounded-xl border border-vfr/60 bg-vfr/20 p-2.5"><div className="flex justify-between font-mono text-[10px] font-bold text-vfr"><span>12:10 – 14:00</span><span>RENTAL</span></div><p className="mt-0.5 text-xs font-bold text-ink">D. Kim • Local Currency</p></div>
-                  </div>
-                  <div className="efb-hatch relative h-[364px] border-r border-line p-2.5">
-                    <div className="mt-6 rounded-xl border border-ifr/50 bg-canvas/90 p-3"><p className="font-mono text-[11px] font-extrabold uppercase text-ifr">Dispatch Locked • Grounded</p><p className="mt-1 text-xs font-semibold text-ink">Left mag drop 175 RPM on run-up</p></div>
-                  </div>
-                  <div className="efb-hours relative h-[364px]">
-                    <div className="absolute inset-x-1.5 top-[12px] h-[96px] rounded-xl border border-emerald-500/50 bg-panel-2 p-2.5"><div className="font-mono text-[10px] font-bold text-emerald-400">08:15 – 10:00 • N172FL</div><p className="mt-0.5 text-xs font-bold text-ink">Dual w/ J. Carter</p></div>
-                    <div className="absolute inset-x-1.5 top-[216px] h-[104px] rounded-xl border border-emerald-500/50 bg-panel-2 p-2.5"><div className="font-mono text-[10px] font-bold text-emerald-400">12:10 – 14:10 • SIM</div><p className="mt-0.5 text-xs font-bold text-ink">AATD Instrument Hold</p></div>
-                  </div>
-                </div>
-              </div>
-        
-            </div>
-          </div>
           <div className="mt-12 grid gap-6 md:grid-cols-2">
             <div className="rounded-2xl border border-ifr/30 bg-panel p-6">
               <div className="inline-flex items-center gap-2 rounded-lg bg-ifr/15 px-3 py-1 text-xs font-bold uppercase text-ifr"><AlertTriangle className="h-4 w-4" aria-hidden /><span>The Old Way</span></div>

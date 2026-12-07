@@ -75,7 +75,10 @@ export default function DispatchGrid({ data, selectedId, gridHeight = "split", o
     const el = scroller.current;
     if (!el) return;
     const first = columns.flatMap((c) => c.blocks).reduce<number | null>((m, b) => (m === null || b.geometry.top < m ? b.geometry.top : m), null);
-    const target = nowTop ?? first ?? GRID.pxPerHour;
+    // Read the clock here: the `nowMs` state is still null on the first render, so using it would
+    // always skip "now" and land on the first flight.
+    const nowAtMount = data.isToday ? nowLineTop(Date.now(), data.gridStartMs, data.gridEndMs) : null;
+    const target = nowAtMount ?? first ?? GRID.pxPerHour;
     el.scrollTop = Math.max(0, target - 96);
     // run once per day shown
     // eslint-disable-next-line react-hooks/exhaustive-deps

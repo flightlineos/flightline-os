@@ -147,3 +147,31 @@ test("metar summary", () => {
   assert.equal(clear.ceiling, "Unlimited");
   assert.equal(clear.runway, null);
 });
+
+test("demo schedule: deterministic per date, no double-booked aircraft/CFIs, grounded tail unused", async () => {
+  const { buildDemoDispatchData } = await import("../src/lib/demo/schedule");
+  const tz = "America/Chicago";
+  const now = Date.parse("2026-12-07T18:00:00Z");
+  const a = buildDemoDispatchData("2026-12-07", tz, now);
+  const b = buildDemoDispatchData("2026-12-07", tz, now);
+  const c = buildDemoDispatchData("2026-12-08", tz, now);
+  assert.deepEqual(a.reservations.map((r) => [r.startMs, r.studentName]), b.reservations.map((r) => [r.startMs, r.studentName]));
+  assert.notDeepEqual(a.reservations.map((r) => r.startMs), c.reservations.map((r) => r.startMs));
+  assert.ok(a.reservations.length >= 6);
+  assert.equal(a.isToday, true);
+  assert.equal(c.isToday, false);
+  for (const day of [a, c]) {
+    for (const key of ["aircraftId", "cfiId", "studentId"] as const) {
+      const byRes = new Map<string, [number, number][]>();
+      for (const r of day.reservations) {
+        const k = r[key];
+        if (!k) continue;
+        for (const [s, e] of byRes.get(k) ?? []) assert.ok(r.startMs >= e || r.endMs <= s, `${key} ${k} double-booked`);
+        byRes.set(k, [...(byRes.get(k) ?? []), [r.startMs, r.endMs]]);
+      }
+    }
+    assert.ok(day.reservations.every((r) => r.aircraftId !== "ac-940da"));
+    assert.ok(day.reservations.every((r) => r.startMs >= day.gridStartMs && r.endMs <= day.gridEndMs));
+  }
+  assert.ok(a.reservations.filter((r) => r.endMs <= now).every((r) => r.status === "checked_in"));
+});
