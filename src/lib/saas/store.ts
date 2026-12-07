@@ -60,75 +60,8 @@ type SaasState = { organizations: SaasOrganization[]; members: StoredMember[] };
 const STORE_PATH = path.join(process.cwd(), ".data", "saas_state.json");
 let memoryState: SaasState | null = null;
 
-const DEFAULT_STATE: SaasState = {
-  organizations: [
-    {
-      id: "org_default_001",
-      tenantKey: "dev_location_001",
-      name: "La Crosse Aero & Dispatch",
-      homeIcao: "KLSE",
-      timezone: "America/Chicago",
-      planTier: "pro",
-      subscriptionStatus: "active",
-      monthlyPriceCents: 19900,
-      contactEmail: "dispatch@lacrosseaero.example",
-      createdAt: "2026-10-01T00:00:00.000Z",
-    },
-    {
-      id: "org_foley_002",
-      tenantKey: "org_foley_5r4",
-      name: "Gulf Coast Flight Academy",
-      homeIcao: "5R4",
-      timezone: "America/Chicago",
-      planTier: "fleet",
-      subscriptionStatus: "trialing",
-      monthlyPriceCents: 34900,
-      contactEmail: "chief@gulfcoastflight.example",
-      createdAt: "2026-11-12T00:00:00.000Z",
-    },
-  ],
-  members: [
-    {
-      id: "usr_101",
-      organizationId: "org_default_001",
-      fullName: "Kelly Vance",
-      email: "kelly@flightlineos.example",
-      phoneE164: "+16085550142",
-      role: "admin",
-      status: "active",
-      smsEnabled: true,
-      calendarInvitesEnabled: true,
-      certificateNumber: "CFI-492810",
-      medicalExpiresAt: "2027-08-31",
-    },
-    {
-      id: "usr_102",
-      organizationId: "org_default_001",
-      fullName: "Jordan Patel",
-      email: "jordan.cfi@flightlineos.example",
-      phoneE164: "+16085550188",
-      role: "cfi",
-      status: "active",
-      smsEnabled: true,
-      calendarInvitesEnabled: true,
-      certificateNumber: "CFI-610394",
-      medicalExpiresAt: "2027-04-15",
-    },
-    {
-      id: "usr_103",
-      organizationId: "org_default_001",
-      fullName: "Alex Rivera",
-      email: "alex.student@flightlineos.example",
-      phoneE164: "+16085550199",
-      role: "student",
-      status: "active",
-      smsEnabled: true,
-      calendarInvitesEnabled: true,
-      certificateNumber: "STU-884120",
-      medicalExpiresAt: "2028-01-20",
-    },
-  ],
-};
+// Schools and members live in Supabase. The local store only backs local development without a service key.
+const DEFAULT_STATE: SaasState = { organizations: [], members: [] };
 
 function isReadOnlyFsError(err: unknown): boolean {
   const code = (err as { code?: string } | null)?.code;
