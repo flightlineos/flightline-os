@@ -104,12 +104,8 @@ export default function LandingPage() {
                   {wxLoading && <span className="font-mono text-[11px] text-ink-3">Updating…</span>}
                 </div>
                 <form onSubmit={(e) => { e.preventDefault(); const n = normalizeCode(airportInput); if (n.length >= 3) selectAirport(n); else setWxError("Enter a 3- or 4-letter airport code"); }} className="flex flex-wrap items-center gap-2">
-                  <select aria-label="Choose airport" value={PRESET_AIRPORTS.some((a) => a.code === icao) ? icao : ""} onChange={(e) => { if (e.target.value) selectAirport(e.target.value); }} className="rounded-lg border border-line bg-panel px-2.5 py-1.5 font-mono text-xs font-semibold text-ink">
-                    <option value="" disabled>Select Airport...</option>
-                    {PRESET_AIRPORTS.map((a) => <option key={a.code} value={a.code}>{a.label}</option>)}
-                  </select>
                   <div className="flex items-center overflow-hidden rounded-lg border border-line bg-panel">
-                    <input type="text" list="landing-airport-list" maxLength={4} value={airportInput} onChange={(e) => setAirportInput(e.target.value.toUpperCase())} placeholder="ICAO (KORD)" className="w-28 bg-transparent px-2.5 py-1.5 font-mono text-xs font-bold uppercase text-ink focus:outline-none" />
+                    <input type="text" aria-label="Airport code" list="landing-airport-list" maxLength={4} value={airportInput} onChange={(e) => setAirportInput(e.target.value.toUpperCase())} placeholder="ICAO (KORD)" className="w-28 bg-transparent px-2.5 py-1.5 font-mono text-xs font-bold uppercase text-ink focus:outline-none" />
                     <datalist id="landing-airport-list">{PRESET_AIRPORTS.map((a) => <option key={a.code} value={a.code}>{a.label}</option>)}</datalist>
                     <button type="submit" className="border-l border-line bg-emerald-500/20 px-2.5 py-1.5 font-mono text-xs font-bold text-vfr hover:bg-emerald-500/30">Load</button>
                   </div>
