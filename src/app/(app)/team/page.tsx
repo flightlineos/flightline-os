@@ -11,6 +11,7 @@ import {
   setMemberPassword,
   toggleMemberStatus,
   type UserProfileRecord,
+  syncAllMembersToDispatch,
 } from "@/lib/saas/store";
 import { withSignedDocumentLinks } from "@/lib/people/documents";
 import TeamManager, { type TeamActionResult } from "@/components/team/TeamManager";
@@ -39,6 +40,8 @@ async function requireTeamManager(): Promise<{ session: Session; organizationId:
 
 export default async function TeamPage() {
   const { session, organizationId } = await requireTeamManager();
+  // Make sure everyone on the team is bookable on Dispatch (also backfills older members).
+  await syncAllMembersToDispatch(organizationId);
   const members = await withSignedDocumentLinks(await listTeamMembers(organizationId), session.locationId);
 
   async function addMemberAction(

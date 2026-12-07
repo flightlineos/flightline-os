@@ -343,7 +343,7 @@ export default function LocalWeatherMap({ icao: externalIcao, hideAirportControl
       <div ref={mapContainerRef} className="h-full w-full" />
 
       {/* Top-left Liquid Glass telemetry HUD */}
-      <div className="liquid-glass-pill pointer-events-none absolute left-2.5 top-2.5 z-[500] flex flex-wrap items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs">
+      <div className="map-glass pointer-events-none absolute left-2.5 top-2.5 z-[500] flex max-w-[calc(100%-15.5rem)] flex-wrap items-center gap-x-2 gap-y-1 rounded-xl px-2.5 py-1.5 text-xs">
         <span className="inline-flex items-center gap-1 font-mono font-bold text-ink">
           <CloudSun className="h-3.5 w-3.5 text-emerald-400" aria-hidden />
           {activeCode}
@@ -369,7 +369,7 @@ export default function LocalWeatherMap({ icao: externalIcao, hideAirportControl
         <div
           onMouseEnter={cancelClose}
           onMouseLeave={scheduleClose}
-          className="liquid-glass-pill absolute bottom-2.5 left-2.5 z-[550] max-w-[22rem] rounded-xl p-2.5 text-xs text-ink shadow-xl"
+          className="map-glass absolute bottom-2.5 left-2.5 z-[550] max-w-[22rem] rounded-xl p-2.5 text-xs text-ink shadow-xl"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono text-sm font-bold text-ink">{hoveredPin.icao}</span>
@@ -394,7 +394,7 @@ export default function LocalWeatherMap({ icao: externalIcao, hideAirportControl
       {/* Top-right Home ICAO + Radar controls */}
       <div className="absolute right-2.5 top-2.5 z-[500] flex items-center gap-1.5">
         {!showHomeControls ? null : editingHome ? (
-          <form onSubmit={handleSaveHome} className="liquid-glass-pill flex items-center gap-1 rounded-xl px-2 py-1">
+          <form onSubmit={handleSaveHome} className="map-glass flex items-center gap-1 rounded-xl px-2 py-1">
             <input
               type="text"
               value={draftIcao}
@@ -430,7 +430,7 @@ export default function LocalWeatherMap({ icao: externalIcao, hideAirportControl
               setDraftIcao(homeIcao || activeCode);
               setEditingHome(true);
             }}
-            className="liquid-glass-pill inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 font-mono text-[11px] font-semibold text-ink transition hover:brightness-110"
+            className="map-glass inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 font-mono text-[11px] font-semibold text-ink transition hover:brightness-110"
           >
             <MapPin className="h-3.5 w-3.5 text-emerald-400" aria-hidden />
             Home: {homeIcao || activeCode}
@@ -440,7 +440,7 @@ export default function LocalWeatherMap({ icao: externalIcao, hideAirportControl
         <button
           type="button"
           onClick={() => setRadarOn((v) => !v)}
-          className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-mono text-[11px] font-semibold text-ink transition hover:brightness-110"
+          className="map-glass inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-mono text-[11px] font-semibold text-ink transition hover:brightness-110"
         >
           <Radio className={`h-3.5 w-3.5 ${radarOn ? "text-emerald-400" : "text-ink-3"}`} aria-hidden />
           Radar {radarOn ? "ON" : "OFF"}

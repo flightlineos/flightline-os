@@ -381,6 +381,7 @@ export async function createTeamMember(
     throw new StoreError("DB_ERROR", memErr?.message);
   }
 
+  await syncMemberToDispatch(orgId, String(mem.id));
   return { ...profile, id: String(mem.id), status: "active", organizationId: orgId, fullName: cleanName, email: cleanEmail, username };
 }
 
@@ -483,6 +484,7 @@ export async function toggleMemberStatus(organizationId: string, memberId: strin
     .eq("id", memberId)
     .eq("organization_id", organizationId);
   if (updErr) throw new StoreError("DB_ERROR", updErr.message);
+  await syncMemberToDispatch(organizationId, memberId);
 }
 
 export async function removeTeamMember(organizationId: string, memberId: string): Promise<void> {
@@ -501,6 +503,89 @@ export async function removeTeamMember(organizationId: string, memberId: string)
     .select("profile_id")
     .maybeSingle();
   if (error) throw new StoreError("DB_ERROR", error.message);
+  if (mem) await deactivatePerson(organizationId, memberId);
   // Profiles belong to exactly one membership now; remove it so the username and email can be reused.
   if (mem?.profile_id) await svc.from("profiles").delete().eq("id", mem.profile_id);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Dispatch records. Dispatch, booking and the student portal read instructors and students from
+// `people` (keyed by people.ghl_user_id = the member id the session carries). Team members are
+// mirrored there so anyone added on the People page is bookable right away.
+// ---------------------------------------------------------------------------------------------
+
+/** Aircraft, people and flights all hang off a `locations` row keyed by the school's tenant key. */
+export async function ensureLocationRow(tenantKey: string): Promise<void> {
+  const svc = createServiceClient();
+  const existing = await svc.from("locations").select("ghl_location_id").eq("ghl_location_id", tenantKey).maybeSingle();
+  if (existing.error) throw new StoreError("DB_ERROR", existing.error.message);
+  if (existing.data) return;
+  const org = await getOrganizationByTenantKey(tenantKey);
+  if (!org) throw new StoreError("NOT_FOUND", "school not found");
+  const ins = await svc
+    .from("locations")
+    .upsert({ ghl_location_id: tenantKey, name: org.name, timezone: org.timezone || "America/Chicago" }, { onConflict: "ghl_location_id", ignoreDuplicates: true });
+  if (ins.error) throw new StoreError("DB_ERROR", ins.error.message);
+}
+
+type PersonSync = { memberId: string; role: AppRole; fullName: string; email: string; active: boolean };
+
+async function upsertPeople(tenantKey: string, rows: PersonSync[]): Promise<void> {
+  if (rows.length === 0) return;
+  await ensureLocationRow(tenantKey);
+  const svc = createServiceClient();
+  const { data: existing, error } = await svc
+    .from("people")
+    .select("id, ghl_user_id, role, full_name, email, active")
+    .eq("ghl_location_id", tenantKey)
+    .in("ghl_user_id", rows.map((r) => r.memberId));
+  if (error) throw new StoreError("DB_ERROR", error.message);
+  const byUser = new Map((existing ?? []).map((p) => [String(p.ghl_user_id), p as Record<string, unknown>]));
+  for (const r of rows) {
+    const values = { role: r.role, full_name: r.fullName, email: r.email || null, active: r.active };
+    const cur = byUser.get(r.memberId);
+    if (!cur) {
+      const ins = await svc.from("people").insert({ ghl_location_id: tenantKey, ghl_user_id: r.memberId, ...values });
+      if (ins.error) throw new StoreError("DB_ERROR", ins.error.message);
+    } else if (cur.role !== values.role || cur.full_name !== values.full_name || (cur.email ?? null) !== values.email || cur.active !== values.active) {
+      const upd = await svc.from("people").update(values).eq("id", String(cur.id));
+      if (upd.error) throw new StoreError("DB_ERROR", upd.error.message);
+    }
+  }
+}
+
+/** Mirror one member into Dispatch. Never throws: the login itself already succeeded. */
+export async function syncMemberToDispatch(organizationId: string, memberId: string): Promise<void> {
+  try {
+    if (!isSupabaseId(organizationId)) return;
+    const [org, member] = await Promise.all([getOrganizationById(organizationId), getMemberById(memberId)]);
+    if (!org || !member || member.organizationId !== organizationId) return;
+    await upsertPeople(org.tenantKey, [{ memberId, role: member.role, fullName: member.fullName, email: member.email, active: member.status === "active" }]);
+  } catch (e) {
+    console.error("[store] syncMemberToDispatch", e);
+  }
+}
+
+/** Mirror every member of a school (backfills people added before mirroring existed). Never throws. */
+export async function syncAllMembersToDispatch(organizationId: string): Promise<void> {
+  try {
+    if (!isSupabaseId(organizationId)) return;
+    const org = await getOrganizationById(organizationId);
+    if (!org) return;
+    const members = await listTeamMembers(organizationId);
+    await upsertPeople(org.tenantKey, members.map((m) => ({ memberId: m.id, role: m.role, fullName: m.fullName, email: m.email, active: m.status === "active" })));
+  } catch (e) {
+    console.error("[store] syncAllMembersToDispatch", e);
+  }
+}
+
+/** A removed member stays in past flights but can no longer be booked. Never throws. */
+async function deactivatePerson(organizationId: string, memberId: string): Promise<void> {
+  try {
+    const org = await getOrganizationById(organizationId);
+    if (!org) return;
+    await createServiceClient().from("people").update({ active: false }).eq("ghl_location_id", org.tenantKey).eq("ghl_user_id", memberId);
+  } catch (e) {
+    console.error("[store] deactivatePerson", e);
+  }
 }
