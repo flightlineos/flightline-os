@@ -1,6 +1,7 @@
 "use client";
 
 import LocalWeatherMap from "@/components/dispatch/LocalWeatherMap";
+import { toLandingWeather, type LandingWeather } from "@/lib/weather/landing";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, CalendarCheck, Check, CheckCircle2, ClipboardCheck, CloudSun, Gauge, Plane, ShieldCheck, Sparkles, Wrench, X } from "lucide-react";
@@ -13,6 +14,14 @@ const VALUE_STACK = [
   { item: "Live METAR/TAF Weather & Runway Crosswind Engine", detail: "Real-time VFR, MVFR, and IFR status right beside your active schedule.", value: "$49/mo value" },
   { item: "Unlimited CFIs, Students & Club Members", detail: "Role-based access for dispatchers, instructors, mechanics, and renters.", value: "$99/mo value" },
 ];
+
+const CATEGORY_TEXT: Record<LandingWeather["flightCategory"], string> = {
+  VFR: "text-vfr",
+  MVFR: "text-mvfr",
+  IFR: "text-ifr",
+  LIFR: "text-lifr",
+  UNKNOWN: "text-ink-3",
+};
 
 const HOURS = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00"];
 
@@ -32,10 +41,25 @@ export default function LandingPage() {
   const [wxLoading, setWxLoading] = useState(false);
   const [wxError, setWxError] = useState("");
   useEffect(() => { try { window.localStorage.setItem("flightline_home_icao", icao); setMapKey((k) => k + 1); } catch {} }, [icao]);
-  const [wx, setWx] = useState({ station: "KLSE", flightCategory: "VFR", rawMetar: "KLSE 062153Z 21008KT 10SM FEW045 SCT120 06/M04 A3012 RMK AO2", wind: "210° @ 8 kt", visibility: "10 SM", ceiling: "FEW045 / SCT120", tempDew: "6°C / -4°C" });
+  const [wx, setWx] = useState<LandingWeather | null>(null);
   const PRESET_AIRPORTS = [{ code: "KLSE", label: "KLSE — La Crosse, WI" },{ code: "KRST", label: "KRST — Rochester, MN" },{ code: "KMSN", label: "KMSN — Madison, WI" },{ code: "KOSH", label: "KOSH — Oshkosh, WI" },{ code: "KAPA", label: "KAPA — Centennial, CO" },{ code: "KDVT", label: "KDVT — Deer Valley, AZ" },{ code: "KFXE", label: "KFXE — Ft Lauderdale, FL" },{ code: "KPAO", label: "KPAO — Palo Alto, CA" }];
   const normalizeCode = (r: string) => { const c = r.trim().toUpperCase().replace(/[^A-Z0-9]/g, ""); return c.length === 3 && /^[A-Z]{3}$/.test(c) ? "K" + c : c.slice(0, 4); };
-  useEffect(() => { let ok = true; setWxLoading(true); setWxError(""); fetch("/api/weather/local?icao=" + encodeURIComponent(icao)).then(r => r.ok ? r.json() : null).then(d => { if (!ok) return; const c = Array.isArray(d) ? d[0] : d?.metar || d?.station || d?.data?.[0] || d?.metars?.[0] || d; if (!c || (!c.rawOb && !c.rawMetar && !c.fltCat && !c.flightCategory)) { setWx({ station: icao, flightCategory: "VFR", rawMetar: icao + " AUTO 22009KT 10SM CLR 08/M03 A3010 RMK AO2", wind: "220° @ 9 kt", visibility: "10 SM", ceiling: "Clear below 12,000 ft", tempDew: "8°C / -3°C" }); setWxLoading(false); return; } setWx({ station: c.icaoId || c.station || icao, flightCategory: (c.fltCat || c.flightCategory || "VFR").toUpperCase(), rawMetar: c.rawOb || c.rawMetar || icao + " live observation", wind: c.wspd != null ? (c.wspd === 0 ? "Calm" : (c.wdir ?? "VRB") + "° @ " + c.wspd + " kt") : "210° @ 8 kt", visibility: c.visib != null ? c.visib + " SM" : "10 SM", ceiling: c.ceiling || "FEW045 / SCT120", tempDew: c.temp != null && c.dewp != null ? Math.round(c.temp) + "°C / " + Math.round(c.dewp) + "°C" : "6°C / -4°C" }); setWxLoading(false); }).catch(() => { if (ok) setWxLoading(false); }); return () => { ok = false; }; }, [icao]);
+  useEffect(() => {
+    let active = true;
+    setWxLoading(true);
+    setWxError("");
+    fetch(`/api/weather/local?icao=${encodeURIComponent(icao)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then((body) => {
+        if (!active) return;
+        setWx(toLandingWeather(icao, body));
+        setWxLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [icao]);
 
   return (
     <div className="min-h-screen text-ink">
@@ -72,7 +96,7 @@ export default function LandingPage() {
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-emerald-400" />
                   <span className="font-mono text-xs font-bold uppercase text-ink">Live Weather Feed</span><span className="font-mono text-[10px] font-normal text-ink-3">aviationweather.gov</span>
-                  <span className="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-vfr">{wx.station} • {wx.flightCategory}</span>
+                  {wx && <span className={`rounded-md border border-line bg-panel px-2 py-0.5 font-mono text-[11px] font-bold ${CATEGORY_TEXT[wx.flightCategory]}`}>{wx.station} • {wx.flightCategory}</span>}
                   {wxLoading && <span className="font-mono text-[11px] text-ink-3">Updating...</span>}
                 </div>
                 <form onSubmit={(e) => { e.preventDefault(); const n = normalizeCode(airportInput); if (n.length >= 3) { setAirportInput(n); setIcao(n); } else setWxError("Enter a 3- or 4-letter airport code"); }} className="flex flex-wrap items-center gap-2">
@@ -88,12 +112,22 @@ export default function LandingPage() {
                 </form>
               </div>
               {wxError && <p className="mt-2 font-mono text-xs text-ifr">{wxError}</p>}
-              <p className="mt-3 rounded-xl border border-line bg-panel px-3 py-2 font-mono text-xs text-ink-2">{wx.rawMetar}</p>
-              <div className="mt-3 grid gap-2 sm:grid-cols-3 font-mono text-xs">
-                <div className="rounded-xl border border-line bg-panel/70 px-3 py-2"><span className="text-ink-3">WIND: </span><strong className="text-ink">{wx.wind}</strong></div>
-                <div className="rounded-xl border border-line bg-panel/70 px-3 py-2"><span className="text-ink-3">VIS / CLG: </span><strong className="text-ink">{wx.visibility} • {wx.ceiling}</strong></div>
-                <div className="rounded-xl border border-line bg-panel/70 px-3 py-2"><span className="text-ink-3">TEMP / DEW: </span><strong className="text-ink">{wx.tempDew}</strong></div>
-              </div>
+              {wx ? (
+                <>
+                  <p className="mt-3 rounded-xl border border-line bg-panel px-3 py-2 font-mono text-xs text-ink-2">{wx.rawMetar}</p>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-3 font-mono text-xs">
+                    <div className="rounded-xl border border-line bg-panel/70 px-3 py-2"><span className="text-ink-3">WIND: </span><strong className="text-ink">{wx.wind}</strong></div>
+                    <div className="rounded-xl border border-line bg-panel/70 px-3 py-2"><span className="text-ink-3">VIS / CLG: </span><strong className="text-ink">{wx.visibility} • {wx.ceiling}</strong></div>
+                    <div className="rounded-xl border border-line bg-panel/70 px-3 py-2"><span className="text-ink-3">TEMP / DEW: </span><strong className="text-ink">{wx.tempDew}</strong></div>
+                  </div>
+                </>
+              ) : (
+                !wxLoading && (
+                  <p role="status" className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 font-mono text-xs text-amber-200">
+                    No current observation for {icao}. Check aviationweather.gov before flying.
+                  </p>
+                )
+              )}
             </div>
             <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-canvas/70"><LocalWeatherMap icao={icao} hideAirportControls /></div>
             

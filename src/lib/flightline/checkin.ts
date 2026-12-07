@@ -1,10 +1,8 @@
 import "server-only";
-import fs from "node:fs";
-import path from "node:path";
+import { createServiceClient } from "@/lib/supabase/service";
 
 export type FlightCheckinInput = {
   reservationId: string;
-  organizationId: string;
   tailNumber: string;
   hobbsStart: number;
   hobbsEnd: number;
@@ -28,54 +26,70 @@ export type FlightCheckinRecord = {
   squawkNotes?: string;
 };
 
-const CHECKINS_PATH = path.join(process.cwd(), ".data", "flight_checkins.json");
+const roundTenths = (n: number) => Math.round(n * 10) / 10;
 
-function roundTenths(n: number): number {
-  return Math.round(n * 10) / 10;
+export function maintenanceAlertFor(hoursUntil100Hr: number): FlightCheckinRecord["maintenanceAlert"] {
+  if (hoursUntil100Hr <= 0) return "OVERDUE";
+  if (hoursUntil100Hr <= 10) return "DUE_SOON";
+  return "OK";
 }
 
-export function listFlightCheckins(organizationId?: string): FlightCheckinRecord[] {
-  try {
-    if (!fs.existsSync(CHECKINS_PATH)) return [];
-    const items = JSON.parse(fs.readFileSync(CHECKINS_PATH, "utf8")) as FlightCheckinRecord[];
-    return organizationId ? items.filter((i) => i.organizationId === organizationId) : items;
-  } catch {
+function mapRow(r: Record<string, unknown>): FlightCheckinRecord {
+  return {
+    id: String(r.id),
+    completedAt: String(r.completed_at),
+    reservationId: String(r.reservation_id),
+    organizationId: String(r.ghl_location_id),
+    tailNumber: String(r.tail_number),
+    hobbsDelta: Number(r.hobbs_delta),
+    tachDelta: Number(r.tach_delta),
+    tachEnd: Number(r.tach_end),
+    hoursUntil100Hr: Number(r.hours_until_100hr),
+    maintenanceAlert: r.maintenance_alert as FlightCheckinRecord["maintenanceAlert"],
+    squawkNotes: r.squawk_notes ? String(r.squawk_notes) : undefined,
+  };
+}
+
+/**
+ * Check-ins live in public.flight_checkins (RLS on, no policies: server-only). Every query is
+ * filtered by the caller's own tenant key, which always comes from the session, never the client.
+ */
+export async function listFlightCheckins(locationId: string, limit = 50): Promise<FlightCheckinRecord[]> {
+  const { data, error } = await createServiceClient()
+    .from("flight_checkins")
+    .select("*")
+    .eq("ghl_location_id", locationId)
+    .order("completed_at", { ascending: false })
+    .limit(limit);
+  if (error) {
+    console.error("[checkins] list failed", error.message);
     return [];
   }
+  return (data ?? []).map((r) => mapRow(r as Record<string, unknown>));
 }
 
-export function recordFlightCheckin(input: FlightCheckinInput): FlightCheckinRecord {
-  const hobbsDelta = Math.max(0, roundTenths(input.hobbsEnd - input.hobbsStart));
-  const tachDelta = Math.max(0, roundTenths(input.tachEnd - input.tachStart));
+export async function recordFlightCheckin(
+  locationId: string,
+  input: FlightCheckinInput,
+  completedBy: string
+): Promise<FlightCheckinRecord> {
   const hoursUntil100Hr = roundTenths(input.next100HourDueTach - input.tachEnd);
-
-  let maintenanceAlert: FlightCheckinRecord["maintenanceAlert"] = "OK";
-  if (hoursUntil100Hr <= 0) {
-    maintenanceAlert = "OVERDUE";
-  } else if (hoursUntil100Hr <= 10) {
-    maintenanceAlert = "DUE_SOON";
-  }
-
-  const record: FlightCheckinRecord = {
-    id: `chk_${Date.now().toString(36)}`,
-    completedAt: new Date().toISOString(),
-    reservationId: input.reservationId,
-    organizationId: input.organizationId,
-    tailNumber: input.tailNumber.trim().toUpperCase(),
-    hobbsDelta,
-    tachDelta,
-    tachEnd: input.tachEnd,
-    hoursUntil100Hr,
-    maintenanceAlert,
-    squawkNotes: input.squawkNotes?.trim() || undefined,
-  };
-
-  try {
-    fs.mkdirSync(path.dirname(CHECKINS_PATH), { recursive: true });
-    const existing = listFlightCheckins();
-    existing.unshift(record);
-    fs.writeFileSync(CHECKINS_PATH, JSON.stringify(existing.slice(0, 200), null, 2));
-  } catch {}
-
-  return record;
+  const { data, error } = await createServiceClient()
+    .from("flight_checkins")
+    .insert({
+      ghl_location_id: locationId,
+      reservation_id: input.reservationId,
+      tail_number: input.tailNumber.trim().toUpperCase(),
+      hobbs_delta: Math.max(0, roundTenths(input.hobbsEnd - input.hobbsStart)),
+      tach_delta: Math.max(0, roundTenths(input.tachEnd - input.tachStart)),
+      tach_end: input.tachEnd,
+      hours_until_100hr: hoursUntil100Hr,
+      maintenance_alert: maintenanceAlertFor(hoursUntil100Hr),
+      squawk_notes: input.squawkNotes?.trim() || null,
+      completed_by: completedBy,
+    })
+    .select("*")
+    .single();
+  if (error || !data) throw new Error(`Failed to save check-in: ${error?.message ?? "unknown error"}`);
+  return mapRow(data as Record<string, unknown>);
 }

@@ -23,7 +23,10 @@ export default async function DispatchPage({ searchParams }: { searchParams: Pro
   }
   const { date } = await searchParams;
   const { supabase, locationId } = await createTenantSupabaseClient();
-  const data = await loadDispatchData(supabase, locationId, date, session.appRole);
+  const [data, checkins] = await Promise.all([
+    loadDispatchData(supabase, locationId, date, session.appRole),
+    listFlightCheckins(locationId),
+  ]);
   return (
     <main className="mx-auto max-w-[110rem] space-y-3 p-3 md:p-4">
       <DayNav date={data.date} timezone={data.timezone} />
@@ -38,7 +41,7 @@ export default async function DispatchPage({ searchParams }: { searchParams: Pro
         </div>
       </div>
       <DispatchClient data={data} />
-      <FlightCheckinCard organizationId={locationId} initialRecords={listFlightCheckins(locationId)} />
+      <FlightCheckinCard initialRecords={checkins} />
     </main>
   );
 }

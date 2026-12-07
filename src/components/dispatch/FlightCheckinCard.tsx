@@ -5,7 +5,6 @@ import { submitFlightCheckinAction } from "@/lib/actions/checkin";
 import type { FlightCheckinRecord } from "@/lib/flightline/checkin";
 
 type FlightCheckinCardProps = {
-  organizationId: string;
   defaultReservationId?: string;
   defaultTailNumber?: string;
   defaultHobbsStart?: number;
@@ -21,7 +20,6 @@ const BADGE_STYLES: Record<FlightCheckinRecord["maintenanceAlert"], string> = {
 };
 
 export function FlightCheckinCard({
-  organizationId,
   defaultReservationId = "res_local_01",
   defaultTailNumber = "N172SP",
   defaultHobbsStart = 1240.4,
@@ -47,7 +45,6 @@ export function FlightCheckinCard({
 
     startTransition(async () => {
       const result = await submitFlightCheckinAction({
-        organizationId,
         reservationId,
         tailNumber,
         hobbsStart: Number(hobbsStart),

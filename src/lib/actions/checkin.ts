@@ -2,13 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { guard, invalid } from "@/lib/actions/common";
+import { STAFF, guard, invalid } from "@/lib/actions/common";
+import { requireRole } from "@/lib/session";
 import { recordFlightCheckin } from "@/lib/flightline/checkin";
 
 const CheckinSchema = z
   .object({
     reservationId: z.string().min(1, "Reservation ID is required"),
-    organizationId: z.string().min(1, "Organization ID is required"),
     tailNumber: z.string().min(2, "Tail number is required"),
     hobbsStart: z.coerce.number().nonnegative(),
     hobbsEnd: z.coerce.number().nonnegative(),
@@ -28,10 +28,11 @@ const CheckinSchema = z
 
 export async function submitFlightCheckinAction(input: unknown) {
   return guard(async () => {
+    const session = await requireRole(...STAFF);
     const parsed = CheckinSchema.safeParse(input);
     if (!parsed.success) return invalid(parsed.error);
 
-    const record = recordFlightCheckin(parsed.data);
+    const record = await recordFlightCheckin(session.locationId, parsed.data, session.memberId ?? session.userId);
     revalidatePath("/dispatch");
     revalidatePath("/team");
     return { ok: true, record };

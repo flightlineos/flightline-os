@@ -12,6 +12,7 @@ import {
   toggleMemberStatus,
   type UserProfileRecord,
 } from "@/lib/saas/store";
+import { withSignedDocumentLinks } from "@/lib/people/documents";
 import TeamManager, { type TeamActionResult } from "@/components/team/TeamManager";
 
 export const dynamic = "force-dynamic";
@@ -37,8 +38,8 @@ async function requireTeamManager(): Promise<{ session: Session; organizationId:
 }
 
 export default async function TeamPage() {
-  const { organizationId } = await requireTeamManager();
-  const members = await listTeamMembers(organizationId);
+  const { session, organizationId } = await requireTeamManager();
+  const members = await withSignedDocumentLinks(await listTeamMembers(organizationId), session.locationId);
 
   async function addMemberAction(
     input: Omit<UserProfileRecord, "id" | "status"> & { temporaryPassword: string }

@@ -22,7 +22,7 @@ async function uploadDoc(file: File, kind: "medical" | "license") {
   fd.append("file", file);
   fd.append("kind", kind);
   const res = await fetch("/api/people/documents", { method: "POST", body: fd });
-  return res.json() as Promise<{ ok: boolean; url?: string; name?: string; message?: string }>;
+  return res.json() as Promise<{ ok: boolean; path?: string; name?: string; message?: string }>;
 }
 
 export default function TeamManager({
@@ -80,13 +80,13 @@ export default function TeamManager({
             if (medicalFile) {
               const u = await uploadDoc(medicalFile, "medical");
               if (!u.ok) return setErr(u.message || "Medical upload failed");
-              medicalDocUrl = u.url;
+              medicalDocUrl = u.path;
               medicalDocName = u.name;
             }
             if (licenseFile) {
               const u = await uploadDoc(licenseFile, "license");
               if (!u.ok) return setErr(u.message || "License upload failed");
-              driverLicenseDocUrl = u.url;
+              driverLicenseDocUrl = u.path;
               driverLicenseDocName = u.name;
             }
 
