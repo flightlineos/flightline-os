@@ -2,12 +2,6 @@ import "server-only";
 import { NextResponse } from "next/server";
 
 export type AuthErrorCode =
-  | "DECRYPT_FAILED"
-  | "INVALID_PAYLOAD"
-  | "STALE_PAYLOAD"
-  | "NO_LOCATION"
-  | "NOT_PROVISIONED"
-  | "BAD_ORIGIN"
   | "UNAUTHENTICATED"
   | "FORBIDDEN"
   | "DB_ERROR";

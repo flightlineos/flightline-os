@@ -15,7 +15,7 @@ const Query = z.object({
 /**
  * Local-only auth bypass:  /api/dev/login?role=student&user=dev-student
  * 404s unless NODE_ENV !== "production" AND ENABLE_DEV_AUTH=true.
- * Creates the same signed session as the real GHL handshake (so RLS/JWT paths are exercised),
+ * Creates the same signed session as the email sign-in flow (so RLS/JWT paths are exercised),
  * but with a non-Secure Lax cookie so it works on plain http://localhost outside an iframe.
  * Seed matching people rows with supabase/seed.dev.sql so role/ownership policies line up.
  */

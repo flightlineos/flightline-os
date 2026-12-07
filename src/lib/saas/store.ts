@@ -178,6 +178,16 @@ export async function listOrganizations(): Promise<SaasOrganization[]> {
   return readState().organizations;
 }
 
+/** Looks up one organization in Supabase, falling back to the local store (members may live in either). */
+export async function getOrganizationById(id: string): Promise<SaasOrganization | null> {
+  try {
+    const svc = createServiceClient();
+    const { data, error } = await svc.from("organizations").select("*").eq("id", id).maybeSingle();
+    if (!error && data) return mapOrgRow(data as Record<string, unknown>);
+  } catch {}
+  return readState().organizations.find((o) => o.id === id) ?? null;
+}
+
 export async function createOrganizationClient(input: {
   name: string;
   homeIcao: string;

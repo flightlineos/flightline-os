@@ -1,61 +1,67 @@
 import "server-only";
-import type { GhlContext } from "@/lib/ghl/payload";
+import { z } from "zod";
+import { getOrganizationById, listTeamMembers } from "@/lib/saas/store";
 import { createClientForClaims } from "@/lib/supabase/tenant";
-import { AppRoleSchema, type AppRole } from "@/lib/session";
-import { AuthError } from "./errors";
+import type { AppRole } from "@/lib/session";
+
+export type ResolvedIdentity = {
+  userId: string;
+  /** Tenant key (organizations.tenant_key); matches people/aircraft ghl_location_id rows. */
+  locationId: string;
+  organizationId: string;
+  appRole: AppRole;
+  email: string;
+  name?: string;
+};
+
+const Email = z.string().trim().toLowerCase().email().max(254);
+
+export function normalizeEmail(raw: unknown): string | null {
+  const r = Email.safeParse(raw);
+  return r.success ? r.data : null;
+}
 
 /**
- * Maps a verified GHL user to an app role (people.role).
- *  - Existing active person  -> their role.
- *  - Unknown GHL *admin*     -> bootstrap: create the location row + an admin person (first-run onboarding).
- *  - Unknown non-admin       -> 403 NOT_PROVISIONED (an admin must add them first).
+ * Maps an email address to an active organization member (src/lib/saas/store.ts).
+ * Returns null for unknown, suspended, or malformed emails; callers must not reveal which.
  */
-export async function resolveIdentity(ghl: GhlContext): Promise<{ appRole: AppRole; name?: string }> {
-  const probe = await createClientForClaims({
-    userId: ghl.userId,
-    locationId: ghl.locationId,
-    appRole: "resolver",
-    email: ghl.email,
-  });
+export async function resolveIdentity(rawEmail: string): Promise<ResolvedIdentity | null> {
+  const email = normalizeEmail(rawEmail);
+  if (!email) return null;
 
-  const { data, error } = await probe
-    .from("people")
-    .select("role, full_name, active")
-    .eq("ghl_location_id", ghl.locationId)
-    .eq("ghl_user_id", ghl.userId)
-    .maybeSingle();
-  if (error) throw new AuthError("DB_ERROR", 500, error.message);
+  const members = await listTeamMembers();
+  const member = members.find((m) => m.status === "active" && m.email.trim().toLowerCase() === email);
+  if (!member) return null;
 
-  if (data) {
-    if (!data.active) throw new AuthError("NOT_PROVISIONED", 403, "Account disabled");
-    return { appRole: AppRoleSchema.parse(data.role), name: data.full_name };
-  }
+  const org = await getOrganizationById(member.organizationId);
+  if (org?.subscriptionStatus === "canceled") return null;
+  const locationId = org?.tenantKey ?? member.organizationId;
 
-  if (ghl.ghlRole !== "admin") throw new AuthError("NOT_PROVISIONED", 403);
+  return {
+    userId: await linkedPersonId(locationId, email, member.id),
+    locationId,
+    organizationId: member.organizationId,
+    appRole: member.role,
+    email,
+    name: member.fullName || undefined,
+  };
+}
 
-  const admin = await createClientForClaims({
-    userId: ghl.userId,
-    locationId: ghl.locationId,
-    appRole: "admin",
-    email: ghl.email,
-  });
-
-  const loc = await admin
-    .from("locations")
-    .upsert({ ghl_location_id: ghl.locationId, name: ghl.locationId }, { onConflict: "ghl_location_id", ignoreDuplicates: true });
-  if (loc.error) throw new AuthError("DB_ERROR", 500, loc.error.message);
-
-  const person = await admin.from("people").upsert(
-    {
-      ghl_location_id: ghl.locationId,
-      ghl_user_id: ghl.userId,
-      role: "admin",
-      full_name: ghl.name ?? ghl.email ?? "Admin",
-      email: ghl.email ?? null,
-    },
-    { onConflict: "ghl_location_id,ghl_user_id", ignoreDuplicates: true },
-  );
-  if (person.error) throw new AuthError("DB_ERROR", 500, person.error.message);
-
-  return { appRole: "admin", name: ghl.name };
+/**
+ * Dispatch data (flights, squawks) is keyed by people.ghl_user_id. Reuse an existing person's id
+ * when one matches this email so returning users keep their history; otherwise use the member id.
+ */
+async function linkedPersonId(locationId: string, email: string, fallback: string): Promise<string> {
+  try {
+    const probe = await createClientForClaims({ userId: fallback, locationId, appRole: "resolver", email });
+    const { data } = await probe
+      .from("people")
+      .select("ghl_user_id, active")
+      .eq("ghl_location_id", locationId)
+      .ilike("email", email.replace(/[\\%_]/g, "\\$&"))
+      .limit(1)
+      .maybeSingle();
+    if (data?.active !== false && typeof data?.ghl_user_id === "string" && data.ghl_user_id) return data.ghl_user_id;
+  } catch {}
+  return fallback;
 }

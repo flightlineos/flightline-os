@@ -10,8 +10,8 @@ export const AppRoleSchema = z.enum(["admin", "dispatcher", "cfi", "student"]);
 export type AppRole = z.infer<typeof AppRoleSchema>;
 
 export type Session = {
-  userId: string; // GHL userId
-  locationId: string; // GHL location id (tenant)
+  userId: string; // people.ghl_user_id when linked, else organization member id
+  locationId: string; // organization tenant key (ghl_location_id column)
   appRole: AppRole;
   email?: string;
   name?: string;
@@ -47,7 +47,7 @@ export async function signSession(s: Session): Promise<string> {
 /**
  * Set-Cookie header value. Built by hand so the `Partitioned` (CHIPS) attribute is
  * always emitted regardless of Next.js cookie-option typings.
- * Production/iframe: HttpOnly; Secure; SameSite=None; Partitioned.
+ * Production: HttpOnly; Secure; SameSite=None; Partitioned (still works when iframed).
  * devInsecure (dev bypass only): SameSite=Lax, no Secure, so plain http://localhost works.
  */
 export function buildSessionCookie(token: string, opts: { devInsecure?: boolean } = {}): string {
@@ -82,7 +82,7 @@ export async function requireRole(...roles: AppRole[]): Promise<Session> {
 }
 
 /**
- * For Server Component pages: redirects to the handshake screen when there is no session.
+ * For Server Component pages: redirects to the sign-in screen when there is no session.
  * Layouts are NOT an auth boundary (they render in parallel with pages), so every page calls this.
  */
 export async function requirePageSession(currentPath: string): Promise<Session> {

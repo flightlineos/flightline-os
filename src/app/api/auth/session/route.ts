@@ -4,7 +4,7 @@ import { readSession } from "@/lib/session";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Lets the handshake screen confirm the browser actually stored the (partitioned) cookie.
+// Reports whether the browser holds a valid session cookie.
 export async function GET() {
   const s = await readSession();
   return NextResponse.json(
