@@ -127,17 +127,25 @@ export default function GhlSessionBootstrap({ mode,
         {status === "not_embedded" && (
           <div className="space-y-4">
             <p className="text-sm text-ink-2">{role === "student" ? "Sign in to view your upcoming flights, weather minimums, and pre-flight check-in." : "Sign in to manage fleet dispatch, aircraft squawks, and instructor schedules."}</p>
-            {devLoginUrl && (
-              <div className="space-y-3">
+            {devLoginUrl ? (
               <a
                 href={devLoginUrl}
                 className="flex min-h-[48px] items-center justify-center rounded-lg bg-emerald-500 px-4 font-semibold text-canvas"
               >
                 {role === "student" ? "Continue as Student" : "Continue as School / Dispatcher"}
               </a>
-            <div className="flex items-center justify-center gap-4 pt-1 text-xs text-ink-3"><a href={role === "student" ? "/connect?role=school&next=%2Fdispatch" : "/connect?role=student&next=%2Fstudent"} className="hover:text-ink underline">{role === "student" ? "Switch to School Sign In" : "Switch to Student Sign In"}</a><span>•</span><a href="/" className="hover:text-ink underline">Back to Home</a></div>
-              </div>
+            ) : (
+              <p className="rounded-lg border border-line bg-canvas/70 p-3 text-xs text-ink-3">
+                Open from your GoHighLevel portal or start a 14-day trial from the home page to activate a session.
+              </p>
             )}
+            <div className="flex items-center justify-center gap-4 pt-1 text-xs text-ink-3">
+              <a href={role === "student" ? "/connect?role=school&next=%2Fdispatch" : "/connect?role=student&next=%2Fstudent"} className="hover:text-ink underline">
+                {role === "student" ? "Switch to School Sign In" : "Switch to Student Sign In"}
+              </a>
+              <span>•</span>
+              <a href="/" className="hover:text-ink underline">Back to Home</a>
+            </div>
           </div>
         )}
 

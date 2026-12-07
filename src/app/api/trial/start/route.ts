@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { buildSessionCookie, signSession } from "@/lib/session";
 import { z } from "zod";
 import { env } from "@/lib/env";
 import { createOrganizationClient, createTeamMember } from "@/lib/saas/store";
@@ -89,12 +90,22 @@ export async function POST(req: Request) {
       );
     }
 
-    return NextResponse.json({
+    const token = await signSession({
+      userId: `trial-${org.id}`,
+      locationId: org.id,
+      appRole: "admin",
+    });
+    const res = NextResponse.json({
       ok: true,
       mode: "live",
       organizationId: org.id,
       checkoutUrl: session.url,
     });
+    const cookieHeader = buildSessionCookie(token);
+    if (cookieHeader) {
+      res.headers.append("Set-Cookie", cookieHeader);
+    }
+    return res;
   } catch (err) {
     console.error("[trial/start] error", err);
     return NextResponse.json({ ok: false, error: "Could not create trial account" }, { status: 500 });
