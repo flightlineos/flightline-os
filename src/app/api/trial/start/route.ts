@@ -4,6 +4,7 @@ import { z } from "zod";
 import { env, isDevAuthEnabled } from "@/lib/env";
 import { StoreError, createOrganizationClient, createTeamMember, deleteOrganization, isEmailTaken, isUsernameTaken } from "@/lib/saas/store";
 import { PasswordSchema, UsernameSchema, hashPassword } from "@/lib/auth/password";
+import { ensureSchoolLocation } from "@/lib/saas/location";
 
 const StartTrialSchema = z.object({
   schoolName: z.string().min(2, "Enter your flight school name").max(120),
@@ -61,6 +62,8 @@ export async function POST(req: Request) {
       await deleteOrganization(org.id);
       throw err;
     }
+    // Aircraft, people and flights attach to this record; a later "Add aircraft" retries if this fails.
+    await ensureSchoolLocation(org.tenantKey).catch((e) => console.error("[trial/start] location setup failed", e));
 
     // Sign the owner in immediately so "Open Dispatch" works with no extra step.
     const sessionCookie = buildSessionCookie(

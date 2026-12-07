@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Clock, Loader2, Plane, RotateCcw, Save, Wrench } from "lucide-react";
 import { updateAircraftMaintenance } from "@/lib/maintenance/actions";
 import type { MaintenanceAircraft, MaintenanceData } from "@/lib/maintenance/load";
+import AddAircraftForm from "./AddAircraftForm";
 
 const field = "h-11 w-full rounded-lg border border-line bg-panel-2 px-3 font-mono text-sm tabular-nums text-ink focus:border-emerald-500 focus:outline-none disabled:opacity-60";
 const lbl = "mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-3";
@@ -156,17 +157,18 @@ export default function MaintenanceBoard({ data }: { data: MaintenanceData }) {
     <main className="mx-auto max-w-6xl space-y-4 p-3 md:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-ink"><Wrench className="h-5 w-5 text-emerald-400" aria-hidden />Fleet Maintenance Setup</h1>
-          <p className="text-sm text-ink-3">Track 100-hour tach thresholds, annual/ELT/transponder dates, and airworthiness status.</p>
+          <h1 className="flex items-center gap-2 text-xl font-bold text-ink"><Wrench className="h-5 w-5 text-emerald-400" aria-hidden />Fleet &amp; Maintenance</h1>
+          <p className="text-sm text-ink-3">Add your aircraft, then track 100-hour, annual, ELT and transponder deadlines and airworthiness.</p>
         </div>
         <div className="flex items-center gap-2 text-xs text-ink-3">
           <Clock className="h-4 w-4" aria-hidden />
           <span>School date: <strong className="font-mono text-ink">{data.today}</strong></span>
         </div>
       </header>
+      {data.canEdit && <AddAircraftForm startOpen={data.aircraft.length === 0} />}
       {!data.canEdit && <p className="rounded-lg border border-line bg-panel px-4 py-3 text-xs text-ink-2">Read-only view: only admins and dispatchers can modify aircraft maintenance deadlines or return grounded aircraft to service.</p>}
       {data.aircraft.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-line bg-panel p-6 text-center text-sm text-ink-2">No aircraft configured for this flight school yet.</div>
+        <div className="rounded-xl border border-dashed border-line bg-panel p-6 text-center text-sm text-ink-2">{data.canEdit ? "No aircraft yet. Add your first one above and it will appear on the Dispatch board." : "No aircraft yet. An admin or dispatcher can add them here."}</div>
       ) : (
         <div className="space-y-4">{data.aircraft.map((ac) => <AircraftCard key={ac.id} ac={ac} canEdit={data.canEdit} />)}</div>
       )}
