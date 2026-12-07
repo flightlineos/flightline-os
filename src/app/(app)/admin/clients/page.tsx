@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminClientsPage() {
   const session = await requirePageSession("/admin/clients");
-  if (session.userId !== "dev-owner") { const { redirect } = await import("next/navigation"); redirect(session.appRole === "student" ? "/my-flights" : "/dispatch"); }
+  if (session.userId !== "dev-owner") { const { redirect } = await import("next/navigation"); redirect(session.appRole === "student" ? "/" : "/dispatch"); }
   const orgs = await listOrganizations();
 
   async function createOrgAction(fd: FormData) {

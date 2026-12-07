@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function MaintenancePage() {
   const session = await requirePageSession("/maintenance");
-  if (session.appRole === "student") redirect("/my-flights");
+  if (session.appRole === "student") redirect("/");
   const { supabase, locationId } = await createTenantSupabaseClient();
   const data = await loadMaintenanceData(supabase, locationId, session.appRole);
   return <MaintenanceBoard data={data} />;
