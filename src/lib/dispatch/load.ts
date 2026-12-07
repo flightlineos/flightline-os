@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { GRID } from "./grid";
 import { gridRange, isDateStr, todayInTz } from "./time";
-import type { AircraftLite, AirportLite, DispatchData, PersonLite, ReservationLite, WeatherReasonLite } from "./types";
+import type { AircraftLite, AirportLite, DispatchData, PersonLite, ReservationLite } from "./types";
 
 type Row = Record<string, unknown>;
 
@@ -15,16 +15,6 @@ function daysBetweenDates(fromDateStr: string, dueDateRaw: unknown): number | nu
   const fromUtc = Date.UTC(fy, fm - 1, fd);
   const dueUtc = Date.UTC(dy, dm - 1, dd);
   return Math.round((dueUtc - fromUtc) / 86_400_000);
-}
-
-function mapReasons(detail: Row | null): { reasons: WeatherReasonLite[]; notes: string[] } {
-  const reasons = Array.isArray(detail?.reasons)
-    ? (detail!.reasons as Row[])
-        .filter((r) => r.severity === "yellow" || r.severity === "red")
-        .map((r) => ({ severity: r.severity as "yellow" | "red", text: String(r.text ?? ""), source: String(r.source ?? ""), label: String(r.label ?? "") }))
-    : [];
-  const notes = Array.isArray(detail?.notes) ? (detail!.notes as unknown[]).map(String) : [];
-  return { reasons, notes };
 }
 
 /** Everything the dispatch grid needs for one school-local day. Tenant client only (RLS enforced). */
@@ -87,9 +77,6 @@ export async function loadDispatchData(
   const tailOf = new Map(aircraft.map((a) => [a.id, a.tail]));
 
   const reservations: ReservationLite[] = ((rs.data ?? []) as Row[]).map((r) => {
-    const detail = (r.weather_detail ?? null) as Row | null;
-    const st = detail?.status;
-    const { reasons, notes } = mapReasons(detail);
     return {
       id: String(r.id),
       flightType: r.flight_type as ReservationLite["flightType"],
@@ -107,13 +94,7 @@ export async function loadDispatchData(
       estimatedTachHours: num(r.estimated_tach_hours),
       soloSupervision: !!r.solo_supervision,
       notes: (r.notes as string | null) ?? null,
-      weatherFlag: r.weather_flag as ReservationLite["weatherFlag"],
       weatherHold: !!r.weather_hold,
-      weatherStatus: st === "evaluated" || st === "partial" || st === "no_data" ? st : null,
-      weatherStale: !!detail?.stale,
-      weatherEvaluatedAt: (detail?.evaluatedAt as string | undefined) ?? null,
-      weatherReasons: reasons,
-      weatherNotes: notes,
     };
   });
 

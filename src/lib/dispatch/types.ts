@@ -1,6 +1,4 @@
 // Serializable shapes passed from the server page to client components. No secrets.
-export type WeatherReasonLite = { severity: "yellow" | "red"; text: string; source: string; label: string };
-
 export type ReservationLite = {
   id: string;
   flightType: "dual" | "solo" | "ground" | "sim";
@@ -18,14 +16,8 @@ export type ReservationLite = {
   estimatedTachHours: number | null;
   soloSupervision: boolean;
   notes: string | null;
-  weatherFlag: "green" | "yellow" | "red";
+  /** Set by staff with the manual "weather hold" action. */
   weatherHold: boolean;
-  /** From weather_detail; null when the flight has never been evaluated. */
-  weatherStatus: "evaluated" | "partial" | "no_data" | null;
-  weatherStale: boolean;
-  weatherEvaluatedAt: string | null;
-  weatherReasons: WeatherReasonLite[];
-  weatherNotes: string[];
 };
 
 export type AircraftLite = {

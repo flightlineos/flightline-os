@@ -3,42 +3,25 @@ import type { AircraftLite, DispatchData, PersonLite, ReservationLite } from "./
 /** Visible hours and scale of the dispatch grid. */
 export const GRID = { startHour: 6, endHour: 22, pxPerHour: 64, minBlockPx: 30 } as const;
 
-export type Tone = "green" | "yellow" | "red" | "gray" | "na" | "done";
+export type Tone = "booked" | "hold" | "done";
 
 export type ToneInfo = {
   tone: Tone;
-  /** true => the verdict only covers part of the flight (shown with a dashed border). */
-  partial: boolean;
   /** Short text so color is never the only signal. */
   label: string;
 };
 
-/**
- * Color rule for a reservation block:
- *  - checked in        -> done (muted)
- *  - ground / sim      -> na   (no weather evaluation applies)
- *  - never evaluated, or no usable METAR/TAF -> gray
- *  - partial coverage  -> gray when the verdict is green (can't claim "good"), but yellow/red stay
- *                         visible (dashed) because a known problem must never be hidden behind gray.
- */
-export function reservationTone(r: Pick<ReservationLite, "status" | "aircraftId" | "weatherFlag" | "weatherStatus">): ToneInfo {
-  if (r.status === "checked_in") return { tone: "done", partial: false, label: "Checked in" };
-  if (!r.aircraftId) return { tone: "na", partial: false, label: "No weather check" };
-  if (r.weatherStatus === null || r.weatherStatus === "no_data") return { tone: "gray", partial: false, label: "No weather data" };
-  const partial = r.weatherStatus === "partial";
-  if (partial && r.weatherFlag === "green") return { tone: "gray", partial: true, label: "Partial weather data" };
-  const label = r.weatherFlag === "green" ? "Within minimums" : r.weatherFlag === "yellow" ? "Marginal weather" : "Exceeds minimums";
-  return { tone: r.weatherFlag, partial, label: partial ? `${label} (partial forecast)` : label };
+/** Block color: checked in (muted), held for weather by staff (amber), otherwise booked. */
+export function reservationTone(r: Pick<ReservationLite, "status" | "weatherHold">): ToneInfo {
+  if (r.status === "checked_in") return { tone: "done", label: "Checked in" };
+  if (r.weatherHold) return { tone: "hold", label: "Weather hold" };
+  return { tone: "booked", label: "Booked" };
 }
 
 // Full class strings (Tailwind only generates classes it can see in source files).
 export const TONE_STYLES: Record<Tone, { block: string; chip: string }> = {
-  // Dark-canvas treatment: tinted fill + saturated border; the chip carries the solid color.
-  green: { block: "bg-emerald-500/15 border-emerald-500 text-ink", chip: "bg-emerald-500 text-canvas" },
-  yellow: { block: "bg-amber-400/15 border-amber-400 text-ink", chip: "bg-amber-400 text-canvas" },
-  red: { block: "bg-red-500/15 border-red-500 text-ink", chip: "bg-red-500 text-canvas" },
-  gray: { block: "bg-ink-3/20 border-ink-3 text-ink", chip: "bg-ink-3 text-canvas" },
-  na: { block: "bg-emerald-400/10 border-emerald-400/60 text-ink", chip: "bg-emerald-400 text-canvas" },
+  booked: { block: "bg-emerald-500/15 border-emerald-500 text-ink", chip: "bg-emerald-500 text-canvas" },
+  hold: { block: "bg-amber-400/15 border-amber-400 text-ink", chip: "bg-amber-400 text-canvas" },
   done: { block: "bg-panel border-line text-ink-3", chip: "bg-line text-ink-2" },
 };
 

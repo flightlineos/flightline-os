@@ -11,8 +11,7 @@ import ReservationSheet from "./ReservationSheet";
 import UpcomingFlightsStrip from "./UpcomingFlightsStrip";
 
 const LEGEND: { tone: Tone; text: string }[] = [
-  { tone: "green", text: "Within minimums" }, { tone: "yellow", text: "Marginal" }, { tone: "red", text: "Exceeds minimums" },
-  { tone: "gray", text: "No / partial weather data" }, { tone: "na", text: "Ground / sim" }, { tone: "done", text: "Checked in" },
+  { tone: "booked", text: "Booked" }, { tone: "hold", text: "Weather hold" }, { tone: "done", text: "Checked in" },
 ];
 
 export default function DispatchClient({ data }: { data: DispatchData }) {
@@ -44,7 +43,7 @@ export default function DispatchClient({ data }: { data: DispatchData }) {
         <button type="button" onClick={() => { setSelectedId(null); setModal({ mode: "new" }); }} className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-emerald-500 px-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_20px_-4px_rgba(16,185,129,0.45)] transition hover:brightness-110 text-base font-semibold text-canvas">
           <Plus className="h-5 w-5" aria-hidden /> New reservation
         </button>
-        <AutoRefresh fromIso={new Date(data.gridStartMs).toISOString()} hours={24} />
+        <AutoRefresh />
         <div className="inline-flex rounded-xl border border-line bg-panel p-0.5 text-xs" role="group" aria-label="Calendar height">
           {([["compact", "Compact"], ["split", "Split"], ["full", "Full"]] as const).map(([mode, label]) => (
             <button

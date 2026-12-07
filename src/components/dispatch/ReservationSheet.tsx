@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Ban, ClipboardCheck, Loader2, Pause, Pencil, Play, TriangleAlert, X } from "lucide-react";
+import { Ban, ClipboardCheck, Loader2, Pause, Pencil, Play, X } from "lucide-react";
 import CheckInForm from "@/components/checkin/CheckInForm";
 import type { CheckInTarget } from "@/lib/checkin/types";
 import { TONE_STYLES, reservationTone } from "@/lib/dispatch/grid";
@@ -34,8 +34,7 @@ export default function ReservationSheet({ data, reservation: r, onClose, onEdit
   const style = TONE_STYLES[tone.tone];
   const tz = data.timezone;
   const isBooked = r.status === "booked";
-  const hasWeather = r.aircraftId !== null;
-  const canHold = isBooked && hasWeather;
+  const canHold = isBooked && r.aircraftId !== null;
   const aircraft = r.aircraftId ? data.aircraft.find((a) => a.id === r.aircraftId) ?? null : null;
   const target: CheckInTarget | null = r.aircraftId && !aircraft ? null : {
     reservationId: r.id, flightType: r.flightType, studentName: r.studentName, cfiName: r.cfiName, tail: r.tail,
@@ -77,30 +76,11 @@ export default function ReservationSheet({ data, reservation: r, onClose, onEdit
         {r.notes && (<><dt className="text-ink-3">Notes</dt><dd>{r.notes}</dd></>)}
       </dl>
 
-      <section aria-label="Weather" className="mt-4 rounded-lg border border-line p-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className={`rounded px-2 py-1 font-mono text-xs font-bold uppercase ${style.chip}`}>{tone.label}</span>
-          {r.weatherHold && <span className="inline-flex items-center gap-1 rounded bg-emerald-500 px-2 py-1 font-mono text-xs font-bold text-canvas"><Pause className="h-3 w-3" aria-hidden /> WEATHER HOLD</span>}
-        </div>
-
-        {r.weatherReasons.length > 0 ? (
-          <ul className="mt-2 space-y-1.5 text-sm">
-            {r.weatherReasons.map((w, i) => (
-              <li key={i} className="flex items-start gap-2">
-                <TriangleAlert className={`mt-0.5 h-4 w-4 shrink-0 ${w.severity === "red" ? "text-red-400" : "text-amber-300"}`} aria-hidden />
-                <span><span className="font-semibold">{w.severity === "red" ? "Exceeds" : "Marginal"}</span> · <span className="font-mono tabular-nums">{w.text}</span> <span className="text-ink-3">({w.label})</span></span>
-              </li>
-            ))}
-          </ul>
-        ) : hasWeather && (r.weatherStatus === "evaluated" || r.weatherStatus === "partial") ? (
-          <p className="mt-2 text-sm text-ink-2">No limits exceeded in the forecast periods checked.</p>
-        ) : null}
-
-        {r.weatherNotes.length > 0 && <ul className="mt-2 list-disc pl-5 text-xs text-ink-2">{r.weatherNotes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
-        {hasWeather && r.weatherStatus === null && <p className="mt-2 text-xs text-ink-2">Not evaluated yet. It will update automatically.</p>}
-        {r.weatherStale && <p className="mt-2 text-xs font-medium text-amber-300">Based on cached FAA data (the FAA service was unreachable).</p>}
-        {r.weatherEvaluatedAt && <p className="mt-2 font-mono text-xs tabular-nums text-ink-3">Evaluated {fmtTime(Date.parse(r.weatherEvaluatedAt), tz)}</p>}
-      </section>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <span className={`inline-flex items-center gap-1 rounded px-2 py-1 font-mono text-xs font-bold uppercase ${style.chip}`}>
+          {r.weatherHold && <Pause className="h-3 w-3" aria-hidden />} {tone.label}
+        </span>
+      </div>
 
       {error && <p role="alert" className="mt-3 rounded-lg bg-red-500/10 p-3 text-sm font-medium text-red-300">{error}</p>}
       {note && <p role="status" className="mt-3 rounded-lg bg-panel-2 p-3 text-sm text-ink-2">{note}</p>}

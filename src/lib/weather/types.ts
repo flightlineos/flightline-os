@@ -1,7 +1,6 @@
 // Pure types: safe to import from client components (no secrets, no server-only).
 
 export type WeatherFlag = "green" | "yellow" | "red";
-export type StageMinimums = "pre_solo" | "solo_student" | "instrument" | "commercial";
 
 /** One snapshot of conditions, from a METAR or a resolved TAF period. */
 export type Conditions = {
@@ -53,36 +52,3 @@ export type TafSegment = {
   label: string; // "FM", "BECMG", "TEMPO", "PROB40"...
 };
 
-export type Minimums = {
-  maxWindKts: number | null;
-  maxCrosswindKts: number | null;
-  minCeilingFt: number | null;
-  minVisibilitySm: number | null;
-};
-
-export type Metric = "wind" | "crosswind" | "ceiling" | "visibility" | "weather";
-
-export type Reason = {
-  metric: Metric;
-  severity: WeatherFlag;
-  source: "METAR" | "TAF";
-  label: string; // "METAR" | "FM" | "TEMPO"...
-  value: number | string | null;
-  limit: number | null;
-  /** Human text for the dispatch grid tooltip. */
-  text: string;
-  validFrom?: number;
-  validTo?: number;
-};
-
-export type Evaluation = {
-  /** null when no usable weather covers the window (do NOT treat as green). */
-  flag: WeatherFlag | null;
-  status: "evaluated" | "partial" | "no_data";
-  reasons: Reason[]; // every yellow/red reason, worst first
-  minimums: Minimums;
-  runwayHeadingMag: number;
-  magneticVariationDeg: number;
-  evaluatedAt: string; // ISO
-  notes: string[];
-};

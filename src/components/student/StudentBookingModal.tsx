@@ -138,7 +138,7 @@ export default function StudentBookingModal({
         </div>
 
         {error && <p role="alert" className="mt-3 rounded-lg bg-red-500/10 p-3 text-sm font-medium text-red-300">{error}</p>}
-        <p className="mt-3 text-xs text-ink-3">Weather is checked against your minimums as soon as you book. Your school can still hold a flight for weather.</p>
+        <p className="mt-3 text-xs text-ink-3">Your school can put a flight on weather hold; you will see it here.</p>
         <div className="mt-3 flex gap-2">
           <button type="submit" disabled={pending} className="inline-flex min-h-[56px] flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 text-base font-bold text-canvas disabled:opacity-60">
             {pending && <Loader2 aria-hidden className="h-5 w-5 animate-spin"/>} Book flight

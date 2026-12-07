@@ -4,7 +4,6 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Ban, CalendarPlus, ClipboardCheck, Loader2, Pause, X } from "lucide-react";
 import CheckInForm from "@/components/checkin/CheckInForm";
-import { TONE_STYLES, reservationTone } from "@/lib/dispatch/grid";
 import { fmtTime } from "@/lib/dispatch/time";
 import { cancelFlight } from "@/lib/flights/actions";
 import type { MyFlight, MyFlightsData } from "@/lib/student/load";
@@ -19,8 +18,6 @@ function Card({ f, tz, nowMs, onCheckIn }: { f: MyFlight; tz: string; nowMs: num
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const tone = reservationTone({ status: f.status, aircraftId: f.hasAircraft ? "x" : null, weatherFlag: f.weatherFlag, weatherStatus: f.weatherStatus });
-  const style = TONE_STYLES[tone.tone];
   const started = f.startMs <= nowMs;
   const over = f.endMs < nowMs;
 
@@ -31,10 +28,9 @@ function Card({ f, tz, nowMs, onCheckIn }: { f: MyFlight; tz: string; nowMs: num
       <p className="font-mono text-base tabular-nums text-ink-2">{fmtTime(f.startMs, tz)} – {fmtTime(f.endMs, tz)}</p>
       <p className="text-sm text-ink-2">{f.tail ? <span className="font-mono">{f.tail}</span> : null}{f.tail && f.cfiName ? " · " : ""}{f.cfiName ?? (f.tail ? "" : "—")}</p>
 
-      {f.status === "booked" && (
+      {f.status === "booked" && f.weatherHold && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          {f.hasAircraft && <span className={`rounded-md px-2 py-1 text-xs font-bold uppercase ${style.chip}`}>{tone.label}</span>}
-          {f.weatherHold && <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500 px-2 py-1 text-xs font-bold text-canvas"><Pause className="h-3 w-3" aria-hidden /> WEATHER HOLD</span>}
+          <span className="inline-flex items-center gap-1 rounded-md bg-amber-400 px-2 py-1 text-xs font-bold text-canvas"><Pause className="h-3 w-3" aria-hidden /> WEATHER HOLD</span>
         </div>
       )}
       {f.weatherHold && f.status === "booked" && <p className="mt-1 text-sm text-ink-2">Your school flagged this flight for weather. Watch for their message before you head out.</p>}

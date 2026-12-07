@@ -47,7 +47,7 @@ export default async function ConnectPage({
         <form method="post" action="/api/auth/login" className="space-y-3 text-left">
           <p className="text-center text-sm text-ink-2">
             {isStudent
-              ? "Sign in to view your upcoming flights, weather minimums, and pre-flight check-in."
+              ? "Sign in to view your upcoming flights, local weather, and pre-flight check-in."
               : "Sign in to manage fleet dispatch, aircraft squawks, and instructor schedules."}
           </p>
           {errorMessage && (

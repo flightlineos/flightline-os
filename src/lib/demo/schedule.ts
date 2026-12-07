@@ -84,8 +84,6 @@ export function buildDemoDispatchData(date: string, timezone: string, nowMs: num
     book(student.id, iv);
 
     const done = endMs <= nowMs;
-    const roll = rand();
-    const weatherFlag: ReservationLite["weatherFlag"] = roll < 0.72 ? "green" : roll < 0.92 ? "yellow" : "red";
     reservations.push({
       id: `demo-${date}-${reservations.length}`,
       flightType: lesson.flightType,
@@ -103,13 +101,7 @@ export function buildDemoDispatchData(date: string, timezone: string, nowMs: num
       estimatedTachHours: aircraft ? Math.round(lesson.hours * 0.85 * 10) / 10 : null,
       soloSupervision: lesson.flightType === "solo",
       notes: lesson.note,
-      weatherFlag,
-      weatherHold: weatherFlag === "red" && !done && rand() < 0.5,
-      weatherStatus: aircraft ? "evaluated" : null,
-      weatherStale: false,
-      weatherEvaluatedAt: null,
-      weatherReasons: [],
-      weatherNotes: [],
+      weatherHold: !done && !!aircraft && rand() < 0.08,
     });
   }
 

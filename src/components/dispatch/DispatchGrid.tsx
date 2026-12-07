@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Clock, Pause, Plane, TriangleAlert, User } from "lucide-react";
+import { Pause, Plane, User } from "lucide-react";
 import { GRID, TONE_STYLES, buildColumns, hourMarks, nowLineTop, offsetToMs, reservationTone, type Block, type Column } from "@/lib/dispatch/grid";
 import { fmtHourLabel, fmtTime } from "@/lib/dispatch/time";
 import type { DispatchData } from "@/lib/dispatch/types";
@@ -31,7 +31,7 @@ function BlockButton({ block, column, data, selected, onSelect }: { block: Block
   const when = `${fmtTime(r.startMs, tz)}–${fmtTime(r.endMs, tz)}`;
   const second = column.kind === "aircraft" ? (r.cfiName ? `CFI ${r.cfiName}` : r.flightType === "solo" ? "Solo" : "") : r.tail ?? (r.flightType === "sim" ? "Simulator" : "Ground");
   const compact = block.geometry.height < 56;
-  const label = `${when}, ${r.studentName}, ${r.flightType}${r.tail ? `, ${r.tail}` : ""}${r.cfiName ? `, instructor ${r.cfiName}` : ""}. ${tone.label}${r.weatherHold ? ", weather hold" : ""}`;
+  const label = `${when}, ${r.studentName}, ${r.flightType}${r.tail ? `, ${r.tail}` : ""}${r.cfiName ? `, instructor ${r.cfiName}` : ""}. ${tone.label}`;
 
   return (
     <button
@@ -40,13 +40,11 @@ function BlockButton({ block, column, data, selected, onSelect }: { block: Block
       aria-pressed={selected}
       onClick={(e) => { e.stopPropagation(); onSelect(r.id); }}
       style={{ top: block.geometry.top, height: block.geometry.height }}
-      className={`absolute inset-x-1 overflow-hidden rounded-lg border-2 px-1.5 py-1 text-left text-xs leading-tight transition ${s.block} ${tone.partial ? "border-dashed" : ""} ${selected ? "ring-4 ring-emerald-500/70" : "hover:brightness-125"} ${block.geometry.clippedTop ? "rounded-t-none" : ""} ${block.geometry.clippedBottom ? "rounded-b-none" : ""}`}
+      className={`absolute inset-x-1 overflow-hidden rounded-lg border-2 px-1.5 py-1 text-left text-xs leading-tight transition ${s.block} ${selected ? "ring-4 ring-emerald-500/70" : "hover:brightness-125"} ${block.geometry.clippedTop ? "rounded-t-none" : ""} ${block.geometry.clippedBottom ? "rounded-b-none" : ""}`}
     >
       <span className="flex items-center gap-1 font-semibold">
-        <span className={`inline-flex h-4 items-center rounded-sm px-1 font-mono text-[10px] font-bold uppercase ${s.chip}`}>{tone.tone === "na" ? r.flightType : tone.tone === "done" ? "done" : tone.tone === "gray" ? "no wx" : tone.tone === "green" ? "ok" : tone.tone === "yellow" ? "marginal" : "exceeds"}</span>
+        <span className={`inline-flex h-4 items-center rounded-sm px-1 font-mono text-[10px] font-bold uppercase ${s.chip}`}>{tone.tone === "done" ? "done" : tone.tone === "hold" ? "hold" : r.flightType}</span>
         {r.weatherHold && <Pause className="h-3.5 w-3.5 shrink-0" aria-hidden />}
-        {r.weatherStale && <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />}
-        {tone.partial && <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden />}
       </span>
       <span className="mt-0.5 block truncate font-medium">{r.studentName}</span>
       {!compact && <span className="block truncate font-mono text-[11px] tabular-nums text-ink-2">{when}</span>}

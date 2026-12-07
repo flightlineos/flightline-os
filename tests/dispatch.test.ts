@@ -44,23 +44,13 @@ test("grid range is 16 hours even on DST change days", () => {
 const base: ReservationLite = {
   id: "r1", flightType: "dual", status: "booked", aircraftId: "a1", cfiId: "c1", studentId: "s1", studentName: "Sam", cfiName: "Cal",
   tail: "N1", departureAirportId: null, icao: "KPVB", startMs: 0, endMs: 0, estimatedTachHours: 1.5, soloSupervision: false, notes: null,
-  weatherFlag: "green", weatherHold: false, weatherStatus: "evaluated", weatherStale: false, weatherEvaluatedAt: null, weatherReasons: [], weatherNotes: [],
+  weatherHold: false,
 };
 
-test("reservation tone: gray for missing/partial-green data, colors for known problems", () => {
-  assert.equal(reservationTone({ ...base }).tone, "green");
-  assert.equal(reservationTone({ ...base, weatherFlag: "yellow" }).tone, "yellow");
-  assert.equal(reservationTone({ ...base, weatherFlag: "red" }).tone, "red");
-  assert.equal(reservationTone({ ...base, weatherStatus: null }).tone, "gray"); // never evaluated: NOT green
-  assert.equal(reservationTone({ ...base, weatherStatus: "no_data" }).tone, "gray");
-  const pg = reservationTone({ ...base, weatherStatus: "partial" });
-  assert.equal(pg.tone, "gray");
-  assert.equal(pg.partial, true);
-  const pr = reservationTone({ ...base, weatherStatus: "partial", weatherFlag: "red" });
-  assert.equal(pr.tone, "red"); // a known problem is never hidden behind gray
-  assert.equal(pr.partial, true);
-  assert.equal(reservationTone({ ...base, aircraftId: null }).tone, "na");
-  assert.equal(reservationTone({ ...base, status: "checked_in", weatherFlag: "red" }).tone, "done");
+test("reservation tone: booked, weather hold, checked in", () => {
+  assert.equal(reservationTone({ ...base }).tone, "booked");
+  assert.equal(reservationTone({ ...base, weatherHold: true }).tone, "hold");
+  assert.equal(reservationTone({ ...base, status: "checked_in", weatherHold: true }).tone, "done");
 });
 
 test("block geometry: positions, clipping, minimum height", () => {

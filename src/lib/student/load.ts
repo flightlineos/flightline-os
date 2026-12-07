@@ -13,8 +13,6 @@ export type MyFlight = {
   endMs: number;
   tail: string | null;
   cfiName: string | null;
-  weatherFlag: "green" | "yellow" | "red";
-  weatherStatus: "evaluated" | "partial" | "no_data" | null;
   weatherHold: boolean;
   hasAircraft: boolean;
   /** Present only for a booked solo flight, the one thing a student may check in. */
@@ -54,8 +52,6 @@ export async function loadMyFlights(supabase: SupabaseClient, locationId: string
 
   const map = (r: Row): MyFlight => {
     const a = r.aircraft_id ? aircraftById.get(String(r.aircraft_id)) : undefined;
-    const detail = (r.weather_detail ?? null) as Row | null;
-    const st = detail?.status;
     const flightType = r.flight_type as MyFlight["flightType"];
     const status = r.status as MyFlight["status"];
     const base = {
@@ -67,8 +63,7 @@ export async function loadMyFlights(supabase: SupabaseClient, locationId: string
     } satisfies CheckInTarget;
     return {
       id: base.reservationId, flightType, status, startMs: base.startMs, endMs: base.endMs, tail: base.tail, cfiName: base.cfiName,
-      weatherFlag: r.weather_flag as MyFlight["weatherFlag"], weatherHold: !!r.weather_hold,
-      weatherStatus: st === "evaluated" || st === "partial" || st === "no_data" ? st : null,
+      weatherHold: !!r.weather_hold,
       hasAircraft: !!a,
       target: status === "booked" && flightType === "solo" && a ? base : null,
     };

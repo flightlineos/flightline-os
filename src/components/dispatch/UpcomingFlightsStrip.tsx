@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, CloudRain, Plane, ShieldAlert, UserCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plane, ShieldAlert, UserCheck } from "lucide-react";
 import { reservationTone, TONE_STYLES } from "@/lib/dispatch/grid";
 import type { DispatchData, ReservationLite } from "@/lib/dispatch/types";
 
@@ -70,7 +70,7 @@ export default function UpcomingFlightsStrip({
   const rangeStart = visiblePool.length === 0 ? 0 : safeOffset + 1;
   const rangeEnd = Math.min(visiblePool.length, safeOffset + slice.length);
   const openCount = visiblePool.filter((r) => r.status === "booked").length;
-  const wxAlertCount = visiblePool.filter((r) => r.weatherHold || r.weatherFlag === "red").length;
+  const wxAlertCount = visiblePool.filter((r) => r.weatherHold).length;
 
   return (
     <section
@@ -198,10 +198,6 @@ export default function UpcomingFlightsStrip({
                   {r.weatherHold ? (
                     <span className="inline-flex items-center gap-1 rounded bg-red-500/20 px-1.5 py-0.5 font-semibold text-red-200">
                       <ShieldAlert className="h-3 w-3" aria-hidden /> Hold
-                    </span>
-                  ) : r.weatherFlag === "red" || r.weatherFlag === "yellow" ? (
-                    <span className="inline-flex items-center gap-1 font-semibold text-ink-2">
-                      <CloudRain className="h-3 w-3" aria-hidden /> {r.weatherFlag.toUpperCase()}
                     </span>
                   ) : null}
                 </div>

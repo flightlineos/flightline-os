@@ -90,8 +90,8 @@ export default async function TrialPage({
                 </div>
                 <div className="rounded-xl border border-line bg-panel p-4">
                   <CloudSun className="h-5 w-5 text-emerald-400" aria-hidden />
-                  <h2 className="mt-2 text-sm font-bold text-ink">METAR/TAF Minimums</h2>
-                  <p className="mt-1 text-xs text-ink-3">Live aviation weather overlays and student/stage crosswind and ceiling flags on every reservation.</p>
+                  <h2 className="mt-2 text-sm font-bold text-ink">Live METAR/TAF Weather</h2>
+                  <p className="mt-1 text-xs text-ink-3">Current conditions, radar, and flight categories for your airports, right beside the schedule.</p>
                 </div>
               </div>
 

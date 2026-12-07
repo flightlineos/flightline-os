@@ -1,44 +1,15 @@
 "use server";
 
-import { after } from "next/server";
 import { env } from "@/lib/env";
 import { requireRole, requireSession, type Session } from "@/lib/session";
 import { createTenantSupabaseClient } from "@/lib/supabase/tenant";
 import { fail, guard, invalid, isStaff, scheduleBookingNotification,
   scheduleDelivery, STAFF, type ActionResult } from "@/lib/actions/common";
 import { validateWebhookUrl } from "@/lib/outbox/policy";
-import { evaluateReservations } from "@/lib/weather/service";
-import { evaluateReservationAsSystem } from "@/lib/weather/system";
 import { mapDbError } from "./errors";
 import { BookInput, CancelInput, CheckInInput, HoldInput, UpdateInput, WebhookUrlInput } from "./schemas";
 
 export type { ActionResult, Fail } from "@/lib/actions/common";
-
-/**
- * Weather verdict after a booking change. Staff: evaluated now, so the modal/grid already show the flag.
- * Students cannot write weather fields (DB guard), so their flag is computed after the response by a
- * restricted system helper (service role, one reservation, weather columns only). The dispatch grid
- * polls every minute, so staff see it almost immediately without a manual refresh.
- */
-async function refreshWeather(session: Session, locationId: string, reservationId: string) {
-  if (isStaff(session)) {
-    try {
-      const { supabase } = await createTenantSupabaseClient();
-      await evaluateReservations(supabase, locationId, { reservationIds: [reservationId] });
-    } catch (e) {
-      console.error("[weather] post-write evaluation failed", e);
-    }
-    return;
-  }
-  try {
-    after(async () => {
-      await evaluateReservationAsSystem(locationId, reservationId); // never throws
-    });
-  } catch (e) {
-    console.error("[weather] could not schedule evaluation", e);
-  }
-}
-
 
 async function notifyReservation(
   supabase: Awaited<ReturnType<typeof createTenantSupabaseClient>>["supabase"],
@@ -130,7 +101,6 @@ export async function bookFlight(input: unknown): Promise<ActionResult<{ reserva
     }
 
     const reservationId = (data as { id: string }).id;
-    await refreshWeather(session, locationId, reservationId);
     await notifyReservation(supabase, locationId, reservationId, "BOOKED");
     scheduleDelivery(locationId); // flight.booked was queued by the database trigger
     return { ok: true, reservationId };
@@ -171,7 +141,6 @@ export async function updateFlight(input: unknown): Promise<ActionResult<{ reser
     }
     if (!data) return fail("RESERVATION_NOT_FOUND", "That reservation can't be changed (not found, or already completed or canceled).");
 
-    await refreshWeather(session, locationId, v.reservationId);
     await notifyReservation(supabase, locationId, v.reservationId, "UPDATED");
     scheduleDelivery(locationId); // flight.updated is queued by the trigger when time/resources changed
     return { ok: true, reservationId: v.reservationId };

@@ -3,18 +3,13 @@ import assert from "node:assert/strict";
 import { angleDiff, windComponents } from "../src/lib/weather/crosswind";
 import { ceilingFromClouds, parseVisibilitySm } from "../src/lib/weather/units";
 import { normalizeMetars, normalizeTafs } from "../src/lib/weather/awc";
-import { resolveTaf } from "../src/lib/weather/taf";
-import { evaluateWindow } from "../src/lib/weather/evaluate";
-import { resolveMinimums, STAGE_DEFAULTS } from "../src/lib/weather/minimums";
-import type { Conditions, Metar, Taf } from "../src/lib/weather/types";
+import type { Conditions } from "../src/lib/weather/types";
 
 const NOW = 1_800_000_000;
 const H = 3600;
 const near = (a: number, b: number, eps = 0.05) => assert.ok(Math.abs(a - b) <= eps, `${a} !~ ${b}`);
 
 const clear: Conditions = { wdir: 360, wspd: 8, wgst: null, visibSm: 10, ceilingFt: null, ceilingKnown: true, wx: "" };
-const metar = (c: Partial<Conditions>, ageSec = 600): Metar => ({ icao: "KPVB", obsTime: NOW - ageSec, raw: null, cond: { ...clear, ...c } });
-const preSolo = resolveMinimums({ stage: "pre_solo", max_wind_kts: null, max_crosswind_kts: null, min_ceiling_ft: null, min_visibility_sm: null });
 
 test("angleDiff wraps around north", () => {
   assert.equal(angleDiff(350, 10), 20);
@@ -68,97 +63,6 @@ test("normalizeMetars handles AWC JSON quirks (VRB, '10+', string visib)", () =>
   assert.equal(out[1].cond.visibSm, 10);
   assert.equal(out[1].cond.ceilingFt, null);
   assert.equal(out[1].cond.ceilingKnown, true);
-});
-
-test("resolveMinimums: student values win, stage fills gaps", () => {
-  const m = resolveMinimums({ stage: "pre_solo", max_wind_kts: null, max_crosswind_kts: 5, min_ceiling_ft: null, min_visibility_sm: null });
-  assert.equal(m.maxCrosswindKts, 5);
-  assert.equal(m.minCeilingFt, STAGE_DEFAULTS.pre_solo.minCeilingFt);
-  const none = resolveMinimums({ stage: null, max_wind_kts: null, max_crosswind_kts: null, min_ceiling_ft: null, min_visibility_sm: null });
-  assert.equal(none.maxWindKts, null);
-});
-
-const win = { startSec: NOW + 0.5 * H, endSec: NOW + 2.5 * H, nowSec: NOW, runwayHeadingMag: 360 };
-
-test("METAR: green / yellow / red", () => {
-  assert.equal(evaluateWindow({ ...win, minimums: preSolo, metar: metar({}), taf: null }).flag, "green");
-  // ceiling 3500 vs min 3000 => marginal
-  assert.equal(evaluateWindow({ ...win, minimums: preSolo, metar: metar({ ceilingFt: 3500 }), taf: null }).flag, "yellow");
-  // crosswind 7 of 8 => marginal (>=80%)
-  assert.equal(evaluateWindow({ ...win, minimums: preSolo, metar: metar({ wdir: 90, wspd: 7 }), taf: null }).flag, "yellow");
-  // gust 18 on a 90-degree crosswind => red
-  const red = evaluateWindow({ ...win, minimums: preSolo, metar: metar({ wdir: 270, wspd: 12, wgst: 18 }), taf: null });
-  assert.equal(red.flag, "red");
-  assert.ok(red.reasons.some((r) => r.metric === "crosswind" && r.severity === "red"));
-  // visibility 2 < 5 => red
-  assert.equal(evaluateWindow({ ...win, minimums: preSolo, metar: metar({ visibSm: 2 }), taf: null }).flag, "red");
-  // at exactly the limit is not "exceeds": yellow, not red
-  assert.equal(evaluateWindow({ ...win, minimums: preSolo, metar: metar({ wdir: 90, wspd: 8 }), taf: null }).flag, "yellow");
-});
-
-test("thunderstorms are red for everyone; VCTS is yellow", () => {
-  const big = { maxWindKts: 99, maxCrosswindKts: 99, minCeilingFt: 0, minVisibilitySm: 0 };
-  assert.equal(evaluateWindow({ ...win, minimums: big, metar: metar({ wx: "+TSRA" }), taf: null }).flag, "red");
-  assert.equal(evaluateWindow({ ...win, minimums: big, metar: metar({ wx: "VCTS" }), taf: null }).flag, "yellow");
-});
-
-test("stale METAR (>3h) is ignored; no data => flag null, not green", () => {
-  const ev = evaluateWindow({ ...win, minimums: preSolo, metar: metar({ visibSm: 1 }, 4 * H), taf: null });
-  assert.equal(ev.flag, null);
-  assert.equal(ev.status, "no_data");
-});
-
-test("METAR is not used for a flight starting far in the future", () => {
-  const ev = evaluateWindow({ ...win, startSec: NOW + 10 * H, endSec: NOW + 12 * H, minimums: preSolo, metar: metar({ visibSm: 1 }), taf: null });
-  assert.equal(ev.flag, null);
-});
-
-const tafFixture: Taf = {
-  icao: "KPVB", issueTime: null, raw: null, validFrom: NOW - H, validTo: NOW + 24 * H,
-  groups: [
-    { fcstChange: null, probability: null, timeFrom: NOW - H, timeTo: NOW + 6 * H, timeBec: null,
-      cond: { wdir: 360, wspd: 8, wgst: null, visibSm: 6, ceilingKnown: true, ceilingFt: null } },
-    // TEMPO with terrible visibility: possible, so capped at yellow
-    { fcstChange: "TEMPO", probability: null, timeFrom: NOW + 2 * H, timeTo: NOW + 4 * H, timeBec: null, cond: { visibSm: 1 } },
-    // FM with a low ceiling: prevailing, so red
-    { fcstChange: "FM", probability: null, timeFrom: NOW + 6 * H, timeTo: NOW + 12 * H, timeBec: null,
-      cond: { wdir: 360, wspd: 8, wgst: null, visibSm: 6, ceilingKnown: true, ceilingFt: 1000 } },
-    // BECMG back to good, transition 12-14h; old (bad) conditions persist until 14h
-    { fcstChange: "BECMG", probability: null, timeFrom: NOW + 12 * H, timeTo: NOW + 24 * H, timeBec: NOW + 14 * H,
-      cond: { ceilingKnown: true, ceilingFt: null } },
-  ],
-};
-
-test("TAF resolver: overlay inheritance and BECMG overlap", () => {
-  const segs = resolveTaf(tafFixture);
-  const tempo = segs.find((s) => s.label === "TEMPO")!;
-  assert.equal(tempo.tentative, true);
-  assert.equal(tempo.cond.visibSm, 1);
-  assert.equal(tempo.cond.wspd, 8); // inherited from prevailing
-  const becmg = segs.find((s) => s.label === "BECMG")!;
-  assert.equal(becmg.cond.ceilingFt, null); // changed element
-  assert.equal(becmg.cond.visibSm, 6); // inherited
-  const fm = segs.find((s) => s.label === "FM")!;
-  assert.equal(fm.to, NOW + 14 * H); // extended through the BECMG transition
-});
-
-test("TAF evaluation: window picks the right periods", () => {
-  const f = (s: number, e: number) => evaluateWindow({ ...win, startSec: NOW + s * H, endSec: NOW + e * H, minimums: preSolo, metar: null, taf: tafFixture });
-  assert.equal(f(0.5, 1.5).flag, "green");
-  const tempo = f(2.5, 3.5);
-  assert.equal(tempo.flag, "yellow"); // visibility 1 SM in TEMPO < 5 min, but capped
-  assert.ok(tempo.reasons[0].text.startsWith("Possible:"));
-  assert.equal(f(7, 8).flag, "red"); // FM ceiling 1000
-  assert.equal(f(13, 13.5).flag, "red"); // BECMG transition: old bad conditions still count
-  assert.equal(f(15, 16).flag, "green"); // after BECMG completes
-});
-
-test("flight beyond TAF validity is no_data; partial coverage is flagged", () => {
-  const far = evaluateWindow({ ...win, startSec: NOW + 40 * H, endSec: NOW + 42 * H, minimums: preSolo, metar: null, taf: tafFixture });
-  assert.equal(far.flag, null);
-  const part = evaluateWindow({ ...win, startSec: NOW + 23 * H, endSec: NOW + 26 * H, minimums: preSolo, metar: null, taf: tafFixture });
-  assert.equal(part.status, "partial");
-  assert.equal(part.flag, "green");
 });
 
 test("normalizeTafs: AWC shape -> groups sorted, change codes mapped", () => {

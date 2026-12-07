@@ -9,11 +9,11 @@ import WeatherBarView from "@/components/dispatch/WeatherBarView";
 import type { DispatchData, ReservationLite } from "@/lib/dispatch/types";
 
 const g = Date.UTC(2026, 10, 22, 12, 0); // 06:00 CST
-const mk = (id: string, over: Partial<ReservationLite>): ReservationLite => ({ id, flightType: "dual", status: "booked", aircraftId: "a1", cfiId: "c1", studentId: "s1", studentName: "Sam Student", cfiName: "Cara CFI", tail: "N123AB", departureAirportId: null, icao: "KAUS", startMs: g + 3 * 3600e3, endMs: g + 5 * 3600e3, estimatedTachHours: 2, soloSupervision: false, notes: null, weatherFlag: "green", weatherHold: false, weatherStatus: "evaluated", weatherStale: false, weatherEvaluatedAt: null, weatherReasons: [], weatherNotes: [], ...over });
+const mk = (id: string, over: Partial<ReservationLite>): ReservationLite => ({ id, flightType: "dual", status: "booked", aircraftId: "a1", cfiId: "c1", studentId: "s1", studentName: "Sam Student", cfiName: "Cara CFI", tail: "N123AB", departureAirportId: null, icao: "KAUS", startMs: g + 3 * 3600e3, endMs: g + 5 * 3600e3, estimatedTachHours: 2, soloSupervision: false, notes: null, weatherHold: false, ...over });
 const data = (over: Partial<DispatchData> = {}): DispatchData => ({ date: "2026-11-22", timezone: "America/Chicago", gridStartMs: g, gridEndMs: g + 16 * 3600e3, startHour: 6, endHour: 22, isToday: false, viewerRole: "admin", webhookConfigured: true, airports: [{ id: "ap1", icao: "KAUS", isHome: true, runwayHeadings: [170, 350], magneticVariationDeg: 3 }],
   aircraft: [{ id: "a1", tail: "N123AB", makeModel: "C172S", status: "available", groundedReason: null, isForHire: true, daysToAnnual: null, daysToElt: null, daysToTransponder: null, hoursTo100: 20, currentHobbs: 1000.0, currentTach: 900.0 }, { id: "a2", tail: "N456CD", makeModel: "PA-28", status: "grounded", groundedReason: "Annual", isForHire: true, daysToAnnual: null, daysToElt: null, daysToTransponder: null, hoursTo100: null, currentHobbs: 2000.0, currentTach: 1500.0 }],
   cfis: [{ id: "c1", name: "Cara CFI", active: true }], students: [{ id: "s1", name: "Sam Student", active: true }],
-  reservations: [mk("r1", {}), mk("r2", { weatherFlag: "red", weatherHold: true, startMs: g + 6 * 3600e3, endMs: g + 7 * 3600e3, studentName: "Rae Red" }), mk("r3", { weatherStatus: "no_data", weatherFlag: "green", startMs: g + 8 * 3600e3, endMs: g + 9 * 3600e3, studentName: "Gary Gray" })], ...over });
+  reservations: [mk("r1", {}), mk("r2", { weatherHold: true, startMs: g + 6 * 3600e3, endMs: g + 7 * 3600e3, studentName: "Rae Red" }), mk("r3", { startMs: g + 8 * 3600e3, endMs: g + 9 * 3600e3, studentName: "Gary Gray" })], ...over });
 
 test("grid renders tails, CFIs, students and legend", () => {
   const h = renderToString(<DispatchClient data={data()} />);
@@ -84,13 +84,13 @@ test("flight line lists today's flights with big Check in buttons", () => {
   assert.ok(html.includes("N123AB") && html.includes("Sam Student") && html.includes("Check in") && html.includes("Report squawk"));
 });
 const now = Date.UTC(2026, 10, 22, 18, 0);
-const flight = (over: Partial<MyFlight>): MyFlight => ({ id: "f1", flightType: "solo", status: "booked", startMs: now - 3600e3, endMs: now + 3600e3, tail: "N123AB", cfiName: null, weatherFlag: "yellow", weatherStatus: "evaluated", weatherHold: false, hasAircraft: true, target: target(), ...over });
+const flight = (over: Partial<MyFlight>): MyFlight => ({ id: "f1", flightType: "solo", status: "booked", startMs: now - 3600e3, endMs: now + 3600e3, tail: "N123AB", cfiName: null, weatherHold: false, hasAircraft: true, target: target(), ...over });
 const mine = (over: Partial<MyFlightsData> = {}): MyFlightsData => ({ timezone: "America/Chicago", nowMs: now, name: "Sam Student", upcoming: [flight({}), flight({ id: "f2", startMs: now + 86400e3, endMs: now + 90000e3, target: target({ reservationId: "f2" }), weatherHold: true }), flight({ id: "f3", flightType: "dual", cfiName: "Cara CFI", startMs: now - 7200e3, endMs: now - 3600e3, target: null })], recent: [],
   aircraft: [{ id: "a1", tail: "N123AB", makeModel: "C172S", available: true }, { id: "a2", tail: "N456CD", makeModel: null, available: false }], cfis: [{ id: "c1", name: "Cara CFI", active: true }],
   busy: [{ aircraftId: "a1", cfiId: "c1", startMs: now + 86400e3 + 15 * 3600e3, endMs: now + 86400e3 + 17 * 3600e3 }], ...over });
-test("my flights: started solo can check in, future cannot, weather chip + hold, dual waits for instructor", () => {
+test("my flights: started solo can check in, future cannot, weather hold, dual waits for instructor", () => {
   const h = renderToString(<MyFlightsClient data={mine()} />);
-  for (const s of ["My flights", "Book a flight", "Marginal weather", "WEATHER HOLD", "Check-in opens at your start time", "Your instructor will check this session in"]) assert.ok(h.includes(s), s);
+  for (const s of ["My flights", "Book a flight", "WEATHER HOLD", "Check-in opens at your start time", "Your instructor will check this session in"]) assert.ok(h.includes(s), s);
   assert.match(h, /Check in<\/button>|Check in your flight/);
 });
 test("student booking modal renders; unavailable aircraft disabled; no student picker", () => {
