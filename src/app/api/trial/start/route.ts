@@ -102,7 +102,7 @@ export async function POST(req: Request) {
       customer_email: email,
       "line_items[0][price]": priceId,
       "line_items[0][quantity]": "1",
-      "subscription_data[trial_period_days]": "14",
+      "subscription_data[trial_period_days]": "30",
       "subscription_data[metadata][organizationId]": org.id,
       "metadata[organizationId]": org.id,
     });

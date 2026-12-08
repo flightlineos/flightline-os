@@ -98,7 +98,7 @@ export default async function ConnectPage({
               href="/trial"
               className="flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-emerald-500/50 bg-emerald-500/10 px-4 font-semibold text-emerald-300 hover:bg-emerald-500/20"
             >
-              Start 14-Day Free Trial <ArrowRight className="h-4 w-4" aria-hidden />
+              Start 30-Day Free Trial <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
         )}

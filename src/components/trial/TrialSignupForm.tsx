@@ -51,11 +51,11 @@ export default function TrialSignupForm() {
     <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-line bg-panel p-6 shadow-xl">
       <div>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> 14-Day Free Trial - No Per-Aircraft Fees
+          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> 30-Day Free Trial - No Per-Aircraft Fees
         </span>
         <h2 className="mt-3 text-xl font-bold text-ink">Set up your flight school in 2 minutes</h2>
         <p className="mt-1 text-sm text-ink-3">
-          Free for 14 days, then <span className="font-semibold text-ink">$99/mo</span> for your first 6 months ($149/mo flat rate after). Cancel anytime.
+          Free for 30 days, then <span className="font-semibold text-ink">$99/mo</span> for your first 6 months ($149/mo flat rate after). Cancel anytime.
         </p>
       </div>
 
@@ -175,7 +175,7 @@ export default function TrialSignupForm() {
           </>
         ) : (
           <>
-            Start 14-Day Free Trial <ArrowRight className="h-5 w-5" aria-hidden />
+            Start 30-Day Free Trial <ArrowRight className="h-5 w-5" aria-hidden />
           </>
         )}
       </button>

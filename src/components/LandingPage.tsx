@@ -82,7 +82,7 @@ export default function LandingPage() {
           <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">One Clean Schedule for Your Entire Flight School—Without Per-Plane Fees.</h1>
           <p className="mx-auto mt-5 max-w-2xl text-base text-ink-2 sm:text-xl">So intuitive your students, CFIs, and dispatchers can book flights, lock grounded squawks, and check live weather in seconds.</p>
           <div className="mt-8 flex flex-col items-center gap-3">
-            <Link href="/trial" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400"><span>Start My 14-Day Free Trial Now</span><ArrowRight className="h-5 w-5" aria-hidden /></Link>
+            <Link href="/trial" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400"><span>Start My 30-Day Free Trial Now</span><ArrowRight className="h-5 w-5" aria-hidden /></Link>
             <p className="text-xs text-ink-2"><span className="font-bold text-vfr">$0.00 Due Today</span> • <strong className="text-ink">$99/mo</strong> for 6 months ($149/mo after) • Cancel in 1 click</p>
           </div>
         </div>
@@ -175,8 +175,8 @@ export default function LandingPage() {
               <p className="text-xs font-semibold uppercase tracking-wider text-ink-3">Total Combined Value: <span className="line-through">$554/month</span></p>
               <div className="mt-2 flex items-baseline justify-center gap-2"><span className="text-5xl font-extrabold text-ink sm:text-6xl">$99</span><span className="text-base font-semibold text-ink-2">/month</span></div>
               <p className="mt-1.5 text-xs text-ink-2">Locked in for your first <strong className="text-ink">6 months</strong> ($149/mo flat rate thereafter)</p>
-              <div className="mt-6"><Link href="/trial" className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400 sm:text-lg"><ClipboardCheck className="h-5 w-5" aria-hidden /><span>Activate My 14-Day Free Trial ($0 Due Today)</span><ArrowRight className="h-5 w-5" aria-hidden /></Link></div>
-              <div className="mt-5 flex items-center justify-center gap-2 text-xs text-ink-2"><ShieldCheck className="h-4 w-4 shrink-0 text-vfr" aria-hidden /><span><strong className="text-ink">100% Risk-Free 14-Day Trial:</strong> Cancel anytime in 1 click before day 14 and pay $0.</span></div>
+              <div className="mt-6"><Link href="/trial" className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400 sm:text-lg"><ClipboardCheck className="h-5 w-5" aria-hidden /><span>Activate My 30-Day Free Trial ($0 Due Today)</span><ArrowRight className="h-5 w-5" aria-hidden /></Link></div>
+              <div className="mt-5 flex items-center justify-center gap-2 text-xs text-ink-2"><ShieldCheck className="h-4 w-4 shrink-0 text-vfr" aria-hidden /><span><strong className="text-ink">100% Risk-Free 30-Day Trial:</strong> Cancel anytime in 1 click before day 30 and pay $0.</span></div>
             </div>
           </div>
         </div>
@@ -184,7 +184,7 @@ export default function LandingPage() {
       <footer className="border-t border-line bg-panel/60 py-8 text-xs text-ink-3">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
           <div className="flex items-center gap-2 font-semibold text-ink-2"><Plane className="h-4 w-4 text-emerald-400" aria-hidden /><span>FlightLine OS • 2026</span></div>
-          <div className="flex flex-wrap items-center gap-5"><Link href="/trial" className="hover:text-ink">14-Day Free Trial</Link><Link href="/connect" className="hover:text-ink">School Sign In</Link><a href="mailto:support@flightlineos.com" className="hover:text-ink">support@flightlineos.com</a></div>
+          <div className="flex flex-wrap items-center gap-5"><Link href="/trial" className="hover:text-ink">30-Day Free Trial</Link><Link href="/connect" className="hover:text-ink">School Sign In</Link><a href="mailto:support@flightlineos.com" className="hover:text-ink">support@flightlineos.com</a></div>
         </div>
       </footer>
       </div>

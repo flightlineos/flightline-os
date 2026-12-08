@@ -31,7 +31,7 @@ export default async function TrialPage({
           <section className="mx-auto max-w-xl rounded-2xl border border-emerald-500/40 bg-panel p-8 text-center">
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-400" aria-hidden />
             <h1 className="mt-4 text-2xl font-bold text-ink">
-              Your 14-day free trial is active{params.school ? ` for ${params.school}` : ""}!
+              Your 30-day free trial is active{params.school ? ` for ${params.school}` : ""}!
             </h1>
             <p className="mt-2 text-sm text-ink-2">
               Home field <span className="font-mono font-semibold text-ink">{params.icao || "configured"}</span> is provisioned on our flat-rate plan ($99/mo intro rate after trial).
@@ -56,7 +56,7 @@ export default async function TrialPage({
             <div className="space-y-6 lg:col-span-7">
               {params.canceled === "1" && (
                 <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
-                  Checkout was canceled. Your details are still ready below whenever you want to start your 14-day free trial.
+                  Checkout was canceled. Your details are still ready below whenever you want to start your 30-day free trial.
                 </div>
               )}
 
@@ -100,7 +100,7 @@ export default async function TrialPage({
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-ink-3">Flat-Rate School Pricing</p>
                     <p className="mt-1 text-2xl font-extrabold text-ink">
-                      $0 today <span className="text-sm font-normal text-ink-3">for 14 days</span>
+                      $0 today <span className="text-sm font-normal text-ink-3">for 30 days</span>
                     </p>
                   </div>
                   <div className="text-right">
