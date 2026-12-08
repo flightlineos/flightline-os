@@ -10,4 +10,11 @@ export type CheckInTarget = {
   startMs: number;
   endMs: number;
   estimatedTachHours: number | null;
+  /** Staff only: rates for the price preview at check-in (absent for students). */
+  pricing?: {
+    aircraft: import("@/lib/billing/pricing").AircraftRates | null;
+    instructor: import("@/lib/billing/pricing").InstructorRates | null;
+    /** Discounts are limited to admins and dispatchers. */
+    canDiscount: boolean;
+  };
 };

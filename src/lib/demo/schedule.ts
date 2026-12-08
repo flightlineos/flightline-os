@@ -5,10 +5,10 @@ import { gridRange, zonedToUtcMs } from "@/lib/dispatch/time";
 import type { AircraftLite, DispatchData, PersonLite, ReservationLite } from "@/lib/dispatch/types";
 
 const AIRCRAFT: AircraftLite[] = [
-  { id: "ac-172fl", tail: "N172FL", makeModel: "Cessna 172S", status: "available", groundedReason: null, isForHire: true, currentHobbs: 4812.4, currentTach: 3920.1, hoursTo100: 42.6, daysToAnnual: 118, daysToElt: 200, daysToTransponder: 400 },
-  { id: "ac-28pa", tail: "N28PA", makeModel: "Piper Archer", status: "available", groundedReason: null, isForHire: true, currentHobbs: 3190.8, currentTach: 2711.5, hoursTo100: 8.4, daysToAnnual: 61, daysToElt: 90, daysToTransponder: 300 },
-  { id: "ac-152tw", tail: "N152TW", makeModel: "Cessna 152", status: "available", groundedReason: null, isForHire: true, currentHobbs: 7015.2, currentTach: 6102.9, hoursTo100: 68.1, daysToAnnual: 240, daysToElt: 150, daysToTransponder: 500 },
-  { id: "ac-940da", tail: "N940DA", makeModel: "Diamond DA40", status: "grounded", groundedReason: "Squawk: left mag drop 175 RPM on run-up", isForHire: true, currentHobbs: 2210.3, currentTach: 1904.7, hoursTo100: 31.0, daysToAnnual: 180, daysToElt: 220, daysToTransponder: 410 },
+  { id: "ac-172fl", tail: "N172FL", makeModel: "Cessna 172S", status: "available", groundedReason: null, isForHire: true, currentHobbs: 4812.4, currentTach: 3920.1, hoursTo100: 42.6, daysToAnnual: 118, daysToElt: 200, daysToTransponder: 400, hourlyRateCents: null, billingBasis: "hobbs" as const, fuelBilling: "wet" as const, fuelPriceCentsPerGal: null },
+  { id: "ac-28pa", tail: "N28PA", makeModel: "Piper Archer", status: "available", groundedReason: null, isForHire: true, currentHobbs: 3190.8, currentTach: 2711.5, hoursTo100: 8.4, daysToAnnual: 61, daysToElt: 90, daysToTransponder: 300, hourlyRateCents: null, billingBasis: "hobbs" as const, fuelBilling: "wet" as const, fuelPriceCentsPerGal: null },
+  { id: "ac-152tw", tail: "N152TW", makeModel: "Cessna 152", status: "available", groundedReason: null, isForHire: true, currentHobbs: 7015.2, currentTach: 6102.9, hoursTo100: 68.1, daysToAnnual: 240, daysToElt: 150, daysToTransponder: 500, hourlyRateCents: null, billingBasis: "hobbs" as const, fuelBilling: "wet" as const, fuelPriceCentsPerGal: null },
+  { id: "ac-940da", tail: "N940DA", makeModel: "Diamond DA40", status: "grounded", groundedReason: "Squawk: left mag drop 175 RPM on run-up", isForHire: true, currentHobbs: 2210.3, currentTach: 1904.7, hoursTo100: 31.0, daysToAnnual: 180, daysToElt: 220, daysToTransponder: 410, hourlyRateCents: null, billingBasis: "hobbs" as const, fuelBilling: "wet" as const, fuelPriceCentsPerGal: null },
 ];
 
 const CFIS: PersonLite[] = [

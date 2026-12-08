@@ -36,9 +36,15 @@ export type AircraftLite = {
   daysToAnnual: number | null;
   daysToElt: number | null;
   daysToTransponder: number | null;
+  /** Billing (null/defaults until the school sets rates). */
+  hourlyRateCents: number | null;
+  billingBasis: "hobbs" | "tach";
+  fuelBilling: "wet" | "dry";
+  fuelPriceCentsPerGal: number | null;
 };
 
-export type PersonLite = { id: string; name: string; active: boolean };
+/** Instructors also carry their billing rates (null when not set). */
+export type PersonLite = { id: string; name: string; active: boolean; flightRateCents?: number | null; groundRateCents?: number | null };
 
 export type AirportLite = {
   id: string;

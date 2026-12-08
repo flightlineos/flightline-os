@@ -33,7 +33,7 @@ export async function loadDispatchData(
   const [ap, ac, pe, rs] = await Promise.all([
     supabase.from("airports").select("*").eq("ghl_location_id", locationId),
     supabase.from("aircraft").select("*").eq("ghl_location_id", locationId),
-    supabase.from("people").select("id, full_name, role, active").eq("ghl_location_id", locationId),
+    supabase.from("people").select("*").eq("ghl_location_id", locationId),
     supabase
       .from("reservations")
       .select("*")
@@ -50,6 +50,7 @@ export async function loadDispatchData(
   const people = (pe.data ?? []) as Row[];
   const nameOf = new Map(people.map((p) => [String(p.id), String(p.full_name)]));
   const toPerson = (p: Row): PersonLite => ({ id: String(p.id), name: String(p.full_name), active: !!p.active });
+  const toInstructor = (p: Row): PersonLite => ({ ...toPerson(p), flightRateCents: num(p.flight_rate_cents), groundRateCents: num(p.ground_rate_cents) });
 
   const airports: AirportLite[] = ((ap.data ?? []) as Row[]).map((a) => ({
     id: String(a.id),
@@ -72,6 +73,10 @@ export async function loadDispatchData(
       daysToAnnual: daysBetweenDates(today, a.annual_due_date),
       daysToElt: daysBetweenDates(today, a.elt_due_date),
       daysToTransponder: daysBetweenDates(today, a.transponder_due_date),
+      hourlyRateCents: num(a.hourly_rate_cents),
+      billingBasis: a.billing_basis === "tach" ? "tach" : "hobbs",
+      fuelBilling: a.fuel_billing === "dry" ? "dry" : "wet",
+      fuelPriceCentsPerGal: num(a.fuel_price_cents_per_gal),
     };
   });
   const tailOf = new Map(aircraft.map((a) => [a.id, a.tail]));
@@ -101,7 +106,7 @@ export async function loadDispatchData(
   return {
     date, timezone, gridStartMs: startMs, gridEndMs: endMs, startHour: GRID.startHour, endHour: GRID.endHour,
     isToday: date === today, viewerRole, webhookConfigured, airports, aircraft,
-    cfis: people.filter((p) => p.role === "cfi").map(toPerson),
+    cfis: people.filter((p) => p.role === "cfi").map(toInstructor),
     students: people.filter((p) => p.role === "student").map(toPerson),
     reservations,
   };

@@ -10,6 +10,7 @@ const SCHOOL_ADMIN_LINKS = [
   { href: "/dispatch", label: "Dispatch" },
   { href: "/squawks", label: "Squawks" },
   { href: "/maintenance", label: "Fleet" },
+  { href: "/billing", label: "Billing" },
   { href: "/team", label: "People" },
 ];
 

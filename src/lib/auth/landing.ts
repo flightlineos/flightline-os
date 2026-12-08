@@ -9,8 +9,8 @@ export function homeFor(role: AppRole): string {
   return role === "student" ? "/student" : "/dispatch";
 }
 
-const STUDENT_PATHS = ["/", "/student", "/my-flights", "/squawks", "/account"];
-const STAFF_ONLY_FOR_MANAGERS = ["/team"];
+const STUDENT_PATHS = ["/", "/student", "/my-flights", "/squawks", "/account", "/receipt"];
+const STAFF_ONLY_FOR_MANAGERS = ["/team", "/billing"];
 const NEVER_LAND = ["/connect", "/api/"];
 
 function matches(path: string, base: string): boolean {

@@ -81,8 +81,8 @@ test("tap-to-book snaps to 15 minutes", () => {
 test("columns: aircraft then CFIs, dual flights appear in both, inactive CFIs only when needed", () => {
   const g0 = Date.parse("2026-11-22T12:00:00Z");
   const aircraft: AircraftLite[] = [
-    { id: "a2", tail: "N2", makeModel: "C172", status: "grounded", groundedReason: "100-hour due", isForHire: true, currentHobbs: 1200, currentTach: 1100, daysToAnnual: null, daysToElt: null, daysToTransponder: null, hoursTo100: 0 },
-    { id: "a1", tail: "N1", makeModel: "C172S", status: "available", groundedReason: null, isForHire: true, currentHobbs: 1500, currentTach: 1400, daysToAnnual: null, daysToElt: null, daysToTransponder: null, hoursTo100: 12.34 },
+    { id: "a2", tail: "N2", makeModel: "C172", status: "grounded", groundedReason: "100-hour due", isForHire: true, currentHobbs: 1200, currentTach: 1100, daysToAnnual: null, daysToElt: null, daysToTransponder: null, hourlyRateCents: null, billingBasis: "hobbs" as const, fuelBilling: "wet" as const, fuelPriceCentsPerGal: null, hoursTo100: 0 },
+    { id: "a1", tail: "N1", makeModel: "C172S", status: "available", groundedReason: null, isForHire: true, currentHobbs: 1500, currentTach: 1400, daysToAnnual: null, daysToElt: null, daysToTransponder: null, hourlyRateCents: null, billingBasis: "hobbs" as const, fuelBilling: "wet" as const, fuelPriceCentsPerGal: null, hoursTo100: 12.34 },
   ];
   const cfis: PersonLite[] = [
     { id: "c1", name: "Cal CFI", active: true }, { id: "c2", name: "Old CFI", active: false }, { id: "c3", name: "Gone CFI", active: false },

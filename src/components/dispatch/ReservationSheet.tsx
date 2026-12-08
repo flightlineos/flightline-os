@@ -42,6 +42,11 @@ export default function ReservationSheet({ data, reservation: r, onClose, onEdit
     reservationId: r.id, flightType: r.flightType, studentName: r.studentName, cfiName: r.cfiName, tail: r.tail,
     aircraft: aircraft ? { id: aircraft.id, currentHobbs: aircraft.currentHobbs, currentTach: aircraft.currentTach } : null,
     startMs: r.startMs, endMs: r.endMs, estimatedTachHours: r.estimatedTachHours,
+    pricing: {
+      aircraft: aircraft ? { tail: aircraft.tail, hourlyRateCents: aircraft.hourlyRateCents, billingBasis: aircraft.billingBasis, fuelBilling: aircraft.fuelBilling, fuelPriceCentsPerGal: aircraft.fuelPriceCentsPerGal } : null,
+      instructor: (() => { const c = r.cfiId ? data.cfis.find((p) => p.id === r.cfiId) : null; return c ? { name: c.name, flightRateCents: c.flightRateCents ?? null, groundRateCents: c.groundRateCents ?? null } : null; })(),
+      canDiscount: data.viewerRole === "admin" || data.viewerRole === "dispatcher",
+    },
   };
 
   function run(fn: () => Promise<{ ok: boolean; message?: string }>, after?: (res: { ok: boolean; [k: string]: unknown }) => void) {

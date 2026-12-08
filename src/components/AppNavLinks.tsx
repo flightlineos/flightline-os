@@ -11,7 +11,7 @@ import ZuluClock from "./ZuluClock";
 export default function AppNavLinks({ links, roleLabel }: { links: { href: string; label: string }[]; roleLabel?: string }) {
   const path = usePathname();
   return (
-    <header className="liquid-glass fixed inset-x-0 top-0 z-40 flex h-12 items-stretch border-x-0 border-t-0 border-b border-white/15 bg-canvas/80 pl-3 pr-3">
+    <header className="liquid-glass print:hidden fixed inset-x-0 top-0 z-40 flex h-12 items-stretch border-x-0 border-t-0 border-b border-white/15 bg-canvas/80 pl-3 pr-3">
       <Link href="/" aria-label="FlightLine home" className="mr-3 flex shrink-0 items-center gap-2 pr-3 sm:border-r sm:border-line">
         <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-500" />
         <span className="hidden font-mono text-xs font-bold tracking-[0.18em] text-ink sm:inline">FLIGHTLINE</span>

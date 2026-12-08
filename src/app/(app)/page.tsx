@@ -9,6 +9,8 @@ import LocalWeatherMap from "@/components/dispatch/LocalWeatherMap";
 import WeatherBar, { WeatherBarSkeleton } from "@/components/dispatch/WeatherBar";
 import MyFlightsClient from "@/components/student/MyFlightsClient";
 import LandingPage from "@/components/LandingPage";
+import MyAccountCard from "@/components/billing/MyAccountCard";
+import { loadMyAccount } from "@/lib/billing/load";
 
 export const dynamic = "force-dynamic";
 
@@ -18,13 +20,14 @@ export default async function Home() {
   if (session.appRole !== "student") redirect("/dispatch");
 
   const { supabase, locationId } = await createTenantSupabaseClient();
-  const [{ data: rows }, flightsData] = await Promise.all([
+  const [{ data: rows }, flightsData, account] = await Promise.all([
     supabase
       .from("airports")
       .select("id, icao_airport_code, name, primary_runway_heading, is_home_base")
       .eq("ghl_location_id", locationId)
       .order("is_home_base", { ascending: false }),
     loadMyFlights(supabase, locationId, session.userId),
+    loadMyAccount(locationId, session.userId).catch(() => null),
   ]);
 
   const airports: AirportLite[] = (rows ?? []).map((a) => {
@@ -67,6 +70,8 @@ export default async function Home() {
           </Suspense>
         </div>
       </div>
+
+      {account && <MyAccountCard account={account} />}
 
       {flightsData ? (
         <div className="[&>main]:max-w-none [&>main]:p-0">

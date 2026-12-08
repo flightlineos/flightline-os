@@ -11,6 +11,7 @@ const VALUE_STACK = [
   { item: "Unlimited Aircraft Fleet & Tail Profiles", detail: "Add 2 trainers or 40 aircraft with zero per-tail surcharges ever.", value: "$149/mo value" },
   { item: "Live Dispatch Board & Check-In / Check-Out", detail: "Conflict-free dual, solo, and rental scheduling built for fast ramp turns.", value: "$99/mo value" },
   { item: "Automated Hobbs, Tach & 100-Hr / Annual Countdowns", detail: "Meters update the moment a flight checks in—no manual spreadsheet math.", value: "$79/mo value" },
+  { item: "Automatic Flight Billing & Student Accounts", detail: "Every check-in charges the student at your aircraft and instructor rates, with receipts and live balances.", value: "$99/mo value" },
   { item: "Maintenance Squawk Log & Hard Grounding Locks", detail: "CFIs and pilots log discrepancies from the ramp; grounded tails cannot be dispatched.", value: "$79/mo value" },
   { item: "Live METAR/TAF Weather & Radar Map", detail: "Real-time VFR, MVFR, and IFR status right beside your active schedule.", value: "$49/mo value" },
   { item: "Unlimited CFIs, Students & Club Members", detail: "Role-based access for dispatchers, instructors, mechanics, and renters.", value: "$99/mo value" },
@@ -172,7 +173,7 @@ export default function LandingPage() {
               ))}
             </div>
             <div className="mt-6 rounded-2xl border border-line bg-panel-2 p-6 text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-ink-3">Total Combined Value: <span className="line-through">$554/month</span></p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-ink-3">Total Combined Value: <span className="line-through">$653/month</span></p>
               <div className="mt-2 flex items-baseline justify-center gap-2"><span className="text-5xl font-extrabold text-ink sm:text-6xl">$99</span><span className="text-base font-semibold text-ink-2">/month</span></div>
               <p className="mt-1.5 text-xs text-ink-2">Locked in for your first <strong className="text-ink">6 months</strong> ($149/mo flat rate thereafter)</p>
               <div className="mt-6"><Link href="/trial" className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400 sm:text-lg"><ClipboardCheck className="h-5 w-5" aria-hidden /><span>Activate My 30-Day Free Trial ($0 Due Today)</span><ArrowRight className="h-5 w-5" aria-hidden /></Link></div>
