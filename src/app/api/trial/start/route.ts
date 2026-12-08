@@ -5,6 +5,8 @@ import { env, isDevAuthEnabled } from "@/lib/env";
 import { StoreError, createOrganizationClient, createTeamMember, deleteOrganization, isEmailTaken, isUsernameTaken } from "@/lib/saas/store";
 import { PasswordSchema, UsernameSchema, hashPassword } from "@/lib/auth/password";
 import { ensureSchoolLocation } from "@/lib/saas/location";
+import { after } from "next/server";
+import { sendWelcomeEmail } from "@/lib/email/account";
 
 const StartTrialSchema = z.object({
   schoolName: z.string().min(2, "Enter your flight school name").max(120),
@@ -64,6 +66,8 @@ export async function POST(req: Request) {
     }
     // Aircraft, people and flights attach to this record; a later "Add aircraft" retries if this fails.
     await ensureSchoolLocation(org.tenantKey).catch((e) => console.error("[trial/start] location setup failed", e));
+    const welcome = { to: email, name: ownerName, schoolName: org.name, username, role: "admin", isOwner: true };
+    try { after(() => sendWelcomeEmail(welcome)); } catch (e) { console.error("[trial/start] could not schedule welcome", e); }
 
     // Sign the owner in immediately so "Open Dispatch" works with no extra step.
     const sessionCookie = buildSessionCookie(

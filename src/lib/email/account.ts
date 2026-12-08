@@ -1,0 +1,53 @@
+import "server-only";
+import { env } from "@/lib/env";
+import { renderEmail } from "./layout";
+import { sendEmail } from "./send";
+
+const appUrl = (path = "/") => `${env().APP_URL.replace(/\/+$/, "")}${path}`;
+const ROLE: Record<string, string> = { admin: "an admin", dispatcher: "a dispatcher", cfi: "an instructor", student: "a student" };
+
+/** Sent when someone is added on the People page (or a school is created). Never includes a password. */
+export async function sendWelcomeEmail(p: { to: string; name: string; schoolName: string; username: string; role: string; isOwner?: boolean }) {
+  const { html, text } = renderEmail({
+    preheader: `Your FlightLine sign-in for ${p.schoolName}`,
+    heading: p.isOwner ? `Welcome to FlightLine, ${p.name.split(" ")[0]}` : `You've been added to ${p.schoolName}`,
+    intro: p.isOwner
+      ? `${p.schoolName} is set up. Next: add your aircraft, your instructors and students, and your rates.`
+      : `${p.schoolName} added you to FlightLine as ${ROLE[p.role] ?? "a member"}. Sign in to see your schedule.`,
+    rows: [["Username", p.username]],
+    cta: { label: "Sign in", url: appUrl(`/connect?u=${encodeURIComponent(p.username)}`) },
+    outro: p.isOwner ? "Reply to this email any time if you need a hand getting set up." : "Your school will give you a temporary password. You'll choose your own the first time you sign in.",
+    footer: `${p.schoolName} · sent by FlightLine`,
+  });
+  return sendEmail({ to: p.to, subject: p.isOwner ? "Welcome to FlightLine" : `You're on ${p.schoolName}'s FlightLine`, html, text });
+}
+
+export async function sendPasswordResetEmail(p: { to: string; name: string; username: string | null; url: string }) {
+  const { html, text } = renderEmail({
+    preheader: "Reset your FlightLine password",
+    heading: "Reset your password",
+    intro: `Hi ${p.name.split(" ")[0]}, we got a request to reset your FlightLine password${p.username ? ` (username ${p.username})` : ""}.`,
+    cta: { label: "Choose a new password", url: p.url },
+    outro: "This link works once and expires in 1 hour. If you didn't ask for this, ignore this email; your password stays the same.",
+    footer: "FlightLine",
+  });
+  return sendEmail({ to: p.to, subject: "Reset your FlightLine password", html, text });
+}
+
+/** To the FlightLine team (FEEDBACK_NOTIFY_EMAIL) when a school sends feedback. */
+export async function sendFeedbackAlert(f: { category: string; message: string; schoolName: string | null; userName: string | null; role: string; page: string | null }) {
+  const to = process.env.FEEDBACK_NOTIFY_EMAIL;
+  if (!to) return;
+  const label = f.category === "problem" ? "Problem" : f.category === "praise" ? "Praise" : "Idea";
+  const { html, text } = renderEmail({
+    preheader: f.message.slice(0, 90),
+    heading: `New feedback: ${label}`,
+    intro: f.message,
+    rows: [["School", f.schoolName ?? "Unknown"], ["From", `${f.userName ?? "Unknown"} (${f.role})`], ["Page", f.page ?? "-"]],
+    cta: { label: "Open FlightLine", url: appUrl("/") },
+    footer: "FlightLine feedback · see all in Supabase → feedback",
+  });
+  return sendEmail({ to, subject: `[FlightLine feedback] ${label} from ${f.schoolName ?? "a school"}`, html, text });
+}
+
+export { appUrl };

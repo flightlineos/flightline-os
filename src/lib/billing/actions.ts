@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { sendReceiptEmail } from "@/lib/email/flights";
 import { z } from "zod";
 import { STAFF, fail, guard, invalid, type ActionResult } from "@/lib/actions/common";
 import { requireRole } from "@/lib/session";
@@ -218,6 +220,7 @@ export async function finalizeCheckinBilling(input: unknown): Promise<ActionResu
     ]);
     const out = (lines ?? []).map((l) => ({ description: String(l.description), amountCents: Number(l.amount_cents) }));
     refresh(String(r.student_id));
+    try { after(() => sendReceiptEmail(s.locationId, String(r.id))); } catch (e) { console.error("[email] could not schedule receipt", e); }
     return {
       ok: true, lines: out, reservationId: String(r.id),
       totalCents: out.reduce((t, l) => t + l.amountCents, 0),

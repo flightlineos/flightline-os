@@ -12,7 +12,10 @@ import {
   toggleMemberStatus,
   type UserProfileRecord,
   syncAllMembersToDispatch,
+  getOrganizationById,
 } from "@/lib/saas/store";
+import { after } from "next/server";
+import { sendWelcomeEmail } from "@/lib/email/account";
 import { withSignedDocumentLinks } from "@/lib/people/documents";
 import TeamManager, { type TeamActionResult } from "@/components/team/TeamManager";
 
@@ -55,13 +58,18 @@ export default async function TeamPage() {
     const pw = PasswordSchema.safeParse(temporaryPassword);
     if (!pw.success) return { ok: false, error: pw.error.issues[0]?.message ?? "Invalid password" };
     try {
-      await createTeamMember({
+      const member = await createTeamMember({
         ...profile,
         organizationId: ctx.organizationId,
         username: username.data,
         passwordHash: await hashPassword(pw.data),
         mustChangePassword: true,
       });
+      if (member.email) {
+        const org = await getOrganizationById(ctx.organizationId);
+        const welcome = { to: member.email, name: member.fullName, schoolName: org?.name ?? "your flight school", username: username.data, role: member.role };
+        try { after(() => sendWelcomeEmail(welcome)); } catch (e) { console.error("[email] could not schedule welcome", e); }
+      }
       return { ok: true };
     } catch (e) {
       return failure(e);

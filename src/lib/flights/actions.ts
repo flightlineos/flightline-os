@@ -3,45 +3,21 @@
 import { env } from "@/lib/env";
 import { requireRole, requireSession, type Session } from "@/lib/session";
 import { createTenantSupabaseClient } from "@/lib/supabase/tenant";
-import { fail, guard, invalid, isStaff, scheduleBookingNotification,
-  scheduleDelivery, STAFF, type ActionResult } from "@/lib/actions/common";
+import { after } from "next/server";
+import { fail, guard, invalid, isStaff, scheduleDelivery, STAFF, type ActionResult } from "@/lib/actions/common";
+import { sendBookingEmails, sendReceiptEmail, type BookingEvent } from "@/lib/email/flights";
 import { validateWebhookUrl } from "@/lib/outbox/policy";
 import { mapDbError } from "./errors";
 import { BookInput, CancelInput, CheckInInput, HoldInput, UpdateInput, WebhookUrlInput } from "./schemas";
 
 export type { ActionResult, Fail } from "@/lib/actions/common";
 
-async function notifyReservation(
-  supabase: Awaited<ReturnType<typeof createTenantSupabaseClient>>["supabase"],
-  locationId: string,
-  reservationId: string,
-  event: "BOOKED" | "UPDATED" | "CANCELED"
-) {
+/** Email the flight's student and instructor after the response is sent (never blocks or fails the action). */
+function notifyReservation(reservationId: string, event: BookingEvent) {
   try {
-    const { data } = await supabase
-      .from("reservations")
-      .select("flight_type, start_time, end_time, aircraft_id")
-      .eq("id", reservationId)
-      .maybeSingle();
-    const row = (data ?? {}) as {
-      flight_type?: string | null;
-      start_time?: string | null;
-      end_time?: string | null;
-      aircraft_id?: string | null;
-    };
-    const nowIso = new Date().toISOString();
-    const endIso = row.end_time ?? new Date(Date.now() + 60 * 60 * 1000).toISOString();
-    scheduleBookingNotification({
-      locationId,
-      event,
-      reservationId,
-      tailNumber: row.aircraft_id ?? "ASSIGNED",
-      flightType: row.flight_type ?? "flight",
-      startIso: row.start_time ?? nowIso,
-      endIso,
-    });
+    after(() => sendBookingEmails(reservationId, event));
   } catch (e) {
-    console.error("[notifications] reservation helper failed", e);
+    console.error("[email] could not schedule booking email", e);
   }
 }
 
@@ -101,7 +77,7 @@ export async function bookFlight(input: unknown): Promise<ActionResult<{ reserva
     }
 
     const reservationId = (data as { id: string }).id;
-    await notifyReservation(supabase, locationId, reservationId, "BOOKED");
+    notifyReservation(reservationId, "BOOKED");
     scheduleDelivery(locationId); // flight.booked was queued by the database trigger
     return { ok: true, reservationId };
   });
@@ -141,7 +117,7 @@ export async function updateFlight(input: unknown): Promise<ActionResult<{ reser
     }
     if (!data) return fail("RESERVATION_NOT_FOUND", "That reservation can't be changed (not found, or already completed or canceled).");
 
-    await notifyReservation(supabase, locationId, v.reservationId, "UPDATED");
+    notifyReservation(v.reservationId, "UPDATED");
     scheduleDelivery(locationId); // flight.updated is queued by the trigger when time/resources changed
     return { ok: true, reservationId: v.reservationId };
   });
@@ -168,7 +144,7 @@ export async function cancelFlight(input: unknown): Promise<ActionResult<{ reser
     }
     if (!data) return fail("RESERVATION_NOT_FOUND", "That reservation can't be canceled (not found, or already completed or canceled).");
 
-    await notifyReservation(supabase, locationId, parsed.data.reservationId, "CANCELED");
+    notifyReservation(parsed.data.reservationId, "CANCELED");
     scheduleDelivery(locationId); // flight.canceled queued by the trigger
     return { ok: true, reservationId: parsed.data.reservationId };
   });
@@ -191,7 +167,7 @@ export async function checkInFlight(input: unknown): Promise<ActionResult<CheckI
     const parsed = CheckInInput.safeParse(input);
     if (!parsed.success) return invalid(parsed.error);
     const v = parsed.data;
-    await requireSession();
+    const session = await requireSession();
     const { supabase, locationId } = await createTenantSupabaseClient();
 
     const { data, error } = await supabase.rpc("check_in_reservation", {
@@ -212,6 +188,10 @@ export async function checkInFlight(input: unknown): Promise<ActionResult<CheckI
       aircraft_status: string | null; grounded_reason: string | null; squawk_ids: string[];
     };
     scheduleDelivery(locationId); // flight.checked_in (+ aircraft.grounded) queued atomically by the function
+    // Staff check-ins email the receipt from finalizeCheckinBilling (after fuel/discount are added).
+    if (session.appRole === "student") {
+      try { after(() => sendReceiptEmail(locationId, v.reservationId)); } catch (e) { console.error("[email] could not schedule receipt", e); }
+    }
     return {
       ok: true,
       checkinId: r.checkin_id,

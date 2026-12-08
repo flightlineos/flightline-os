@@ -3,12 +3,6 @@ import { after } from "next/server";
 import type { z } from "zod";
 import { AuthError } from "@/lib/auth/errors";
 import { deliverPending } from "@/lib/outbox/deliver";
-import {
-  dispatchBookingNotifications,
-  type BookingAlertRecipient,
-  type BookingLifecycleEvent,
-} from "@/lib/notifications/dispatch";
-import { listTeamMembers, resolveOrganization } from "@/lib/saas/store";
 import type { Session } from "@/lib/session";
 
 export type Fail = { ok: false; code: string; message: string; fieldErrors?: Record<string, string[]> };
@@ -53,62 +47,5 @@ export function scheduleDelivery(locationId: string) {
     });
   } catch (e) {
     console.error("[outbox] could not schedule delivery", e);
-  }
-}
-
-export type ScheduleBookingNotificationInput = {
-  locationId: string;
-  event: BookingLifecycleEvent;
-  reservationId: string;
-  sequence?: number;
-  schoolName?: string;
-  airportIcao?: string;
-  tailNumber: string;
-  flightType: string;
-  startIso: string;
-  endIso: string;
-  weatherNote?: string;
-  recipients?: BookingAlertRecipient[];
-};
-
-/** Dispatch .ics calendar invites and SMS/email alerts after a reservation mutation completes. */
-export function scheduleBookingNotification(input: ScheduleBookingNotificationInput) {
-  try {
-    after(async () => {
-      try {
-        const org = await resolveOrganization(input.locationId);
-        const members = input.recipients || !org ? [] : await listTeamMembers(org.id);
-        const recipients: BookingAlertRecipient[] =
-          input.recipients && input.recipients.length > 0
-            ? input.recipients
-            : members
-                .filter((m) => m.status === "active")
-                .map((m) => ({
-                  fullName: m.fullName,
-                  email: m.email,
-                  phoneE164: m.phoneE164,
-                  smsEnabled: m.smsEnabled,
-                  calendarInvitesEnabled: m.calendarInvitesEnabled,
-                }));
-
-        await dispatchBookingNotifications({
-          event: input.event,
-          reservationId: input.reservationId,
-          sequence: input.sequence,
-          schoolName: input.schoolName ?? org?.name ?? "FlightLine OS",
-          airportIcao: input.airportIcao ?? org?.homeIcao ?? "KLSE",
-          tailNumber: input.tailNumber,
-          flightType: input.flightType,
-          startIso: input.startIso,
-          endIso: input.endIso,
-          weatherNote: input.weatherNote,
-          recipients,
-        });
-      } catch (e) {
-        console.error("[notifications] post-response dispatch failed", e);
-      }
-    });
-  } catch (e) {
-    console.error("[notifications] could not schedule dispatch", e);
   }
 }

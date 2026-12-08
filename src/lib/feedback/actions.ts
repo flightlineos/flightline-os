@@ -1,6 +1,8 @@
 "use server";
 
 import { headers } from "next/headers";
+import { after } from "next/server";
+import { sendFeedbackAlert } from "@/lib/email/account";
 import { z } from "zod";
 import { STAFF, fail, guard, invalid, type ActionResult } from "@/lib/actions/common";
 import { getOrganizationByTenantKey } from "@/lib/saas/store";
@@ -36,6 +38,8 @@ export async function submitFeedback(input: unknown): Promise<ActionResult> {
       console.error("[feedback] insert failed", error.message);
       return fail("UNAVAILABLE", "We couldn't send that right now. Please email support@flightlineos.com instead.");
     }
+    const alert = { category: parsed.data.category, message: parsed.data.message, schoolName: org?.name ?? null, userName: session.name ?? null, role: session.appRole, page: parsed.data.page ?? null };
+    try { after(() => sendFeedbackAlert(alert)); } catch (e) { console.error("[email] could not schedule feedback alert", e); }
     return { ok: true };
   });
 }

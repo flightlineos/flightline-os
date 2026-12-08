@@ -20,9 +20,9 @@ const inputClass =
 export default async function ConnectPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; role?: string; error?: string; u?: string }>;
+  searchParams: Promise<{ next?: string; role?: string; error?: string; u?: string; reset?: string }>;
 }) {
-  const { next, role, error, u } = await searchParams;
+  const { next, role, error, u, reset } = await searchParams;
   const session = await readSession();
   if (session) redirect(landingFor(session.appRole, next));
 
@@ -50,6 +50,9 @@ export default async function ConnectPage({
               ? "Sign in to view your upcoming flights, local weather, and pre-flight check-in."
               : "Sign in to manage fleet dispatch, aircraft squawks, and instructor schedules."}
           </p>
+          {reset === "1" && !errorMessage && (
+            <p role="status" className="rounded-lg bg-emerald-500/10 p-3 text-center text-sm text-emerald-300">Password updated. Sign in with your new password.</p>
+          )}
           {errorMessage && (
             <p role="alert" className="flex items-start gap-2 rounded-lg bg-red-950/60 p-3 text-sm text-red-200">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {errorMessage}
@@ -83,7 +86,7 @@ export default async function ConnectPage({
           >
             <LogIn className="h-5 w-5" aria-hidden /> Sign in
           </button>
-          <p className="text-center text-xs text-ink-3">Forgot your password? Ask your school admin to reset it.</p>
+          <p className="text-center text-xs text-ink-3"><Link href="/forgot" className="underline hover:text-ink">Forgot your password?</Link></p>
           {devLoginUrl && (
             <a href={devLoginUrl} className="block text-center text-xs text-ink-3 underline hover:text-ink">
               Dev: continue as {isStudent ? "student" : "dispatcher"}
