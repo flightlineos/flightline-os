@@ -8,6 +8,7 @@ import WeatherBar, { WeatherBarSkeleton } from "@/components/dispatch/WeatherBar
 import LocalWeatherMap from "@/components/dispatch/LocalWeatherMap";
 import { FlightCheckinCard } from "@/components/dispatch/FlightCheckinCard";
 import { listFlightCheckins } from "@/lib/flightline/checkin";
+import FeedbackCard from "@/components/feedback/FeedbackCard";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +43,8 @@ export default async function DispatchPage({ searchParams }: { searchParams: Pro
       </div>
       <DispatchClient data={data} />
       <FlightCheckinCard initialRecords={checkins} />
+      {/* Students are turned away above, so only school staff ever see this. */}
+      <FeedbackCard />
     </main>
   );
 }
