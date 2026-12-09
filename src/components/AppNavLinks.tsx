@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import ZuluClock from "./ZuluClock";
 
 /**
@@ -10,6 +11,10 @@ import ZuluClock from "./ZuluClock";
  */
 export default function AppNavLinks({ links, roleLabel }: { links: { href: string; label: string }[]; roleLabel?: string }) {
   const path = usePathname();
+  // The tab you clicked lights up immediately, before the server has rendered the new page.
+  const [clicked, setClicked] = useState<string | null>(null);
+  useEffect(() => setClicked(null), [path]);
+  const current = clicked ?? path;
   return (
     <header className="liquid-glass print:hidden fixed inset-x-0 top-0 z-40 flex h-12 items-stretch border-x-0 border-t-0 border-b border-white/15 bg-canvas/80 pl-3 pr-3">
       <Link href="/" aria-label="FlightLine home" className="mr-3 flex shrink-0 items-center gap-2 pr-3 sm:border-r sm:border-line">
@@ -18,16 +23,19 @@ export default function AppNavLinks({ links, roleLabel }: { links: { href: strin
       </Link>
       <nav aria-label="Main" className="flex min-w-0 flex-1 items-stretch gap-1 overflow-x-auto">
         {links.map((l) => {
-          const active = path === l.href || path?.startsWith(l.href + "/");
+          const active = current === l.href || current?.startsWith(l.href + "/");
           return (
             <Link
               key={l.href}
               href={l.href}
               aria-current={active ? "page" : undefined}
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) setClicked(l.href);
+              }}
               className={`relative inline-flex min-w-[48px] items-center whitespace-nowrap px-3 text-sm font-semibold transition-colors ${active ? "text-ink" : "text-ink-2 hover:text-ink"}`}
             >
               {l.label}
-              {active && <span aria-hidden className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-emerald-500" />}
+              <TabUnderline active={!!active} />
             </Link>
           );
         })}
@@ -46,4 +54,11 @@ export default function AppNavLinks({ links, roleLabel }: { links: { href: strin
       </div>
     </header>
   );
+}
+
+/** Active tab underline; pulses while the clicked page is still loading. */
+function TabUnderline({ active }: { active: boolean }) {
+  const { pending } = useLinkStatus();
+  if (!active && !pending) return null;
+  return <span aria-hidden className={`absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-emerald-500 ${pending ? "animate-pulse" : ""}`} />;
 }
