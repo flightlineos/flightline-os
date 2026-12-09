@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { KeyRound, ShieldAlert } from "lucide-react";
-import { requirePageSession } from "@/lib/session";
+import { reissueSessionCookie, requirePageSession } from "@/lib/session";
 import { landingFor, safeNext } from "@/lib/auth/landing";
 import { PasswordSchema, hashPassword, verifyPassword } from "@/lib/auth/password";
 import { findMemberCredentials, getMemberById, setMemberPassword } from "@/lib/saas/store";
@@ -58,6 +58,7 @@ export default async function ChangePasswordPage({
       code = "unavailable";
     }
     if (code) return fail(code);
+    await reissueSessionCookie(s); // other devices are signed out; this one stays in
     redirect(isFirst ? landingFor(s.appRole, nextPath) : "/account/password?done=1");
   }
 

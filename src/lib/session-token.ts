@@ -60,23 +60,25 @@ export async function verifySessionToken(token: string): Promise<(Session & { is
 }
 
 /**
- * Set-Cookie header value. Built by hand so the `Partitioned` (CHIPS) attribute is
- * always emitted regardless of Next.js cookie-option typings.
- * Production: HttpOnly; Secure; SameSite=None; Partitioned (still works when iframed).
- * devInsecure (dev bypass only): SameSite=Lax, no Secure, so plain http://localhost works.
+ * Set-Cookie header values for a new session. SameSite=Lax: the browser never attaches the cookie
+ * to requests started by other sites (no embedding, no cross-site form posts).
+ * The first value deletes the old iframe-era Partitioned cookie, which browsers store separately
+ * and which would otherwise keep being sent alongside the new one.
+ * devInsecure (dev bypass only): no Secure, so plain http://localhost works.
  */
-export function buildSessionCookie(token: string, opts: { devInsecure?: boolean } = {}): string {
-  const base = `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Max-Age=${SESSION_TTL_SECONDS}`;
-  return opts.devInsecure ? `${base}; SameSite=Lax` : `${base}; Secure; SameSite=None; Partitioned`;
+export function buildSessionCookies(token: string, opts: { devInsecure?: boolean } = {}): string[] {
+  const base = `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Max-Age=${SESSION_TTL_SECONDS}; SameSite=Lax`;
+  if (opts.devInsecure) return [base];
+  return [`${SESSION_COOKIE}=; Path=/; HttpOnly; Max-Age=0; Secure; SameSite=None; Partitioned`, `${base}; Secure`];
 }
 
 /**
- * Set-Cookie values that delete the session. Both variants are emitted because the cookie may have been
- * set Partitioned (production) or Lax (dev), and browsers store those separately.
+ * Set-Cookie values that delete the session, in every flavor it may have been stored as
+ * (old Partitioned production cookies are kept separately by browsers).
  */
 export function buildClearedSessionCookies(): string[] {
   const base = `${SESSION_COOKIE}=; Path=/; HttpOnly; Max-Age=0`;
-  return [`${base}; Secure; SameSite=None; Partitioned`, `${base}; Secure; SameSite=None`, `${base}; SameSite=Lax`];
+  return [`${base}; Secure; SameSite=None; Partitioned`, `${base}; Secure; SameSite=Lax`, `${base}; SameSite=Lax`];
 }
 
 /** Dev sessions use the dev cookie flavor; everything else matches production. */

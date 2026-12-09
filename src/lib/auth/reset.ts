@@ -2,6 +2,7 @@ import "server-only";
 import crypto from "node:crypto";
 import { sendPasswordResetEmail, appUrl } from "@/lib/email/account";
 import { createServiceClient } from "@/lib/supabase/service";
+import { revokeSessions } from "./live";
 import { hashPassword } from "./password";
 
 const TTL_MS = 60 * 60 * 1000;
@@ -58,6 +59,7 @@ export async function resetPassword(token: string, newPassword: string): Promise
     console.error("[reset] password update failed", error?.message);
     return { ok: false, error: "server" };
   }
+  await revokeSessions(String(claimed.profile_id)); // sign out every device (someone may have had the old password)
   // Any other outstanding links for this account stop working.
   await svc.from("password_resets").update({ used_at: now }).eq("profile_id", claimed.profile_id).is("used_at", null);
   return { ok: true, username: (prof.username as string | null) ?? null };

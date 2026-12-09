@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { KeyRound, ShieldAlert } from "lucide-react";
 import { PasswordSchema } from "@/lib/auth/password";
 import { isResetTokenValid, resetPassword } from "@/lib/auth/reset";
+import { PendingSubmit } from "@/components/ui/PendingSubmit";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,7 @@ export default async function ResetPage({ searchParams }: { searchParams: Promis
             <input id="password" name="password" type="password" required minLength={8} autoFocus autoComplete="new-password" className={inputClass} />
             <label className="block text-xs font-semibold text-ink-2" htmlFor="confirm">Type it again</label>
             <input id="confirm" name="confirm" type="password" required minLength={8} autoComplete="new-password" className={inputClass} />
-            <button type="submit" className="flex min-h-[48px] w-full items-center justify-center rounded-lg bg-emerald-500 px-4 font-semibold text-canvas">Save password</button>
+            <PendingSubmit className="flex min-h-[48px] w-full items-center justify-center rounded-lg bg-emerald-500 px-4 font-semibold text-canvas">Save password</PendingSubmit>
           </form>
         )}
         <Link href="/connect" className="block text-xs text-ink-3 underline hover:text-ink">Back to sign in</Link>

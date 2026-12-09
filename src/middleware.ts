@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { checkMemberSession } from "@/lib/auth/live";
 import { resolveMember } from "@/lib/auth/resolve-identity";
 import {
   SESSION_COOKIE,
   SESSION_REFRESH_AFTER_SECONDS,
   buildClearedSessionCookies,
-  buildSessionCookie,
+  buildSessionCookies,
   isDevCookieMode,
   signSession,
   verifySessionToken,
@@ -27,6 +28,10 @@ export async function middleware(req: NextRequest) {
 
   const { issuedAt: _issuedAt, ...renewed } = session;
   if (session.memberId) {
+    // Never extend a session that was revoked (password changed, member removed).
+    const live = await checkMemberSession(session.memberId, session.issuedAt);
+    if (live.status === "revoked") return signOut(req);
+    if (live.status === "unknown") return NextResponse.next();
     let identity: Awaited<ReturnType<typeof resolveMember>>;
     try {
       identity = await resolveMember(session.memberId);
@@ -44,7 +49,7 @@ export async function middleware(req: NextRequest) {
   }
 
   const res = NextResponse.next();
-  res.headers.append("Set-Cookie", buildSessionCookie(await signSession(renewed), { devInsecure: isDevCookieMode() }));
+  for (const c of buildSessionCookies(await signSession(renewed), { devInsecure: isDevCookieMode() })) res.headers.append("Set-Cookie", c);
   return res;
 }
 

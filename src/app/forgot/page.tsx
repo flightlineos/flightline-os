@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { KeyRound, MailCheck } from "lucide-react";
 import { isLockedOut, recordFailure } from "@/lib/auth/rate-limit";
 import { requestPasswordReset } from "@/lib/auth/reset";
+import { PendingSubmit } from "@/components/ui/PendingSubmit";
 
 export const dynamic = "force-dynamic";
 
@@ -14,8 +15,8 @@ async function requestAction(formData: FormData) {
   const identifier = String(formData.get("identifier") ?? "").slice(0, 200);
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   const key = `reset:${ip}`;
-  if (!isLockedOut(key)) {
-    recordFailure(key); // counts every request: at most a handful per IP per 15 minutes
+  if (!(await isLockedOut(key))) {
+    await recordFailure(key); // counts every request: at most a handful per IP per 15 minutes
     await requestPasswordReset(identifier).catch((e) => console.error("[reset] request failed", e));
   }
   redirect("/forgot?sent=1");
@@ -41,7 +42,7 @@ export default async function ForgotPage({ searchParams }: { searchParams: Promi
             <p className="text-center text-sm text-ink-2">Enter your username or email and we&apos;ll email you a reset link.</p>
             <label className="block text-xs font-semibold text-ink-2" htmlFor="identifier">Username or email</label>
             <input id="identifier" name="identifier" required autoFocus autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" className={inputClass} />
-            <button type="submit" className="flex min-h-[48px] w-full items-center justify-center rounded-lg bg-emerald-500 px-4 font-semibold text-canvas">Email me a reset link</button>
+            <PendingSubmit className="flex min-h-[48px] w-full items-center justify-center rounded-lg bg-emerald-500 px-4 font-semibold text-canvas">Email me a reset link</PendingSubmit>
           </form>
         )}
         <Link href="/connect" className="block text-xs text-ink-3 underline hover:text-ink">Back to sign in</Link>

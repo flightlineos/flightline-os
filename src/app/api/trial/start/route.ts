@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { buildSessionCookie, signSession } from "@/lib/session";
+import { buildSessionCookies, signSession } from "@/lib/session";
 import { z } from "zod";
 import { env, isDevAuthEnabled } from "@/lib/env";
 import { StoreError, createOrganizationClient, createTeamMember, deleteOrganization, isEmailTaken, isUsernameTaken } from "@/lib/saas/store";
@@ -70,7 +70,7 @@ export async function POST(req: Request) {
     try { after(() => sendWelcomeEmail(welcome)); } catch (e) { console.error("[trial/start] could not schedule welcome", e); }
 
     // Sign the owner in immediately so "Open Dispatch" works with no extra step.
-    const sessionCookie = buildSessionCookie(
+    const sessionCookies = buildSessionCookies(
       await signSession({
         userId: owner.id,
         memberId: owner.id,
@@ -95,7 +95,7 @@ export async function POST(req: Request) {
         tenantKey: org.tenantKey,
         checkoutUrl: `${baseUrl}/trial?activated=1&school=${encodeURIComponent(org.name)}&icao=${encodeURIComponent(org.homeIcao)}`,
       });
-      preview.headers.append("Set-Cookie", sessionCookie);
+      for (const c of sessionCookies) preview.headers.append("Set-Cookie", c);
       return preview;
     }
 
@@ -137,7 +137,7 @@ export async function POST(req: Request) {
       organizationId: org.id,
       checkoutUrl: session.url,
     });
-    res.headers.append("Set-Cookie", sessionCookie);
+    for (const c of sessionCookies) res.headers.append("Set-Cookie", c);
     return res;
   } catch (err) {
     if (err instanceof StoreError && (err.code === "USERNAME_TAKEN" || err.code === "EMAIL_TAKEN")) {

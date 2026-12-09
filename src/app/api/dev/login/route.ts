@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { env, isDevAuthEnabled } from "@/lib/env";
-import { AppRoleSchema, buildSessionCookie, signSession } from "@/lib/session";
+import { AppRoleSchema, buildSessionCookies, signSession } from "@/lib/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
   });
 
   const res = NextResponse.redirect(new URL("/whoami", req.url), 303);
-  res.headers.append("Set-Cookie", buildSessionCookie(token, { devInsecure: true }));
+  for (const c of buildSessionCookies(token, { devInsecure: true })) res.headers.append("Set-Cookie", c);
   res.headers.set("Cache-Control", "no-store");
   return res;
 }

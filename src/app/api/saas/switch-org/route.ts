@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isDevAuthEnabled } from "@/lib/env";
 import { isSameOrigin } from "@/lib/auth/origin";
 import { getOrganizationByTenantKey } from "@/lib/saas/store";
-import { buildSessionCookie, readSession, signSession } from "@/lib/session";
+import { buildSessionCookies, readSession, signSession } from "@/lib/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
 
   const token = await signSession({ ...session, locationId: org.tenantKey });
   const res = NextResponse.json({ ok: true, locationId: org.tenantKey });
-  res.headers.append("Set-Cookie", buildSessionCookie(token, { devInsecure: isDevAuthEnabled() }));
+  for (const c of buildSessionCookies(token, { devInsecure: isDevAuthEnabled() })) res.headers.append("Set-Cookie", c);
   res.headers.set("Cache-Control", "no-store");
   return res;
 }

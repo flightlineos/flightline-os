@@ -5,7 +5,7 @@ import { normalizeUsername } from "@/lib/auth/password";
 import { landingFor, safeNext } from "@/lib/auth/landing";
 import { appOrigin, isSameOrigin } from "@/lib/auth/origin";
 import { clearFailures, isLockedOut, recordFailure } from "@/lib/auth/rate-limit";
-import { buildSessionCookie, signSession } from "@/lib/session";
+import { buildSessionCookies, signSession } from "@/lib/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
 
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "local";
   const keys = [`u:${username}`, `ip:${ip}`];
-  if (keys.some(isLockedOut)) return back("too_many_attempts");
+  if ((await Promise.all(keys.map(isLockedOut))).some(Boolean)) return back("too_many_attempts");
 
   let identity: Awaited<ReturnType<typeof authenticate>>;
   try {
@@ -51,10 +51,10 @@ export async function POST(req: NextRequest) {
     return back("unavailable");
   }
   if (!identity) {
-    keys.forEach(recordFailure);
+    await Promise.all(keys.map(recordFailure));
     return back("invalid_credentials");
   }
-  clearFailures(`u:${username}`);
+  await clearFailures(`u:${username}`);
 
   const token = await signSession({
     userId: identity.userId,
@@ -69,6 +69,6 @@ export async function POST(req: NextRequest) {
   const res = identity.mustChangePassword
     ? redirectTo(req, "/account/password", { first: "1", next: landing })
     : redirectTo(req, landing);
-  res.headers.append("Set-Cookie", buildSessionCookie(token, { devInsecure: isDevAuthEnabled() }));
+  for (const c of buildSessionCookies(token, { devInsecure: isDevAuthEnabled() })) res.headers.append("Set-Cookie", c);
   return res;
 }

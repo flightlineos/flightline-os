@@ -1,4 +1,5 @@
 import "server-only";
+import { revokeSessions } from "@/lib/auth/live";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -454,6 +455,7 @@ export async function setMemberPassword(
     .update({ password_hash: passwordHash, must_change_password: mustChangePassword })
     .eq("id", mem.profile_id);
   if (updErr) throw new StoreError("DB_ERROR", updErr.message);
+  await revokeSessions(String(mem.profile_id)); // a new password signs out every existing session
 }
 
 /** Both mutations are scoped to organizationId so one school can never touch another's members. */

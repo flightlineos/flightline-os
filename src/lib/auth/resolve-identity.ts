@@ -1,6 +1,6 @@
 import "server-only";
 import { findMemberCredentials, getMemberById, getOrganizationById, type UserProfileRecord } from "@/lib/saas/store";
-import { createClientForClaims } from "@/lib/supabase/tenant";
+import { createClientForClaims } from "@/lib/supabase/claims";
 import { verifyPassword, normalizeUsername } from "@/lib/auth/password";
 import type { AppRole } from "@/lib/session";
 
