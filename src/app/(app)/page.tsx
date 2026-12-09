@@ -11,10 +11,11 @@ import MyFlightsClient from "@/components/student/MyFlightsClient";
 import LandingPage from "@/components/LandingPage";
 import MyAccountCard from "@/components/billing/MyAccountCard";
 import { loadMyAccount } from "@/lib/billing/load";
+import { getPaymentsStatus } from "@/lib/payments/connect";
 
 export const dynamic = "force-dynamic";
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ pay?: string }> }) {
   const session = await readSession(); if (!session) return <LandingPage />;
   if (session.userId === "dev-owner") redirect("/admin/clients");
   if (session.appRole !== "student") redirect("/dispatch");
@@ -29,6 +30,8 @@ export default async function Home() {
     loadMyFlights(supabase, locationId, session.userId),
     loadMyAccount(locationId, session.userId).catch(() => null),
   ]);
+  const payments = await getPaymentsStatus(locationId).catch(() => null);
+  const { pay } = await searchParams;
 
   const airports: AirportLite[] = (rows ?? []).map((a) => {
     const hdg = typeof a.primary_runway_heading === "number" ? a.primary_runway_heading : null;
@@ -71,7 +74,7 @@ export default async function Home() {
         </div>
       </div>
 
-      {account && <MyAccountCard account={account} />}
+      {account && <MyAccountCard account={account} canPayOnline={!!payments?.chargesEnabled} notice={pay === "canceled" ? "Payment canceled. Nothing was charged." : undefined} />}
 
       {flightsData ? (
         <div className="[&>main]:max-w-none [&>main]:p-0">

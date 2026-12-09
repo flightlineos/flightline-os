@@ -1,0 +1,31 @@
+"use server";
+
+import { z } from "zod";
+import { fail, guard, invalid, type ActionResult } from "@/lib/actions/common";
+import { requireRole } from "@/lib/session";
+import { createServiceClient } from "@/lib/supabase/service";
+import { createBalanceCheckout, MAX_PAYMENT_CENTS, MIN_PAYMENT_CENTS, startOnboarding } from "./connect";
+
+/** Admin: connect (or finish connecting) the school's Stripe account. Returns Stripe's onboarding URL. */
+export async function connectStripe(): Promise<ActionResult<{ url: string }>> {
+  return guard<{ url: string }>(async () => {
+    const s = await requireRole("admin");
+    const r = await startOnboarding(s.locationId);
+    return r.ok ? { ok: true, url: r.url } : fail("STRIPE", r.message);
+  });
+}
+
+const PayInput = z.object({ amountCents: z.number().int().min(MIN_PAYMENT_CENTS, "The minimum is $5").max(MAX_PAYMENT_CENTS, "That's more than one online payment allows") });
+
+/** Student: pay toward (or prepay) their account. Returns the Stripe Checkout URL. */
+export async function payMyBalance(input: unknown): Promise<ActionResult<{ url: string }>> {
+  return guard<{ url: string }>(async () => {
+    const p = PayInput.safeParse(input);
+    if (!p.success) return invalid(p.error);
+    const s = await requireRole("student");
+    const { data: me } = await createServiceClient().from("people").select("id, email").eq("ghl_location_id", s.locationId).eq("ghl_user_id", s.userId).eq("role", "student").maybeSingle();
+    if (!me) return fail("NOT_PROVISIONED", "Your student account isn't set up yet. Ask your school.");
+    const r = await createBalanceCheckout({ tenantKey: s.locationId, studentId: String(me.id), studentEmail: (me.email as string | null) ?? s.email ?? null, amountCents: p.data.amountCents });
+    return r.ok ? { ok: true, url: r.url } : fail("STRIPE", r.message);
+  });
+}

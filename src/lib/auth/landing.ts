@@ -9,7 +9,7 @@ export function homeFor(role: AppRole): string {
   return role === "student" ? "/student" : "/dispatch";
 }
 
-const STUDENT_PATHS = ["/", "/student", "/my-flights", "/squawks", "/account", "/receipt"];
+const STUDENT_PATHS = ["/", "/student", "/my-flights", "/squawks", "/account", "/receipt", "/pay"];
 const STAFF_ONLY_FOR_MANAGERS = ["/team", "/billing"];
 const NEVER_LAND = ["/connect", "/api/"];
 

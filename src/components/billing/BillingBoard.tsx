@@ -7,6 +7,8 @@ import { AlertTriangle, ChevronRight, Loader2, Receipt, Save, Wallet } from "luc
 import { saveAircraftRates, saveInstructorRates } from "@/lib/billing/actions";
 import type { AircraftRateRow, BillingOverview, InstructorRateRow } from "@/lib/billing/load";
 import { money, parseDollars } from "@/lib/billing/pricing";
+import type { PaymentsStatus } from "@/lib/payments/connect";
+import OnlinePaymentsCard from "./OnlinePaymentsCard";
 
 const field = "h-10 w-full rounded-lg border border-line bg-panel-2 px-2.5 font-mono text-sm tabular-nums text-ink focus:border-emerald-500 focus:outline-none";
 const lbl = "mb-1 block text-[11px] font-semibold uppercase tracking-wide text-ink-3";
@@ -77,7 +79,7 @@ function InstructorRateForm({ p }: { p: InstructorRateRow }) {
   );
 }
 
-export default function BillingBoard({ data }: { data: BillingOverview }) {
+export default function BillingBoard({ data, payments, isAdmin, flash }: { data: BillingOverview; payments: PaymentsStatus; isAdmin: boolean; flash?: "return" | "refresh" }) {
   const owing = data.students.filter((s) => s.balanceCents > 0).length;
   const noRates = data.aircraft.every((a) => !a.hourlyRateCents) && data.instructors.every((p) => !p.flightRateCents);
   return (
@@ -98,6 +100,8 @@ export default function BillingBoard({ data }: { data: BillingOverview }) {
 
       {!data.ready && <p role="alert" className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-4 text-sm text-amber-200">Billing isn&apos;t switched on for this database yet. Run the billing SQL migration in Supabase, then reload this page.</p>}
       {data.ready && noRates && <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-sm text-ink-2"><strong className="text-ink">Start here:</strong> set an hourly rate for each aircraft and instructor below. From then on, every check-in creates the charges for you.</p>}
+
+      {data.ready && <OnlinePaymentsCard status={payments} isAdmin={isAdmin} flash={flash} />}
 
       {data.unbilled.length > 0 && (
         <section aria-label="Flights not charged" className="rounded-xl border border-amber-400/40 bg-amber-400/5 p-4">

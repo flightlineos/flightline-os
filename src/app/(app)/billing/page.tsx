@@ -2,13 +2,23 @@ import { redirect } from "next/navigation";
 import { requirePageSession } from "@/lib/session";
 import { homeFor } from "@/lib/auth/landing";
 import { loadBillingOverview } from "@/lib/billing/load";
+import { getPaymentsStatus, syncAccount } from "@/lib/payments/connect";
 import BillingBoard from "@/components/billing/BillingBoard";
 
 export const dynamic = "force-dynamic";
 
-export default async function BillingPage() {
+export default async function BillingPage({ searchParams }: { searchParams: Promise<{ stripe?: string }> }) {
   const session = await requirePageSession("/billing");
   if (session.appRole !== "admin" && session.appRole !== "dispatcher") redirect(homeFor(session.appRole));
+  const { stripe } = await searchParams;
+  let payments = await getPaymentsStatus(session.locationId);
+  // Setup not finished (or just back from Stripe): read the account's current state from Stripe
+  // directly, so the page is right even if the webhook hasn't arrived.
+  if (payments.accountId && !payments.chargesEnabled) {
+    await syncAccount(payments.accountId);
+    payments = await getPaymentsStatus(session.locationId);
+  }
   const data = await loadBillingOverview(session.locationId);
-  return <BillingBoard data={data} />;
+  const flash = stripe === "return" || stripe === "refresh" ? stripe : undefined;
+  return <BillingBoard data={data} payments={payments} isAdmin={session.appRole === "admin"} flash={flash} />;
 }

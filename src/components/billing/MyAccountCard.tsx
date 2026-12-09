@@ -2,9 +2,10 @@ import Link from "next/link";
 import { Wallet } from "lucide-react";
 import type { StudentAccount } from "@/lib/billing/load";
 import { money } from "@/lib/billing/pricing";
+import PayOnline from "./PayOnline";
 
 /** Student portal: balance and recent activity. Server component (read-only). */
-export default function MyAccountCard({ account }: { account: StudentAccount }) {
+export default function MyAccountCard({ account, canPayOnline = false, notice }: { account: StudentAccount; canPayOnline?: boolean; notice?: string }) {
   if (!account.ready) return null;
   const b = account.balanceCents;
   const recent = account.entries.slice(0, 6);
@@ -32,7 +33,8 @@ export default function MyAccountCard({ account }: { account: StudentAccount }) 
           ))}
         </ul>
       )}
-      {b > 0 && <p className="mt-2 text-xs text-ink-3">Pay at the front desk. Questions about a charge? Ask your school.</p>}
+      {notice && <p role="status" className="mt-2 rounded-lg bg-panel-2 p-2 text-xs text-ink-2">{notice}</p>}
+      {canPayOnline ? <PayOnline balanceCents={b} /> : b > 0 && <p className="mt-2 text-xs text-ink-3">Pay at the front desk. Questions about a charge? Ask your school.</p>}
     </section>
   );
 }
