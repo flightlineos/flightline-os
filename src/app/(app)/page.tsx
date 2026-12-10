@@ -9,6 +9,7 @@ import LocalWeatherMap from "@/components/dispatch/LocalWeatherMap";
 import WeatherBar, { WeatherBarSkeleton } from "@/components/dispatch/WeatherBar";
 import MyFlightsClient from "@/components/student/MyFlightsClient";
 import LandingPage from "@/components/LandingPage";
+import { getFoundingOffer } from "@/lib/saas/founding";
 import MyAccountCard from "@/components/billing/MyAccountCard";
 import { loadMyAccount } from "@/lib/billing/load";
 import { getPaymentsStatus } from "@/lib/payments/connect";
@@ -16,7 +17,7 @@ import { getPaymentsStatus } from "@/lib/payments/connect";
 export const dynamic = "force-dynamic";
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ pay?: string }> }) {
-  const session = await readSession(); if (!session) return <LandingPage />;
+  const session = await readSession(); if (!session) return <LandingPage founding={await getFoundingOffer()} />;
   if (session.userId === "dev-owner") redirect("/admin/clients");
   if (session.appRole !== "student") redirect("/dispatch");
 

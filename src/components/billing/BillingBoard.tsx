@@ -9,6 +9,7 @@ import type { AircraftRateRow, BillingOverview, InstructorRateRow } from "@/lib/
 import { money, parseDollars } from "@/lib/billing/pricing";
 import type { PaymentsStatus } from "@/lib/payments/connect";
 import OnlinePaymentsCard from "./OnlinePaymentsCard";
+import ManageSubscriptionButton from "./ManageSubscriptionButton";
 
 const field = "h-10 w-full rounded-lg border border-line bg-panel-2 px-2.5 font-mono text-sm tabular-nums text-ink focus:border-emerald-500 focus:outline-none";
 const lbl = "mb-1 block text-[11px] font-semibold uppercase tracking-wide text-ink-3";
@@ -89,6 +90,7 @@ export default function BillingBoard({ data, payments, isAdmin, flash }: { data:
           <h1 className="flex items-center gap-2 text-xl font-bold text-ink"><Wallet className="h-5 w-5 text-emerald-400" aria-hidden /> Billing</h1>
           <p className="text-sm text-ink-3">Flights are charged to student accounts automatically when they&apos;re checked in, using the rates below.</p>
         </div>
+        {isAdmin && <ManageSubscriptionButton />}
         {data.ready && (
           <div className="rounded-xl border border-line bg-panel px-4 py-2 text-right">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-3">Owed to you</p>

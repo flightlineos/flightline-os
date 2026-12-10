@@ -4,6 +4,8 @@ import { z } from "zod";
 import { fail, guard, invalid, type ActionResult } from "@/lib/actions/common";
 import { requireRole } from "@/lib/session";
 import { createServiceClient } from "@/lib/supabase/service";
+import { env } from "@/lib/env";
+import { stripe } from "./stripe";
 import { createBalanceCheckout, MAX_PAYMENT_CENTS, MIN_PAYMENT_CENTS, startOnboarding } from "./connect";
 
 /** Admin: connect (or finish connecting) the school's Stripe account. Returns Stripe's onboarding URL. */
@@ -27,5 +29,17 @@ export async function payMyBalance(input: unknown): Promise<ActionResult<{ url: 
     if (!me) return fail("NOT_PROVISIONED", "Your student account isn't set up yet. Ask your school.");
     const r = await createBalanceCheckout({ tenantKey: s.locationId, studentId: String(me.id), studentEmail: (me.email as string | null) ?? s.email ?? null, amountCents: p.data.amountCents });
     return r.ok ? { ok: true, url: r.url } : fail("STRIPE", r.message);
+  });
+}
+
+/** Admin: open Stripe's billing portal for the school's FlightLine subscription (card, invoices, cancel). */
+export async function openSubscriptionPortal(): Promise<ActionResult<{ url: string }>> {
+  return guard<{ url: string }>(async () => {
+    const s = await requireRole("admin");
+    const { data } = await createServiceClient().from("organizations").select("stripe_customer_id").eq("tenant_key", s.locationId).maybeSingle();
+    const customer = (data?.stripe_customer_id as string | null | undefined) ?? null;
+    if (!customer) return fail("NO_SUBSCRIPTION", "We couldn't find a subscription for this school. Email support@flightlineos.com and we'll sort it out.");
+    const r = await stripe<{ url: string }>("POST", "billing_portal/sessions", { customer, return_url: `${env().APP_URL.replace(/\/+$/, "")}/billing` });
+    return r.ok ? { ok: true, url: r.data.url } : fail("STRIPE", "Couldn't open subscription settings. Try again, or email support@flightlineos.com.");
   });
 }

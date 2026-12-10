@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { updateOrganizationSubscription, type PlanTier, type SubscriptionStatus } from "@/lib/saas/store";
+import { createServiceClient } from "@/lib/supabase/service";
 
 const VALID_TIERS: PlanTier[] = ["starter", "pro", "fleet"];
 
@@ -115,6 +116,12 @@ export async function POST(req: Request) {
       break;
     default:
       return NextResponse.json({ ok: true, ignored: true, eventType: event.type ?? "unknown" });
+  }
+
+  // Remember the school's Stripe customer so admins can open Stripe's billing portal (card, invoices, cancel).
+  if (typeof obj?.customer === "string" && obj.customer.startsWith("cus_")) {
+    const { error } = await createServiceClient().from("organizations").update({ stripe_customer_id: obj.customer }).eq("id", organizationId);
+    if (error) console.error("[billing/webhook] could not save customer id", error.message);
   }
 
   await updateOrganizationSubscription(organizationId, {

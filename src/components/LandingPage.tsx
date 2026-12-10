@@ -5,16 +5,56 @@ import { toLandingWeather, type LandingWeather } from "@/lib/weather/landing";
 import DemoDispatchBoard from "@/components/landing/DemoDispatchBoard";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, Check, CheckCircle2, ClipboardCheck, Plane, ShieldCheck, Sparkles, X } from "lucide-react";
+import { ArrowRight, CalendarCheck, Check, CheckCircle2, ChevronDown, ClipboardCheck, Mail, Plane, ShieldCheck, Sparkles, Wallet, Wrench, X } from "lucide-react";
+import DemoCheckIn from "@/components/landing/DemoCheckIn";
+import { FOUNDING_LIMIT, type FoundingOffer } from "@/lib/saas/founding-offer";
 
-const VALUE_STACK = [
-  { item: "Unlimited Aircraft Fleet & Tail Profiles", detail: "Add 2 trainers or 40 aircraft with zero per-tail surcharges ever.", value: "$149/mo value" },
-  { item: "Live Dispatch Board & Check-In / Check-Out", detail: "Conflict-free dual, solo, and rental scheduling built for fast ramp turns.", value: "$99/mo value" },
-  { item: "Automated Hobbs, Tach & 100-Hr / Annual Countdowns", detail: "Meters update the moment a flight checks in—no manual spreadsheet math.", value: "$79/mo value" },
-  { item: "Automatic Flight Billing & Student Accounts", detail: "Every check-in charges the student at your aircraft and instructor rates, with receipts and live balances.", value: "$99/mo value" },
-  { item: "Maintenance Squawk Log & Hard Grounding Locks", detail: "CFIs and pilots log discrepancies from the ramp; grounded tails cannot be dispatched.", value: "$79/mo value" },
-  { item: "Live METAR/TAF Weather & Radar Map", detail: "Real-time VFR, MVFR, and IFR status right beside your active schedule.", value: "$49/mo value" },
-  { item: "Unlimited CFIs, Students & Club Members", detail: "Role-based access for dispatchers, instructors, mechanics, and renters.", value: "$99/mo value" },
+const LEAKS = [
+  { problem: "Flights that never get billed", cost: "A busy day, a missed slip, and a $250 flight is gone for good.", fix: "Checking in a flight charges the student automatically at your aircraft and instructor rates." },
+  { problem: "Balances that keep growing", cost: "Students fly on credit and you chase them for weeks.", fix: "Students see their balance and pay by card from their phone. The money goes straight to your Stripe account." },
+  { problem: "The phone never stops", cost: "\"Am I still on for tomorrow?\" \"What do I owe?\" \"Can I move my lesson?\"", fix: "Booking confirmations, changes, day-before reminders and receipts go out by email on their own." },
+  { problem: "A squawk that didn't get passed on", cost: "A grounded airplane goes out because the note was on a clipboard.", fix: "Grounding squawks lock the airplane on the dispatch board until maintenance clears it." },
+];
+
+const STEPS = [
+  { title: "Start your trial", body: "Create your school in two minutes. No setup fee, no sales call." },
+  { title: "Add airplanes, people & rates", body: "Enter your fleet, instructors and students, and an hourly rate for each. Everyone gets a welcome email with their sign-in." },
+  { title: "Fly. It bills itself.", body: "Students book, fly and pay. Check-in charges their account and emails the receipt. Connect Stripe to take cards." },
+];
+
+const FEATURE_GROUPS = [
+  { title: "Get paid", icon: Wallet, items: ["Automatic charges at check-in (Hobbs or tach, wet or dry)", "Student accounts with live balances", "Online card payments to your own Stripe", "Itemized receipts by email", "Payments, credits and refunds tracked"] },
+  { title: "Run the day", icon: CalendarCheck, items: ["Dispatch board for every airplane and instructor", "Students book their own flights", "Live METAR/TAF weather and radar", "Weather holds in one tap", "Works on any phone, no app to install"] },
+  { title: "Stay airworthy", icon: Wrench, items: ["Squawks logged from the ramp, with photos", "Grounding squawks block dispatch", "Hobbs and tach update at every check-in", "100-hour and annual countdowns"] },
+  { title: "Fewer questions", icon: Mail, items: ["Booking, change and cancel emails with calendar invites", "Day-before flight reminders", "Self-serve password reset", "Roles for admins, dispatchers, CFIs and students"] },
+];
+
+const FIT_YES = [
+  "Run a Part 61 school, flying club or rental operation",
+  "Have roughly 2 to 25 aircraft",
+  "Want flights billed and paid without a bookkeeper",
+  "Want students and renters to book and pay on their own",
+];
+const FIT_NO = [
+  "Need Part 141 syllabus tracking and stage-check records",
+  "Need electronic training records and endorsements",
+  "Need a native app from the App Store (FlightLine runs in the phone's browser)",
+];
+
+const INCLUDED = [
+  "Unlimited aircraft", "Unlimited instructors & students", "Automatic flight billing", "Online card payments",
+  "Dispatch board & live weather", "Squawks & maintenance tracking", "Email confirmations & reminders", "Support from the founder",
+];
+
+const FAQ = [
+  { q: "How long does setup take?", a: "Most schools are running the same afternoon. Add your airplanes, instructors and students, set an hourly rate for each, and you're ready. Each person you add gets a welcome email with their sign-in." },
+  { q: "Is there a contract?", a: "No. It's month to month. Admins can update the card, see invoices or cancel online from the Billing page at any time." },
+  { q: "Where does the students' money go?", a: "Straight to your own Stripe account, then to your bank. FlightLine never holds your money. Stripe's standard card processing fees apply." },
+  { q: "Do my students need to download an app?", a: "No. FlightLine works in any phone or computer browser. Students sign in to see their flights, book, check weather and pay their balance." },
+  { q: "Can students still pay at the front desk?", a: "Yes. Record cash, check or card payments in a couple of taps, and they show on the student's account and balance right away." },
+  { q: "What if I have more airplanes later?", a: "Your price doesn't change. Unlimited aircraft, instructors and students are included." },
+  { q: "Is our data safe and private?", a: "Every school's data is kept separate and checked by automated tests, connections are encrypted, and passwords are never stored in readable form. Card numbers never touch FlightLine; Stripe handles them." },
+  { q: "What happens after the 30-day trial?", a: "If you stay, your card is charged the monthly price on day 31. If you cancel before then, you pay nothing." },
 ];
 
 const CATEGORY_TEXT: Record<LandingWeather["flightCategory"], string> = {
@@ -26,7 +66,7 @@ const CATEGORY_TEXT: Record<LandingWeather["flightCategory"], string> = {
 };
 
 
-export default function LandingPage() {
+export default function LandingPage({ founding = { available: true, spotsLeft: FOUNDING_LIMIT } }: { founding?: FoundingOffer }) {
   const [signInOpen, setSignInOpen] = useState(false);
   const signInRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -68,32 +108,59 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5 font-bold tracking-tight text-ink">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400"><Plane className="h-5 w-5" aria-hidden /></span>
-            <span className="text-lg">FlightLine <span className="text-emerald-400">OS</span></span>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 sm:h-9 sm:w-9 bg-emerald-500/15 text-emerald-400"><Plane className="h-5 w-5" aria-hidden /></span>
+            <span className="whitespace-nowrap text-base sm:text-lg">FlightLine <span className="text-emerald-400">OS</span></span>
           </Link>
-          <div className="flex items-center gap-3">
-            <div ref={signInRef} className="relative inline-block text-left"><button type="button" onClick={() => setSignInOpen((v) => !v)} aria-expanded={signInOpen} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-line bg-panel px-4 py-2 text-xs font-bold text-ink transition hover:border-emerald-400/50 hover:bg-panel-2"><span>Sign In</span><span className="text-[10px] text-ink-3">{signInOpen ? "▲" : "▼"}</span></button>{signInOpen && (<div className="absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-line bg-panel p-2 shadow-2xl"><div className="px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-ink-3">Choose Portal</div><a href="/connect?role=student&next=%2Fstudent" onClick={() => setSignInOpen(false)} className="mt-1 flex flex-col rounded-xl px-3 py-2.5 text-left transition hover:bg-panel-2"><span className="text-xs font-bold text-ink">Student</span><span className="text-[11px] text-ink-3">Schedule, check-in &amp; weather</span></a><a href="/connect?role=school&next=%2Fdispatch" onClick={() => setSignInOpen(false)} className="mt-1 flex flex-col rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2.5 text-left transition hover:bg-emerald-500/20"><span className="text-xs font-bold text-vfr">School</span><span className="text-[11px] text-ink-2">Dispatch, fleet, squawks &amp; CFIs</span></a></div>)}</div>
-            <Link href="/trial" className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 sm:text-sm"><span>Start Free Trial</span><ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div ref={signInRef} className="relative inline-block text-left"><button type="button" onClick={() => setSignInOpen((v) => !v)} aria-expanded={signInOpen} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-line bg-panel px-3 py-2 text-xs font-bold text-ink transition hover:border-emerald-400/50 hover:bg-panel-2"><span>Sign In</span><span className="text-[10px] text-ink-3">{signInOpen ? "▲" : "▼"}</span></button>{signInOpen && (<div className="absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-line bg-panel p-2 shadow-2xl"><div className="px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-ink-3">Choose Portal</div><a href="/connect?role=student&next=%2Fstudent" onClick={() => setSignInOpen(false)} className="mt-1 flex flex-col rounded-xl px-3 py-2.5 text-left transition hover:bg-panel-2"><span className="text-xs font-bold text-ink">Student</span><span className="text-[11px] text-ink-3">Schedule, check-in &amp; weather</span></a><a href="/connect?role=school&next=%2Fdispatch" onClick={() => setSignInOpen(false)} className="mt-1 flex flex-col rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2.5 text-left transition hover:bg-emerald-500/20"><span className="text-xs font-bold text-vfr">School</span><span className="text-[11px] text-ink-2">Dispatch, fleet, squawks &amp; CFIs</span></a></div>)}</div>
+            <Link href="/trial" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-emerald-500 px-3 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 sm:px-4 sm:text-sm"><span className="sm:hidden">Try free</span><span className="hidden sm:inline">Start Free Trial</span><ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </div>
         </div>
       </header>
-      <section className="border-b border-line py-14 sm:py-20">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <div className="liquid-glass-pill mb-5 inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-sky-400"><Sparkles className="h-3.5 w-3.5" aria-hidden /><span>Flight School Owners and Flying Club Managers</span></div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">One Clean Schedule for Your Entire Flight School—Without Per-Plane Fees.</h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base text-ink-2 sm:text-xl">So intuitive your students, CFIs, and dispatchers can book flights, lock grounded squawks, and check live weather in seconds.</p>
-          <div className="mt-8 flex flex-col items-center gap-3">
-            <Link href="/trial" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400"><span>Start My 30-Day Free Trial Now</span><ArrowRight className="h-5 w-5" aria-hidden /></Link>
-            <p className="text-xs text-ink-2"><span className="font-bold text-vfr">$0.00 Due Today</span> • <strong className="text-ink">$99/mo</strong> for 6 months ($149/mo after) • Cancel in 1 click</p>
+      <section className="border-b border-line py-12 sm:py-16">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_1fr]">
+          <div className="text-center lg:text-left">
+            <div className="liquid-glass-pill mb-5 inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-sky-400"><Sparkles className="h-3.5 w-3.5" aria-hidden /><span>For flight schools &amp; flying clubs</span></div>
+            <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">Every flight hour billed, paid, and on the schedule. Without a front desk.</h1>
+            <p className="mx-auto mt-5 max-w-xl text-base text-ink-2 sm:text-lg lg:mx-0">Students book and pay from their phones. Checking in a flight charges their account automatically. Grounded airplanes can&apos;t be dispatched. Reminders and receipts go out on their own.</p>
+            <div className="mt-7 flex flex-col items-center gap-3 lg:items-start">
+              <Link href="/trial" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400"><span>Start my 30-day free trial</span><ArrowRight className="h-5 w-5" aria-hidden /></Link>
+              <p className="text-xs text-ink-2"><span className="font-bold text-vfr">$0 today</span> • {founding.available ? <><strong className="text-ink">$99/mo</strong> founding price</> : <><strong className="text-ink">$149/mo</strong> flat</>} • unlimited aircraft &amp; people • cancel anytime online</p>
+            </div>
+            <ul className="mx-auto mt-6 grid max-w-md gap-2 text-left text-sm text-ink-2 sm:grid-cols-2 lg:mx-0">
+              {["Automatic flight billing", "Online card payments", "Dispatch + live weather", "Squawks & grounding locks"].map((t) => (
+                <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-vfr" aria-hidden />{t}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="mx-auto w-full max-w-md lg:max-w-none">
+            <DemoCheckIn />
+            <p className="mt-2 text-center text-xs text-ink-3">This is the real billing math the app uses. Try a solo flight or change the Hobbs.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="leaks" className="border-b border-line py-14 sm:py-20">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
+          <h2 id="leaks" className="text-center text-2xl font-extrabold text-ink sm:text-4xl">Where flight schools quietly lose money</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-ink-2 sm:text-base">None of these show up on a P&amp;L. All of them cost you every month.</p>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            {LEAKS.map((l) => (
+              <div key={l.problem} className="rounded-2xl border border-line bg-panel p-5">
+                <p className="flex items-start gap-2 font-bold text-ink"><X className="mt-0.5 h-5 w-5 shrink-0 text-ifr" aria-hidden />{l.problem}</p>
+                <p className="mt-1 pl-7 text-sm text-ink-3">{l.cost}</p>
+                <p className="mt-3 flex items-start gap-2 border-t border-line pt-3 text-sm text-ink-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-vfr" aria-hidden /><span>{l.fix}</span></p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
       <section id="demo" className="border-b border-line py-14">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <div className="text-center">
-            <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-vfr">See It in Action</span>
-            <h2 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">Weather and Dispatch on One Screen</h2>
-            <p className="mx-auto mt-2 max-w-2xl text-sm text-ink-2">Pick any airport to load its live weather, then see the board your CFIs and dispatchers use to run the day.</p>
+            <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-vfr">The real app, live</span>
+            <h2 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">Run the whole day from one screen</h2>
+            <p className="mx-auto mt-2 max-w-2xl text-sm text-ink-2">Type your airport to load its live weather, then look at the board your CFIs and dispatchers use. This is the same screen you get on day one of your trial.</p>
           </div>
           <div className="liquid-glass mt-8 rounded-3xl p-4 sm:p-6">
             <div className="rounded-2xl border border-line bg-canvas/95 p-4">
@@ -134,52 +201,128 @@ export default function LandingPage() {
             <div className="mt-4">
               <DemoDispatchBoard />
             </div>
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border border-ifr/30 bg-panel p-6">
-              <div className="inline-flex items-center gap-2 rounded-lg bg-ifr/15 px-3 py-1 text-xs font-bold uppercase text-ifr"><AlertTriangle className="h-4 w-4" aria-hidden /><span>The Old Way</span></div>
-              <ul className="mt-4 space-y-2.5 text-sm text-ink-2">
-                <li className="flex items-start gap-2"><X className="mt-0.5 h-4 w-4 shrink-0 text-ifr" aria-hidden /><span>Per-airplane software taxes punish you every time you add a trainer.</span></li>
-                <li className="flex items-start gap-2"><X className="mt-0.5 h-4 w-4 shrink-0 text-ifr" aria-hidden /><span>Paper squawks get missed and manual Hobbs logs risk late 100-hr inspections.</span></li>
+        </div>
+      </div></section>
+
+      <section aria-labelledby="how" className="border-b border-line py-14 sm:py-20">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
+          <h2 id="how" className="text-center text-2xl font-extrabold text-ink sm:text-4xl">Up and running in an afternoon</h2>
+          <ol className="mt-8 grid gap-4 md:grid-cols-3">
+            {STEPS.map((st, i) => (
+              <li key={st.title} className="rounded-2xl border border-line bg-panel p-5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500 font-mono text-sm font-bold text-slate-950">{i + 1}</span>
+                <p className="mt-3 font-bold text-ink">{st.title}</p>
+                <p className="mt-1 text-sm text-ink-2">{st.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section aria-labelledby="features" className="border-b border-line py-14 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <h2 id="features" className="text-center text-2xl font-extrabold text-ink sm:text-4xl">Everything in one place, one price</h2>
+          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {FEATURE_GROUPS.map((g) => (
+              <div key={g.title} className="rounded-2xl border border-line bg-panel p-5">
+                <p className="flex items-center gap-2 font-bold text-ink"><g.icon className="h-5 w-5 text-emerald-400" aria-hidden />{g.title}</p>
+                <ul className="mt-3 space-y-2 text-sm text-ink-2">
+                  {g.items.map((it) => <li key={it} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-vfr" aria-hidden /><span>{it}</span></li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="founder" className="border-b border-line py-14 sm:py-20">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6">
+          <div className="liquid-glass rounded-3xl p-6 sm:p-8">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-400">Why FlightLine exists</p>
+            <h2 id="founder" className="mt-2 text-2xl font-extrabold text-ink sm:text-3xl">Built by a pilot, at the airport</h2>
+            <div className="mt-4 space-y-3 text-ink-2">
+              <p>I&apos;m in flight training myself. Every week I watched the same things happen at the school: flights scheduled in one system, billed in another, squawks on a clipboard, and students texting the front desk to ask what they owe.</p>
+              <p>The software flight schools use was either built for big Part 141 academies, priced per airplane, or both. So I built the tool I wished my school used: one screen for the day, billing that happens by itself when the Hobbs is entered, and students who can book and pay without calling anyone.</p>
+              <p>If something doesn&apos;t work the way your school works, tell me. I read every message.</p>
+            </div>
+            <p className="mt-4 font-semibold text-ink">Founder, FlightLine</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="fit" className="border-b border-line py-14 sm:py-20">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
+          <h2 id="fit" className="text-center text-2xl font-extrabold text-ink sm:text-4xl">Is FlightLine right for you?</h2>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <div className="rounded-2xl border border-emerald-500/40 bg-panel p-6">
+              <p className="font-bold text-vfr">A great fit if you…</p>
+              <ul className="mt-3 space-y-2 text-sm text-ink-2">
+                {FIT_YES.map((t) => <li key={t} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-vfr" aria-hidden /><span>{t}</span></li>)}
               </ul>
             </div>
-            <div className="rounded-2xl border border-emerald-500/40 bg-panel p-6">
-              <div className="inline-flex items-center gap-2 rounded-lg bg-emerald-500/15 px-3 py-1 text-xs font-bold uppercase text-vfr"><CheckCircle2 className="h-4 w-4" aria-hidden /><span>The FlightLine OS Way</span></div>
-              <ul className="mt-4 space-y-2.5 text-sm text-ink-2">
-                <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-vfr" aria-hidden /><span><strong className="text-ink">Unlimited aircraft and CFIs</strong> for one flat monthly rate.</span></li>
-                <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-vfr" aria-hidden /><span><strong className="text-ink">Instant grounding squawks</strong> and automatic Hobbs/tach roll-ups.</span></li>
+            <div className="rounded-2xl border border-line bg-panel p-6">
+              <p className="font-bold text-ink-2">Probably not the right fit if you…</p>
+              <ul className="mt-3 space-y-2 text-sm text-ink-3">
+                {FIT_NO.map((t) => <li key={t} className="flex items-start gap-2"><X className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /><span>{t}</span></li>)}
               </ul>
             </div>
           </div>
         </div>
-      </div></section>
+      </section>
 
-      <section id="compare" className="border-b border-line py-16 sm:py-24"><div className="mx-auto max-w-5xl px-4 sm:px-6"><div className="text-center"><span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-vfr">Side-by-Side Comparison</span><h2 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">Why Flight Schools Switch to FlightLine OS</h2><p className="mx-auto mt-2 max-w-2xl text-sm text-ink-2">Stop paying per-tail software taxes or fighting cluttered legacy menus just to dispatch a trainer.</p></div><div className="mt-10 overflow-x-auto rounded-2xl border border-line bg-panel"><table className="w-full min-w-[680px] border-collapse text-left text-sm"><thead><tr className="border-b border-line bg-panel-2 text-xs uppercase tracking-wider"><th className="px-5 py-4 font-bold text-ink-3">Feature</th><th className="bg-emerald-500/10 px-5 py-4 font-extrabold text-vfr">FlightLine OS</th><th className="px-5 py-4 font-bold text-ink-2">Flight Schedule Pro</th><th className="px-5 py-4 font-bold text-ink-2">Flight Circle</th></tr></thead><tbody className="divide-y divide-line text-ink-2"><tr><td className="px-5 py-4 font-semibold text-ink">Pricing Structure</td><td className="bg-emerald-500/5 px-5 py-4 font-bold text-ink">$99/mo flat (6 mos), then $149/mo — unlimited fleet &amp; staff</td><td className="px-5 py-4">Custom quote; modular hubs &amp; per-aircraft tiers</td><td className="px-5 py-4">$10/mo per aircraft or simulator</td></tr><tr><td className="px-5 py-4 font-semibold text-ink">Per-Plane Growth Penalty</td><td className="bg-emerald-500/5 px-5 py-4 font-bold text-vfr">$0 — add trainers anytime</td><td className="px-5 py-4">Increases with fleet &amp; hub add-ons</td><td className="px-5 py-4">+$10/mo for every plane or sim added</td></tr><tr><td className="px-5 py-4 font-semibold text-ink">Squawk &amp; Grounding Lock</td><td className="bg-emerald-500/5 px-5 py-4 font-bold text-ink">1-tap squawk auto-locks aircraft from dispatch</td><td className="px-5 py-4">Maintenance hub &amp; squawk tracking</td><td className="px-5 py-4">Squawk manager &amp; reminders</td></tr><tr><td className="px-5 py-4 font-semibold text-ink">Hobbs, Tach &amp; 100-Hr Rollups</td><td className="bg-emerald-500/5 px-5 py-4 font-bold text-ink">Automatic meter validation &amp; countdown alerts</td><td className="px-5 py-4">Real-time usage &amp; mismatch alerts</td><td className="px-5 py-4">Maintenance interval reminders</td></tr><tr><td className="px-5 py-4 font-semibold text-ink">Live Weather on Dispatch</td><td className="bg-emerald-500/5 px-5 py-4 font-bold text-ink">Built-in METAR/TAF weather beside the schedule</td><td className="px-5 py-4">Separate weather / dispatch checks</td><td className="px-5 py-4">Basic scheduling &amp; club dispatch</td></tr><tr><td className="px-5 py-4 font-semibold text-ink">Onboarding &amp; UX</td><td className="bg-emerald-500/5 px-5 py-4 font-bold text-ink">Clean single-screen EFB workflow; live in minutes</td><td className="px-5 py-4">Guided enterprise onboarding; steeper learning curve</td><td className="px-5 py-4">Lightweight club scheduling interface</td></tr></tbody></table></div></div></section>
-      <section id="pricing" className="border-b border-line py-16 sm:py-24">
+      <section id="pricing" className="border-b border-line py-14 sm:py-20">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <div className="text-center">
-            <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-vfr">Founders Offer • Save $300 Over 6 Months</span>
-            <h2 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">Unlimited Fleet, Calendar &amp; Staff. One Flat Rate.</h2>
+            {founding.available && <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-vfr">Founding schools • {founding.spotsLeft} of {FOUNDING_LIMIT} spots left</span>}
+            <h2 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">One flat price. Unlimited everything.</h2>
+            <p className="mx-auto mt-2 max-w-xl text-sm text-ink-2">No per-airplane fees, no per-user fees, no setup fee, no contract.</p>
           </div>
-          <div className="liquid-glass mt-10 rounded-3xl p-6 sm:p-10">
-            <div className="divide-y divide-line">
-              {VALUE_STACK.map((row) => (
-                <div key={row.item} className="flex items-start justify-between gap-4 py-4 first:pt-0">
-                  <div className="flex items-start gap-3">
-                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-vfr" aria-hidden />
-                    <div><p className="text-sm font-bold text-ink sm:text-base">{row.item}</p><p className="mt-0.5 text-xs text-ink-2 sm:text-sm">{row.detail}</p></div>
-                  </div>
-                  <span className="shrink-0 font-mono text-xs font-semibold text-ink-3 line-through">{row.value}</span>
-                </div>
-              ))}
+          <div className="liquid-glass mt-8 rounded-3xl p-6 sm:p-8">
+            <div className="text-center">
+              <div className="flex items-baseline justify-center gap-2">
+                {founding.available && <span className="font-mono text-xl text-ink-3 line-through">$149</span>}
+                <span className="text-6xl font-extrabold tracking-tight text-ink">{founding.available ? "$99" : "$149"}</span><span className="text-ink-2">/month</span>
+              </div>
+              <p className="mt-2 text-sm text-ink-2">{founding.available ? <>Founding-school price for the first {FOUNDING_LIMIT} schools, <strong className="text-ink">locked in for as long as you stay subscribed</strong>.</> : "Flat rate for your whole school."}</p>
+              <p className="mt-1 text-sm text-ink-3">If it catches one unbilled flight a month, it has paid for itself.</p>
             </div>
-            <div className="mt-6 rounded-2xl border border-line bg-panel-2 p-6 text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-ink-3">Total Combined Value: <span className="line-through">$653/month</span></p>
-              <div className="mt-2 flex items-baseline justify-center gap-2"><span className="text-5xl font-extrabold text-ink sm:text-6xl">$99</span><span className="text-base font-semibold text-ink-2">/month</span></div>
-              <p className="mt-1.5 text-xs text-ink-2">Locked in for your first <strong className="text-ink">6 months</strong> ($149/mo flat rate thereafter)</p>
-              <div className="mt-6"><Link href="/trial" className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400 sm:text-lg"><ClipboardCheck className="h-5 w-5" aria-hidden /><span>Activate My 30-Day Free Trial ($0 Due Today)</span><ArrowRight className="h-5 w-5" aria-hidden /></Link></div>
-              <div className="mt-5 flex items-center justify-center gap-2 text-xs text-ink-2"><ShieldCheck className="h-4 w-4 shrink-0 text-vfr" aria-hidden /><span><strong className="text-ink">100% Risk-Free 30-Day Trial:</strong> Cancel anytime in 1 click before day 30 and pay $0.</span></div>
+            <ul className="mx-auto mt-6 grid max-w-xl gap-2 text-sm text-ink-2 sm:grid-cols-2">
+              {INCLUDED.map((t) => <li key={t} className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-vfr" aria-hidden /><span>{t}</span></li>)}
+            </ul>
+            <div className="mt-7 text-center">
+              <Link href="/trial" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400"><ClipboardCheck className="h-5 w-5" aria-hidden /><span>Start my 30-day free trial</span></Link>
+              <p className="mt-2 text-xs text-ink-3">$0 today. You won&apos;t be charged until day 31, and you can cancel online before then.</p>
+            </div>
+            <div className="mt-6 flex items-start gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-sm text-ink-2">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-vfr" aria-hidden />
+              <span><strong className="text-ink">Two guarantees.</strong> Try everything free for 30 days. And if your first paid month isn&apos;t worth it, email us within 30 days of the charge and we&apos;ll refund it. No questions.</span>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="faq" className="border-b border-line py-14 sm:py-20">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6">
+          <h2 id="faq" className="text-center text-2xl font-extrabold text-ink sm:text-4xl">Questions owners ask</h2>
+          <div className="mt-8 divide-y divide-line rounded-2xl border border-line bg-panel">
+            {FAQ.map((f) => (
+              <details key={f.q} className="group p-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-ink">
+                  {f.q}<ChevronDown className="h-5 w-5 shrink-0 text-ink-3 transition-transform group-open:rotate-180" aria-hidden />
+                </summary>
+                <p className="mt-2 text-sm text-ink-2">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-14 sm:py-20">
+        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
+          <h2 className="text-2xl font-extrabold text-ink sm:text-4xl">Spend your time flying, not chasing invoices.</h2>
+          <p className="mx-auto mt-3 max-w-xl text-ink-2">Set it up this afternoon. Your next flight bills itself.</p>
+          <Link href="/trial" className="mt-6 inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400"><span>Start my 30-day free trial</span><ArrowRight className="h-5 w-5" aria-hidden /></Link>
+          <p className="mt-2 text-xs text-ink-3">$0 today • {founding.available ? "$99/mo founding price" : "$149/mo"} • cancel anytime online</p>
         </div>
       </section>
       <footer className="border-t border-line bg-panel/60 py-8 text-xs text-ink-3">

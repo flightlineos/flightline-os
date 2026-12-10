@@ -5,6 +5,7 @@ import { env, isDevAuthEnabled } from "@/lib/env";
 import { StoreError, createOrganizationClient, createTeamMember, deleteOrganization, isEmailTaken, isUsernameTaken } from "@/lib/saas/store";
 import { PasswordSchema, UsernameSchema, hashPassword } from "@/lib/auth/password";
 import { ensureSchoolLocation } from "@/lib/saas/location";
+import { getFoundingOffer } from "@/lib/saas/founding";
 import { after } from "next/server";
 import { sendWelcomeEmail } from "@/lib/email/account";
 
@@ -36,6 +37,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: "That email already has a FlightLine account. Sign in instead." }, { status: 409 });
     }
     const passwordHash = await hashPassword(password);
+    // Counted before this school is created: the founding price is for the first FOUNDING_LIMIT schools.
+    const foundingAvailable = (await getFoundingOffer()).available;
     const org = await createOrganizationClient({
       name: schoolName,
       homeIcao,
@@ -110,7 +113,8 @@ export async function POST(req: Request) {
       "subscription_data[metadata][organizationId]": org.id,
       "metadata[organizationId]": org.id,
     });
-    if (introCoupon) {
+    // Founding price only while founding spots remain.
+    if (introCoupon && foundingAvailable) {
       params.set("discounts[0][coupon]", introCoupon);
     }
 
