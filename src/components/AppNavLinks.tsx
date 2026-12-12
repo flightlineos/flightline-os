@@ -33,7 +33,7 @@ export default function AppNavLinks({ links, roleLabel, name }: { links: { href:
               onClick={(e) => {
                 if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) setClicked(l.href);
               }}
-              className={`relative inline-flex min-w-[48px] items-center whitespace-nowrap px-3 text-sm font-semibold transition-colors ${active ? "text-ink" : "text-ink-2 hover:text-ink"}`}
+              className={`relative inline-flex min-w-[48px] shrink-0 items-center whitespace-nowrap px-3 text-sm font-semibold transition-colors ${active ? "text-ink" : "text-ink-2 hover:text-ink"}`}
             >
               {l.label}
               <TabUnderline active={!!active} />
@@ -42,7 +42,7 @@ export default function AppNavLinks({ links, roleLabel, name }: { links: { href:
         })}
       </nav>
       <div className="ml-2 flex shrink-0 items-center gap-3">
-        <ZuluClock />
+        <div className="hidden sm:block"><ZuluClock /></div>
         <ProfileMenu name={name || "Account"} roleLabel={roleLabel} />
       </div>
     </header>

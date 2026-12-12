@@ -327,7 +327,7 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
       </section>
       <footer className="border-t border-line bg-panel/60 py-8 text-xs text-ink-3">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
-          <div className="flex items-center gap-2 font-semibold text-ink-2"><Plane className="h-4 w-4 text-emerald-400" aria-hidden /><span>FlightLine OS • 2026</span></div>
+          <div className="flex items-center gap-2 font-semibold text-ink-2"><Plane className="h-4 w-4 text-emerald-400" aria-hidden /><span>FlightLine OS</span></div>
           <div className="flex flex-wrap items-center gap-5"><Link href="/trial" className="hover:text-ink">30-Day Free Trial</Link><Link href="/connect" className="hover:text-ink">School Sign In</Link><Link href="/terms" className="hover:text-ink">Terms</Link><Link href="/privacy" className="hover:text-ink">Privacy</Link><a href="mailto:support@flightlineos.com" className="hover:text-ink">support@flightlineos.com</a></div>
         </div>
       </footer>

@@ -31,7 +31,7 @@ export default function LegalPage({ title, intro, children }: { title: string; i
         </div>
       </main>
       <footer className="border-t border-line py-6 text-center text-xs text-ink-3">
-        {LEGAL.business} · <a href={`mailto:${LEGAL.email}`} className="hover:text-ink">{LEGAL.email}</a>
+        <a href={`mailto:${LEGAL.email}`} className="hover:text-ink">{LEGAL.email}</a>
       </footer>
     </div>
   );
