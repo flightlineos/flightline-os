@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { CalendarCheck, CheckCircle2, ClipboardCheck, CloudSun, Plane, Wrench } from "lucide-react";
 import TrialSignupForm from "@/components/trial/TrialSignupForm";
+import { getFoundingOffer } from "@/lib/saas/founding";
+import { INTRO_MONTHS, INTRO_PRICE_MONTHLY, PRICE_MONTHLY } from "@/lib/saas/founding-offer";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +13,7 @@ export default async function TrialPage({
 }) {
   const params = await searchParams;
   const activated = params.activated === "1";
+  const intro = (await getFoundingOffer()).available;
 
   return (
     <main className="min-h-screen bg-canvas text-ink">
@@ -34,7 +37,7 @@ export default async function TrialPage({
               Your 30-day free trial is active{params.school ? ` for ${params.school}` : ""}!
             </h1>
             <p className="mt-2 text-sm text-ink-2">
-              Home field <span className="font-mono font-semibold text-ink">{params.icao || "configured"}</span> is provisioned on our flat-rate plan ($99/mo intro rate after trial).
+              Home field <span className="font-mono font-semibold text-ink">{params.icao || "configured"}</span> is provisioned on our flat-rate plan (${intro ? `$${INTRO_PRICE_MONTHLY}/mo for ${INTRO_MONTHS} months` : `$${PRICE_MONTHLY}/mo`} after the trial).
             </p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <Link
@@ -104,15 +107,15 @@ export default async function TrialPage({
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-bold text-emerald-300">$99/mo for first 6 months</p>
-                    <p className="text-xs text-ink-3">$149/mo flat rate after - Unlimited tails</p>
+                    <p className="text-sm font-bold text-emerald-300">{intro ? `$${INTRO_PRICE_MONTHLY}/mo for first ${INTRO_MONTHS} months` : `$${PRICE_MONTHLY}/mo flat rate`}</p>
+                    <p className="text-xs text-ink-3">{intro ? `$${PRICE_MONTHLY}/mo flat rate after · ` : ""}Unlimited aircraft</p>
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="lg:col-span-5">
-              <TrialSignupForm />
+              <TrialSignupForm intro={intro} />
             </div>
           </div>
         )}

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarCheck, Check, CheckCircle2, ChevronDown, ClipboardCheck, Mail, Plane, ShieldCheck, Sparkles, Wallet, Wrench, X } from "lucide-react";
 import DemoCheckIn from "@/components/landing/DemoCheckIn";
-import { FOUNDING_LIMIT, type FoundingOffer } from "@/lib/saas/founding-offer";
+import { FOUNDING_LIMIT, INTRO_MONTHS, INTRO_PRICE_MONTHLY, PRICE_MONTHLY, type FoundingOffer } from "@/lib/saas/founding-offer";
 
 const LEAKS = [
   { problem: "Flights that never get billed", cost: "A busy day, a missed slip, and a $250 flight is gone for good.", fix: "Checking in a flight charges the student automatically at your aircraft and instructor rates." },
@@ -52,7 +52,7 @@ const FAQ = [
   { q: "Where does the students' money go?", a: "Straight to your own Stripe account, then to your bank. FlightLine never holds your money. Stripe's standard card processing fees apply." },
   { q: "Do my students need to download an app?", a: "No. FlightLine works in any phone or computer browser. Students sign in to see their flights, book, check weather and pay their balance." },
   { q: "Can students still pay at the front desk?", a: "Yes. Record cash, check or card payments in a couple of taps, and they show on the student's account and balance right away." },
-  { q: "What if I have more airplanes later?", a: "Your price doesn't change. Unlimited aircraft, instructors and students are included." },
+  { q: "What if I have more airplanes later?", a: "Adding airplanes doesn't change your price. Unlimited aircraft, instructors and students are included." },
   { q: "Is our data safe and private?", a: "Every school's data is kept separate and checked by automated tests, connections are encrypted, and passwords are never stored in readable form. Card numbers never touch FlightLine; Stripe handles them." },
   { q: "What happens after the 30-day trial?", a: "If you stay, your card is charged the monthly price on day 31. If you cancel before then, you pay nothing." },
 ];
@@ -125,7 +125,7 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
             <p className="mx-auto mt-5 max-w-xl text-base text-ink-2 sm:text-lg lg:mx-0">Students book and pay from their phones. Checking in a flight charges their account automatically. Grounded airplanes can&apos;t be dispatched. Reminders and receipts go out on their own.</p>
             <div className="mt-7 flex flex-col items-center gap-3 lg:items-start">
               <Link href="/trial" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400"><span>Start my 30-day free trial</span><ArrowRight className="h-5 w-5" aria-hidden /></Link>
-              <p className="text-xs text-ink-2"><span className="font-bold text-vfr">$0 today</span> • {founding.available ? <><strong className="text-ink">$99/mo</strong> founding price</> : <><strong className="text-ink">$149/mo</strong> flat</>} • unlimited aircraft &amp; people • cancel anytime online</p>
+              <p className="text-xs text-ink-2"><span className="font-bold text-vfr">$0 today</span> • {founding.available ? <><strong className="text-ink">${INTRO_PRICE_MONTHLY}/mo</strong> for {INTRO_MONTHS} months</> : <><strong className="text-ink">${PRICE_MONTHLY}/mo</strong> flat</>} • unlimited aircraft &amp; people • cancel anytime online</p>
             </div>
             <ul className="mx-auto mt-6 grid max-w-md gap-2 text-left text-sm text-ink-2 sm:grid-cols-2 lg:mx-0">
               {["Automatic flight billing", "Online card payments", "Dispatch + live weather", "Squawks & grounding locks"].map((t) => (
@@ -280,10 +280,10 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
           <div className="liquid-glass mt-8 rounded-3xl p-6 sm:p-8">
             <div className="text-center">
               <div className="flex items-baseline justify-center gap-2">
-                {founding.available && <span className="font-mono text-xl text-ink-3 line-through">$149</span>}
-                <span className="text-6xl font-extrabold tracking-tight text-ink">{founding.available ? "$99" : "$149"}</span><span className="text-ink-2">/month</span>
+                {founding.available && <span className="font-mono text-xl text-ink-3 line-through">${PRICE_MONTHLY}</span>}
+                <span className="text-6xl font-extrabold tracking-tight text-ink">{founding.available ? `$${INTRO_PRICE_MONTHLY}` : `$${PRICE_MONTHLY}`}</span><span className="text-ink-2">/month</span>
               </div>
-              <p className="mt-2 text-sm text-ink-2">{founding.available ? <>Founding-school price for the first {FOUNDING_LIMIT} schools, <strong className="text-ink">locked in for as long as you stay subscribed</strong>.</> : "Flat rate for your whole school."}</p>
+              <p className="mt-2 text-sm text-ink-2">{founding.available ? <>Founding-school price for your first <strong className="text-ink">{INTRO_MONTHS} months</strong>, then ${PRICE_MONTHLY}/month. Only for the first {FOUNDING_LIMIT} schools.</> : "Flat rate for your whole school."}</p>
               <p className="mt-1 text-sm text-ink-3">If it catches one unbilled flight a month, it has paid for itself.</p>
             </div>
             <ul className="mx-auto mt-6 grid max-w-xl gap-2 text-sm text-ink-2 sm:grid-cols-2">
@@ -322,7 +322,7 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
           <h2 className="text-2xl font-extrabold text-ink sm:text-4xl">Spend your time flying, not chasing invoices.</h2>
           <p className="mx-auto mt-3 max-w-xl text-ink-2">Set it up this afternoon. Your next flight bills itself.</p>
           <Link href="/trial" className="mt-6 inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400"><span>Start my 30-day free trial</span><ArrowRight className="h-5 w-5" aria-hidden /></Link>
-          <p className="mt-2 text-xs text-ink-3">$0 today • {founding.available ? "$99/mo founding price" : "$149/mo"} • cancel anytime online</p>
+          <p className="mt-2 text-xs text-ink-3">$0 today • {founding.available ? `$${INTRO_PRICE_MONTHLY}/mo for ${INTRO_MONTHS} months` : `$${PRICE_MONTHLY}/mo`} • cancel anytime online</p>
         </div>
       </section>
       <footer className="border-t border-line bg-panel/60 py-8 text-xs text-ink-3">
