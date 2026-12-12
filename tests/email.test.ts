@@ -24,3 +24,11 @@ test("flight times are shown in the school's time zone", () => {
   assert.equal(fmtWhen(start, start + 90 * 60e3, "America/Chicago"), "Tue, Dec 8 · 1:57 PM – 3:27 PM CST");
   assert.equal(fmtWhen(start, start + 90 * 60e3, "America/New_York"), "Tue, Dec 8 · 2:57 PM – 4:27 PM EST");
 });
+
+test("every email carries the copyright line", async () => {
+  const { renderEmail } = await import("../src/lib/email/layout");
+  const { html, text } = renderEmail({ preheader: "p", heading: "h", footer: "School · sent by FlightLine" });
+  const line = `© ${new Date().getFullYear()} FlightLine OS. All rights reserved.`;
+  assert.ok(html.includes(line));
+  assert.ok(text.trimEnd().endsWith(line));
+});

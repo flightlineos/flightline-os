@@ -14,6 +14,8 @@ export type EmailContent = {
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+const COPYRIGHT = () => `© ${new Date().getFullYear()} FlightLine OS. All rights reserved.`;
+
 export function renderEmail(c: EmailContent): { html: string; text: string } {
   const td = "padding:6px 0;font-size:14px;color:#334155;";
   const rows = (c.rows ?? []).map(([l, v]) => `<tr><td style="${td}color:#64748b;width:130px;vertical-align:top;">${esc(l)}</td><td style="${td}font-weight:600;color:#0f172a;">${esc(v)}</td></tr>`).join("");
@@ -32,7 +34,7 @@ ${lines || total ? `<table role="presentation" width="100%" cellpadding="0" cell
 ${c.cta ? `<p style="margin:20px 0;"><a href="${esc(c.cta.url)}" style="display:inline-block;background:#10b981;color:#0b111a;text-decoration:none;font-weight:700;font-size:14px;padding:12px 20px;border-radius:10px;">${esc(c.cta.label)}</a></p>` : ""}
 ${c.outro ? `<p style="margin:12px 0 0;font-size:13px;line-height:1.5;color:#64748b;">${esc(c.outro)}</p>` : ""}
 </td></tr>
-<tr><td style="padding:14px 24px;background:#f8fafc;font-size:12px;color:#94a3b8;">${esc(c.footer)}</td></tr>
+<tr><td style="padding:14px 24px;background:#f8fafc;font-size:12px;color:#94a3b8;">${esc(c.footer)}<br><span style="font-size:11px;">${esc(COPYRIGHT())}</span></td></tr>
 </table></td></tr></table></body></html>`;
 
   const text = [
@@ -42,7 +44,7 @@ ${c.outro ? `<p style="margin:12px 0 0;font-size:13px;line-height:1.5;color:#647
     ...(c.lines ?? []).map((l) => `${l.strike ? "[void] " : ""}${l.label}  ${l.amount}`),
     c.total ? `${c.total.label}: ${c.total.amount}` : "",
     c.cta ? `${c.cta.label}: ${c.cta.url}` : "",
-    c.outro ?? "", "", "--", c.footer,
+    c.outro ?? "", "", "--", c.footer, COPYRIGHT(),
   ].filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n");
   return { html, text };
 }
