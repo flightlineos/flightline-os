@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AtSign, Bell, Calendar, CheckCircle2, FileText, IdCard, KeyRound, Pencil, Phone, ShieldCheck, Trash2, Upload, UserPlus } from "lucide-react";
 import type { AppRole } from "@/lib/session";
 import type { UserProfileRecord } from "@/lib/saas/store";
 import { formatPhone } from "@/lib/people/contact";
+import SpreadsheetImport, { type ImportResult } from "@/components/import/SpreadsheetImport";
+import { PEOPLE_TEMPLATE, parsePeople, type ImportRole, type PersonImportRow } from "@/lib/import/table";
 
 const ROLES: { value: AppRole; label: string; hint: string }[] = [
   { value: "student", label: "Student", hint: "Flight training" },
@@ -35,6 +37,7 @@ export default function TeamManager({
   onResetPassword,
   onUpdateMember,
   canAddAdmin = false,
+  onImportPeople,
 }: {
   organizationId: string;
   initialMembers: UserProfileRecord[];
@@ -44,7 +47,11 @@ export default function TeamManager({
   onResetPassword: (id: string, temporaryPassword: string) => Promise<TeamActionResult>;
   onUpdateMember: (id: string, input: { fullName: string; email: string; phone: string }) => Promise<TeamActionResult>;
   canAddAdmin?: boolean;
+  onImportPeople: (rows: PersonImportRow[], sendInvites: boolean) => Promise<ImportResult[]>;
 }) {
+  const [importRole, setImportRole] = useState<ImportRole>("student");
+  const [sendInvites, setSendInvites] = useState(true);
+  const parseImport = useCallback((t: string) => parsePeople(t, importRole), [importRole]);
   const [cardMsg, setCardMsg] = useState<{ id: string; text: string; ok: boolean } | null>(null);
   const [editing, setEditing] = useState<{ id: string; fullName: string; email: string; phone: string } | null>(null);
   const router = useRouter();
@@ -72,6 +79,26 @@ export default function TeamManager({
 
   return (
     <div className="space-y-4">
+      <SpreadsheetImport<PersonImportRow>
+        noun={{ one: "person", many: "people" }}
+        buttonLabel="Import people from a spreadsheet"
+        intro={<>Columns: <strong>Name</strong> (or First name + Last name), <strong>Email</strong>, and optionally Phone and Role (student, instructor or dispatcher). Admins can&apos;t be imported; add them below. Usernames are made from names.</>}
+        template={{ name: "flightline-people.csv", csv: PEOPLE_TEMPLATE }}
+        parse={parseImport}
+        columns={["Name", "Email", "Phone", "Role"]}
+        chunkSize={20}
+        onImport={(rows) => onImportPeople(rows, sendInvites)}
+        controls={
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-2">
+            <label className="flex items-center gap-2">Rows without a role are
+              <select value={importRole} onChange={(e) => setImportRole(e.target.value as ImportRole)} className="h-9 rounded-lg border border-line bg-panel-2 px-2 text-sm text-ink">
+                <option value="student">students</option><option value="cfi">instructors</option><option value="dispatcher">dispatchers</option>
+              </select>
+            </label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={sendInvites} onChange={(e) => setSendInvites(e.target.checked)} className="h-4 w-4 accent-emerald-500" /> Email each person a link to set their password</label>
+          </div>
+        }
+      />
       <form
         onSubmit={(e) => {
           e.preventDefault();

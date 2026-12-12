@@ -1,13 +1,21 @@
 import "server-only";
 import { env } from "@/lib/env";
 import { renderEmail } from "./layout";
-import { sendEmail } from "./send";
+import { sendEmail, type EmailMessage } from "./send";
 
 const appUrl = (path = "/") => `${env().APP_URL.replace(/\/+$/, "")}${path}`;
 const ROLE: Record<string, string> = { admin: "an admin", dispatcher: "a dispatcher", cfi: "an instructor", student: "a student" };
 
 /** Sent when someone is added on the People page (or a school is created). Never includes a password. */
-export async function sendWelcomeEmail(p: { to: string; name: string; schoolName: string; username: string; role: string; isOwner?: boolean }) {
+type WelcomeInput = { to: string; name: string; schoolName: string; username: string; role: string; isOwner?: boolean; setPasswordUrl?: string | null };
+
+export async function sendWelcomeEmail(p: WelcomeInput) {
+  return sendEmail(welcomeEmailMessage(p));
+}
+
+/** The welcome email. With setPasswordUrl (bulk import), the button sets a password instead of signing in. */
+export function welcomeEmailMessage(p: WelcomeInput): EmailMessage {
+  const invite = !p.isOwner && !!p.setPasswordUrl;
   const { html, text } = renderEmail({
     preheader: `Your FlightLine sign-in for ${p.schoolName}`,
     heading: p.isOwner ? `Welcome to FlightLine, ${p.name.split(" ")[0]}` : `You've been added to ${p.schoolName}`,
@@ -15,11 +23,13 @@ export async function sendWelcomeEmail(p: { to: string; name: string; schoolName
       ? `${p.schoolName} is set up. Next: add your aircraft, your instructors and students, and your rates.`
       : `${p.schoolName} added you to FlightLine as ${ROLE[p.role] ?? "a member"}. Sign in to see your schedule.`,
     rows: [["Username", p.username]],
-    cta: { label: "Sign in", url: appUrl(`/connect?u=${encodeURIComponent(p.username)}`) },
-    outro: p.isOwner ? "Reply to this email any time if you need a hand getting set up." : "Your school will give you a temporary password. You'll choose your own the first time you sign in.",
+    cta: invite ? { label: "Set your password", url: p.setPasswordUrl! } : { label: "Sign in", url: appUrl(`/connect?u=${encodeURIComponent(p.username)}`) },
+    outro: p.isOwner ? "Reply to this email any time if you need a hand getting set up."
+      : invite ? "Choose a password to finish setting up your account. This link works once and expires in 7 days. After that, use \"Forgot password\" on the sign-in page."
+      : "Your school will give you a temporary password. You'll choose your own the first time you sign in.",
     footer: `${p.schoolName} · sent by FlightLine`,
   });
-  return sendEmail({ to: p.to, subject: p.isOwner ? "Welcome to FlightLine" : `You're on ${p.schoolName}'s FlightLine`, html, text });
+  return { to: p.to, subject: p.isOwner ? "Welcome to FlightLine" : `You're on ${p.schoolName}'s FlightLine`, html, text };
 }
 
 export async function sendPasswordResetEmail(p: { to: string; name: string; username: string | null; url: string }) {

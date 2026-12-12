@@ -35,6 +35,29 @@ export async function requestPasswordReset(identifier: string): Promise<void> {
   await sendPasswordResetEmail({ to: String(prof.email), name: String(prof.full_name ?? ""), username: (prof.username as string | null) ?? null, url: appUrl(`/reset?token=${token}`) });
 }
 
+const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * A one-time "set your password" link for someone the school just added in bulk. Same table and
+ * page as password resets, but valid for 7 days. After that, "Forgot password" still works.
+ */
+export async function createInviteLink(profileId: string): Promise<string | null> {
+  const token = crypto.randomBytes(32).toString("base64url");
+  const { error } = await createServiceClient().from("password_resets")
+    .insert({ profile_id: profileId, token_hash: sha256(token), expires_at: new Date(Date.now() + INVITE_TTL_MS).toISOString() });
+  if (error) {
+    console.error("[invite] could not store token", error.message);
+    return null;
+  }
+  return appUrl(`/reset?token=${token}&welcome=1`);
+}
+
+/** Same as createInviteLink, from an organization member id. */
+export async function createInviteLinkForMember(memberId: string): Promise<string | null> {
+  const { data } = await createServiceClient().from("organization_members").select("profile_id").eq("id", memberId).maybeSingle();
+  return data?.profile_id ? createInviteLink(String(data.profile_id)) : null;
+}
+
 export type ResetResult = { ok: true; username: string | null } | { ok: false; error: "invalid_link" | "server" };
 
 /** Checks a reset link without using it (to show the form or an "expired" message). */

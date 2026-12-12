@@ -5,6 +5,9 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Clock, Loader2, Plane, RotateCcw, Save, Wrench } from "lucide-react";
 import { updateAircraftMaintenance } from "@/lib/maintenance/actions";
+import { importAircraft } from "@/lib/fleet/actions";
+import SpreadsheetImport from "@/components/import/SpreadsheetImport";
+import { AIRCRAFT_TEMPLATE, parseAircraft, type AircraftImportRow } from "@/lib/import/table";
 import type { MaintenanceAircraft, MaintenanceData } from "@/lib/maintenance/load";
 import AddAircraftForm from "./AddAircraftForm";
 
@@ -171,6 +174,18 @@ export default function MaintenanceBoard({ data }: { data: MaintenanceData }) {
         </div>
       </header>
       {data.canEdit && <AddAircraftForm startOpen={data.aircraft.length === 0} />}
+      {data.canEdit && (
+        <SpreadsheetImport<AircraftImportRow>
+          noun={{ one: "aircraft", many: "aircraft" }}
+          buttonLabel="Import aircraft from a spreadsheet"
+          intro={<>Columns: <strong>Tail</strong>, and optionally Make / model, Hobbs, Tach and hourly Rate. Tails already in your fleet are skipped. Inspection dates can be added on each card afterwards.</>}
+          template={{ name: "flightline-aircraft.csv", csv: AIRCRAFT_TEMPLATE }}
+          parse={parseAircraft}
+          columns={["Tail", "Make / model", "Hobbs", "Tach", "Rate"]}
+          chunkSize={50}
+          onImport={importAircraft}
+        />
+      )}
       {!data.canEdit && <p className="rounded-lg border border-line bg-panel px-4 py-3 text-xs text-ink-2">Read-only view: only admins and dispatchers can modify aircraft maintenance deadlines or return grounded aircraft to service.</p>}
       {data.aircraft.length === 0 ? (
         <div className="rounded-xl border border-dashed border-line bg-panel p-6 text-center text-sm text-ink-2">{data.canEdit ? "No aircraft yet. Add your first one above and it will appear on the Dispatch board." : "No aircraft yet. An admin or dispatcher can add them here."}</div>

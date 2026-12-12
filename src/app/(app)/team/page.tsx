@@ -17,10 +17,18 @@ import {
   updateMemberDetails,
 } from "@/lib/saas/store";
 import { ContactDetailsSchema, normalizePhone } from "@/lib/people/contact";
+import crypto from "node:crypto";
+import { z } from "zod";
+import { isUsernameTaken } from "@/lib/saas/store";
+import { createInviteLinkForMember } from "@/lib/auth/reset";
+import { welcomeEmailMessage } from "@/lib/email/account";
+import { sendEmailBatch, type EmailMessage } from "@/lib/email/send";
+import { suggestUsername, type PersonImportRow } from "@/lib/import/table";
 import { after } from "next/server";
 import { sendWelcomeEmail } from "@/lib/email/account";
 import { withSignedDocumentLinks } from "@/lib/people/documents";
 import TeamManager, { type TeamActionResult } from "@/components/team/TeamManager";
+import type { ImportResult } from "@/components/import/SpreadsheetImport";
 
 export const dynamic = "force-dynamic";
 
@@ -154,10 +162,55 @@ export default async function TeamPage() {
     }
   }
 
+  async function importPeopleAction(rows: PersonImportRow[], sendInvites: boolean): Promise<ImportResult[]> {
+    "use server";
+    const ctx = await requireTeamManager();
+    const Row = z.object({ line: z.number().int(), fullName: z.string(), email: z.string(), phone: z.string(), role: z.enum(["student", "cfi", "dispatcher"]), username: z.string().max(64) });
+    const list = z.array(Row).max(50).safeParse(rows);
+    if (!list.success) return [{ line: 0, status: "error", message: "Couldn't read those rows. Try again." }];
+    const org = await getOrganizationById(ctx.organizationId);
+    const results: ImportResult[] = [];
+    const emails: EmailMessage[] = [];
+    for (const r of list.data) {
+      const d = ContactDetailsSchema.safeParse({ fullName: r.fullName, email: r.email, phone: r.phone });
+      if (!d.success) { results.push({ line: r.line, status: "error", message: d.error.issues[0]?.message ?? "Check this row" }); continue; }
+      try {
+        // Their own username if it's valid and free, otherwise one made from their name.
+        const wanted = UsernameSchema.safeParse(r.username);
+        let username = wanted.success && !(await isUsernameTaken(wanted.data)) ? wanted.data : "";
+        if (!username) {
+          const base = suggestUsername(d.data.fullName);
+          for (let n = 0; n < 50 && !username; n++) {
+            const candidate = n === 0 ? base : `${base}${n + 1}`;
+            if (!(await isUsernameTaken(candidate))) username = candidate;
+          }
+        }
+        if (!username) { results.push({ line: r.line, status: "error", message: "Couldn't pick a username" }); continue; }
+        // Nobody knows this password; they set their own from the welcome link (or Forgot password).
+        const member = await createTeamMember({
+          organizationId: ctx.organizationId, fullName: d.data.fullName, email: d.data.email, phoneE164: d.data.phone, role: r.role,
+          username, passwordHash: await hashPassword(crypto.randomBytes(24).toString("base64url")), mustChangePassword: false,
+          smsEnabled: true, calendarInvitesEnabled: true, certificateNumber: "", medicalExpiresAt: "",
+        });
+        results.push({ line: r.line, status: "created", message: `Username ${username}` });
+        if (sendInvites) {
+          const url = await createInviteLinkForMember(member.id);
+          if (url) emails.push(welcomeEmailMessage({ to: member.email, name: member.fullName, schoolName: org?.name ?? "your flight school", username, role: member.role, setPasswordUrl: url }));
+        }
+      } catch (e) {
+        const f = failure(e);
+        results.push({ line: r.line, status: "skipped", message: !f.ok && f.error.startsWith("That email") ? "Already has a FlightLine account" : !f.ok ? f.error : "Couldn't add" });
+      }
+    }
+    if (emails.length) { try { after(() => sendEmailBatch(emails)); } catch (e) { console.error("[import] could not schedule invites", e); } }
+    if (results.some((x) => x.status === "created")) await syncAllMembersToDispatch(ctx.organizationId);
+    return results;
+  }
+
   return (
     <main className="mx-auto max-w-[110rem] space-y-4 p-3 md:p-4">
       <div><h1 className="text-xl font-bold text-ink">Users, Profiles & Alerts</h1><p className="text-sm text-ink-3">Create student, CFI, and dispatcher profiles, manage SMS/calendar preferences, or remove access.</p></div>
-      <TeamManager organizationId={organizationId} initialMembers={members} onAddMember={addMemberAction} onToggleStatus={toggleStatusAction} onRemoveMember={removeMemberAction} onResetPassword={resetPasswordAction} onUpdateMember={updateMemberAction} canAddAdmin={session.appRole === "admin"} />
+      <TeamManager organizationId={organizationId} initialMembers={members} onAddMember={addMemberAction} onToggleStatus={toggleStatusAction} onRemoveMember={removeMemberAction} onResetPassword={resetPasswordAction} onUpdateMember={updateMemberAction} canAddAdmin={session.appRole === "admin"} onImportPeople={importPeopleAction} />
     </main>
   );
 }

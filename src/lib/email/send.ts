@@ -47,3 +47,39 @@ export async function sendEmail(msg: EmailMessage): Promise<SendResult> {
     return { ok: false, error: e instanceof Error ? e.message : "send failed" };
   }
 }
+
+/**
+ * Many emails in one request (Resend's batch endpoint, up to 100 per call), so a bulk import
+ * doesn't trip the per-second rate limit. No attachments. Never throws. Returns how many were accepted.
+ */
+export async function sendEmailBatch(msgs: EmailMessage[]): Promise<number> {
+  const valid = msgs.filter((m) => m.to && EMAIL_RE.test(m.to.trim()));
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey || valid.length === 0) {
+    if (!apiKey && valid.length) console.info(`[email] skipped batch of ${valid.length} (no RESEND_API_KEY)`);
+    return 0;
+  }
+  const base = process.env.RESEND_API_URL || "https://api.resend.com/emails";
+  let sent = 0;
+  for (let i = 0; i < valid.length; i += 100) {
+    const chunk = valid.slice(i, i + 100);
+    try {
+      const res = await fetch(`${base.replace(/\/+$/, "")}/batch`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify(chunk.map((m) => ({
+          from: process.env.EMAIL_FROM || "FlightLine <no-reply@updates.flightlineos.com>",
+          to: [m.to.trim()], subject: m.subject, html: m.html, text: m.text,
+          ...(m.replyTo ? { reply_to: m.replyTo } : {}),
+        }))),
+        signal: AbortSignal.timeout(20_000),
+      });
+      if (res.ok) sent += chunk.length;
+      else console.error(`[email] Resend batch ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    } catch (e) {
+      console.error("[email] batch send failed", e);
+    }
+    if (i + 100 < valid.length) await new Promise((r) => setTimeout(r, 600)); // stay under 2 requests/second
+  }
+  return sent;
+}

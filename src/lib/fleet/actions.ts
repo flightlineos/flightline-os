@@ -59,3 +59,38 @@ export async function addAircraft(input: unknown): Promise<ActionResult<{ id: st
     return { ok: true, id: String(data.id) };
   });
 }
+
+const ImportAircraftRows = z.array(z.object({
+  line: z.number().int(),
+  tailNumber: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{2,10}$/),
+  makeModel: z.string().trim().max(80).nullable(),
+  hobbs: z.number().min(0).max(999999),
+  tach: z.number().min(0).max(999999),
+  hourlyRateCents: z.number().int().min(0).max(10_000_000).nullable(),
+})).max(100);
+
+export type AircraftImportResult = { line: number; status: "created" | "skipped" | "error"; message: string };
+
+/** Spreadsheet import (Fleet page). Tails already in the fleet are skipped, never overwritten. */
+export async function importAircraft(input: unknown): Promise<AircraftImportResult[]> {
+  const parsed = ImportAircraftRows.safeParse(input);
+  if (!parsed.success) return [{ line: 0, status: "error", message: "Couldn't read those rows. Try again." }];
+  const session = await requireRole("admin", "dispatcher");
+  await ensureSchoolLocation(session.locationId);
+  const { supabase, locationId } = await createTenantSupabaseClient();
+  const { data: existing } = await supabase.from("aircraft").select("tail_number").eq("ghl_location_id", locationId);
+  const have = new Set((existing ?? []).map((a) => String(a.tail_number).toUpperCase()));
+  const results: AircraftImportResult[] = [];
+  for (const a of parsed.data) {
+    if (have.has(a.tailNumber)) { results.push({ line: a.line, status: "skipped", message: "Already in your fleet" }); continue; }
+    const { error } = await supabase.from("aircraft").insert({
+      ghl_location_id: locationId, tail_number: a.tailNumber, make_model: a.makeModel, is_for_hire: true,
+      current_hobbs: a.hobbs, current_tach: a.tach, hourly_rate_cents: a.hourlyRateCents,
+    });
+    if (error) { const m = mapDbError(error); results.push({ line: a.line, status: "error", message: m.message }); continue; }
+    have.add(a.tailNumber);
+    results.push({ line: a.line, status: "created", message: a.hourlyRateCents === null ? "Added (no rate yet)" : "Added" });
+  }
+  if (results.some((r) => r.status === "created")) { revalidatePath("/maintenance"); revalidatePath("/dispatch"); revalidatePath("/billing"); }
+  return results;
+}
