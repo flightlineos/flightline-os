@@ -13,7 +13,10 @@ import {
   type UserProfileRecord,
   syncAllMembersToDispatch,
   getOrganizationById,
+  getMemberById,
+  updateMemberDetails,
 } from "@/lib/saas/store";
+import { ContactDetailsSchema } from "@/lib/people/contact";
 import { after } from "next/server";
 import { sendWelcomeEmail } from "@/lib/email/account";
 import { withSignedDocumentLinks } from "@/lib/people/documents";
@@ -39,6 +42,17 @@ async function requireTeamManager(): Promise<{ session: Session; organizationId:
   if (!canManageTeam(session)) redirect(homeFor(session.appRole));
   const org = await resolveOrganization(session.locationId);
   return { session, organizationId: org?.id ?? session.locationId };
+}
+
+/**
+ * Dispatchers manage everyone except admins: resetting an admin's password or email would let them
+ * take over the admin account. Also confirms the person belongs to this school.
+ */
+async function blockedFor(ctx: { session: Session; organizationId: string }, memberId: string): Promise<TeamActionResult | null> {
+  const target = await getMemberById(memberId).catch(() => null);
+  if (!target || target.organizationId !== ctx.organizationId) return { ok: false, error: "That person isn't in your school." };
+  if (target.role === "admin" && ctx.session.appRole !== "admin") return { ok: false, error: "Only an admin can change another admin's account." };
+  return null;
 }
 
 export default async function TeamPage() {
@@ -80,6 +94,8 @@ export default async function TeamPage() {
     const ctx = await requireTeamManager();
     const pw = PasswordSchema.safeParse(temporaryPassword);
     if (!pw.success) return { ok: false, error: pw.error.issues[0]?.message ?? "Invalid password" };
+    const blocked = await blockedFor(ctx, id);
+    if (blocked) return blocked;
     try {
       await setMemberPassword(ctx.organizationId, id, await hashPassword(pw.data), true);
       return { ok: true };
@@ -90,6 +106,9 @@ export default async function TeamPage() {
   async function toggleStatusAction(id: string): Promise<TeamActionResult> {
     "use server";
     const ctx = await requireTeamManager();
+    if (id === ctx.session.memberId) return { ok: false, error: "You can't suspend yourself." };
+    const blocked = await blockedFor(ctx, id);
+    if (blocked) return blocked;
     try {
       await toggleMemberStatus(ctx.organizationId, id);
       return { ok: true };
@@ -101,8 +120,25 @@ export default async function TeamPage() {
     "use server";
     const ctx = await requireTeamManager();
     if (id === ctx.session.memberId) return { ok: false, error: "You can't remove yourself." };
+    const blocked = await blockedFor(ctx, id);
+    if (blocked) return blocked;
     try {
       await removeTeamMember(ctx.organizationId, id);
+      return { ok: true };
+    } catch (e) {
+      return failure(e);
+    }
+  }
+
+  async function updateMemberAction(id: string, input: { fullName: string; email: string; phone: string }): Promise<TeamActionResult> {
+    "use server";
+    const ctx = await requireTeamManager();
+    const p = ContactDetailsSchema.safeParse(input);
+    if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Check the details and try again." };
+    const blocked = await blockedFor(ctx, id);
+    if (blocked) return blocked;
+    try {
+      await updateMemberDetails(ctx.organizationId, id, { fullName: p.data.fullName, email: p.data.email, phoneE164: p.data.phone });
       return { ok: true };
     } catch (e) {
       return failure(e);
@@ -112,7 +148,7 @@ export default async function TeamPage() {
   return (
     <main className="mx-auto max-w-[110rem] space-y-4 p-3 md:p-4">
       <div><h1 className="text-xl font-bold text-ink">Users, Profiles & Alerts</h1><p className="text-sm text-ink-3">Create student, CFI, and dispatcher profiles, manage SMS/calendar preferences, or remove access.</p></div>
-      <TeamManager organizationId={organizationId} initialMembers={members} onAddMember={addMemberAction} onToggleStatus={toggleStatusAction} onRemoveMember={removeMemberAction} onResetPassword={resetPasswordAction} />
+      <TeamManager organizationId={organizationId} initialMembers={members} onAddMember={addMemberAction} onToggleStatus={toggleStatusAction} onRemoveMember={removeMemberAction} onResetPassword={resetPasswordAction} onUpdateMember={updateMemberAction} />
     </main>
   );
 }

@@ -2,9 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AtSign, Bell, Calendar, CheckCircle2, FileText, IdCard, KeyRound, Phone, ShieldCheck, Trash2, Upload, UserPlus } from "lucide-react";
+import { AtSign, Bell, Calendar, CheckCircle2, FileText, IdCard, KeyRound, Pencil, Phone, ShieldCheck, Trash2, Upload, UserPlus } from "lucide-react";
 import type { AppRole } from "@/lib/session";
 import type { UserProfileRecord } from "@/lib/saas/store";
+import { formatPhone } from "@/lib/people/contact";
 
 const ROLES: { value: AppRole; label: string; hint: string }[] = [
   { value: "student", label: "Student", hint: "Flight training" },
@@ -32,6 +33,7 @@ export default function TeamManager({
   onToggleStatus,
   onRemoveMember,
   onResetPassword,
+  onUpdateMember,
 }: {
   organizationId: string;
   initialMembers: UserProfileRecord[];
@@ -39,7 +41,10 @@ export default function TeamManager({
   onToggleStatus: (id: string) => Promise<TeamActionResult>;
   onRemoveMember: (id: string) => Promise<TeamActionResult>;
   onResetPassword: (id: string, temporaryPassword: string) => Promise<TeamActionResult>;
+  onUpdateMember: (id: string, input: { fullName: string; email: string; phone: string }) => Promise<TeamActionResult>;
 }) {
+  const [cardMsg, setCardMsg] = useState<{ id: string; text: string; ok: boolean } | null>(null);
+  const [editing, setEditing] = useState<{ id: string; fullName: string; email: string; phone: string } | null>(null);
   const router = useRouter();
   const [pending, start] = useTransition();
   const [role, setRole] = useState<AppRole>("student");
@@ -221,6 +226,38 @@ export default function TeamManager({
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
         {shown.map((m) => (
           <div key={m.id} className="liquid-glass flex flex-col justify-between gap-3 rounded-2xl p-4">
+            {editing?.id === m.id ? (
+              <form
+                aria-label={`Edit ${m.fullName}`}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const v = editing;
+                  setCardMsg(null);
+                  start(async () => {
+                    const r = await onUpdateMember(m.id, { fullName: v.fullName, email: v.email, phone: v.phone });
+                    if (!r.ok) return setCardMsg({ id: m.id, text: r.error, ok: false });
+                    setEditing(null);
+                    setCardMsg({ id: m.id, text: "Saved.", ok: true });
+                    router.refresh();
+                  });
+                }}
+                className="space-y-2"
+              >
+                <label className="block text-[11px] font-semibold uppercase tracking-wide text-ink-3">Name
+                  <input value={editing.fullName} onChange={(e) => setEditing({ ...editing, fullName: e.target.value })} required maxLength={120} className="mt-1 h-10 w-full rounded-lg border border-line bg-panel-2 px-3 text-sm normal-case tracking-normal text-ink focus:border-emerald-500 focus:outline-none" />
+                </label>
+                <label className="block text-[11px] font-semibold uppercase tracking-wide text-ink-3">Email
+                  <input type="email" value={editing.email} onChange={(e) => setEditing({ ...editing, email: e.target.value })} required className="mt-1 h-10 w-full rounded-lg border border-line bg-panel-2 px-3 text-sm normal-case tracking-normal text-ink focus:border-emerald-500 focus:outline-none" />
+                </label>
+                <label className="block text-[11px] font-semibold uppercase tracking-wide text-ink-3">Phone
+                  <input type="tel" value={editing.phone} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} placeholder="(608) 555-1234" className="mt-1 h-10 w-full rounded-lg border border-line bg-panel-2 px-3 font-mono text-sm normal-case tracking-normal text-ink focus:border-emerald-500 focus:outline-none" />
+                </label>
+                <div className="flex gap-2 pt-1">
+                  <button type="submit" disabled={pending} className="h-10 rounded-lg bg-emerald-500 px-4 text-sm font-semibold text-canvas hover:bg-emerald-400 disabled:opacity-60">Save</button>
+                  <button type="button" onClick={() => setEditing(null)} className="h-10 rounded-lg px-3 text-sm font-semibold text-ink-3 hover:text-ink">Cancel</button>
+                </div>
+              </form>
+            ) : (
             <div>
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-base font-semibold text-ink">{m.fullName}</h3>
@@ -228,7 +265,7 @@ export default function TeamManager({
               </div>
               {m.username && <p className="mt-1 flex items-center gap-1 font-mono text-xs text-ink"><AtSign className="h-3 w-3 text-emerald-400" />{m.username}</p>}
               <p className="mt-1 text-xs text-ink-2">{m.email}</p>
-              {m.phoneE164 && <p className="mt-1 flex items-center gap-1.5 font-mono text-xs text-ink-3"><Phone className="h-3 w-3 text-emerald-400" /> {m.phoneE164}</p>}
+              {m.phoneE164 && <p className="mt-1 flex items-center gap-1.5 font-mono text-xs text-ink-3"><Phone className="h-3 w-3 text-emerald-400" /> {formatPhone(m.phoneE164)}</p>}
               <div className="mt-2 flex flex-wrap gap-2 font-mono text-[11px] text-ink-3">
                 {m.certificateNumber && <span>Cert: {m.certificateNumber}</span>}
                 {(m.medicalClass || m.medicalExpiresAt) && <span>Med: {[m.medicalClass, m.medicalExpiresAt].filter(Boolean).join(" · ")}</span>}
@@ -241,9 +278,20 @@ export default function TeamManager({
                 </div>
               )}
             </div>
+            )}
+            {cardMsg?.id === m.id && <p role={cardMsg.ok ? "status" : "alert"} className={`rounded-lg px-3 py-2 text-xs font-medium ${cardMsg.ok ? "bg-emerald-500/15 text-emerald-200" : "bg-red-500/15 text-red-300"}`}>{cardMsg.text}</p>}
             <div className="flex items-center justify-between border-t border-white/10 pt-3">
-              <button type="button" onClick={() => start(async () => { const r = await onToggleStatus(m.id); if (!r.ok) setErr(r.error); router.refresh(); })} className={m.status === "active" ? "rounded-xl bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300" : "rounded-xl bg-amber-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-amber-300"}>{m.status === "active" ? "Active" : "Suspended"}</button>
+              <button type="button" onClick={() => start(async () => { setCardMsg(null); const r = await onToggleStatus(m.id); if (!r.ok) setCardMsg({ id: m.id, text: r.error, ok: false }); router.refresh(); })} className={m.status === "active" ? "rounded-xl bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300" : "rounded-xl bg-amber-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-amber-300"}>{m.status === "active" ? "Active" : "Suspended"}</button>
               <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  title="Edit details"
+                  aria-label={`Edit ${m.fullName}`}
+                  onClick={() => { setCardMsg(null); setEditing({ id: m.id, fullName: m.fullName, email: m.email, phone: formatPhone(m.phoneE164) }); }}
+                  className="rounded-xl p-1.5 text-ink-3 hover:bg-white/10 hover:text-ink"
+                >
+                  <Pencil className="h-4 w-4" />
+                </button>
                 <button
                   type="button"
                   title="Reset password"
@@ -251,12 +299,11 @@ export default function TeamManager({
                   onClick={() => {
                     const pw = window.prompt(`New temporary password for ${m.fullName} (8+ characters). They'll be asked to change it at next sign-in.`);
                     if (!pw) return;
-                    setErr(null);
-                    setNotice(null);
+                    setCardMsg(null);
                     start(async () => {
                       const r = await onResetPassword(m.id, pw);
-                      if (!r.ok) return setErr(r.error);
-                      setNotice(`Password reset for ${m.fullName}. Share the new temporary password with them.`);
+                      if (!r.ok) return setCardMsg({ id: m.id, text: r.error, ok: false });
+                      setCardMsg({ id: m.id, text: "Password reset. Share the new temporary password with them.", ok: true });
                     });
                   }}
                   className="rounded-xl p-1.5 text-ink-3 hover:bg-white/10 hover:text-ink"
@@ -268,7 +315,7 @@ export default function TeamManager({
                   aria-label={`Remove ${m.fullName}`}
                   onClick={() => {
                     if (!window.confirm(`Remove ${m.fullName}? They will no longer be able to sign in.`)) return;
-                    start(async () => { const r = await onRemoveMember(m.id); if (!r.ok) setErr(r.error); router.refresh(); });
+                    setCardMsg(null); start(async () => { const r = await onRemoveMember(m.id); if (!r.ok) setCardMsg({ id: m.id, text: r.error, ok: false }); router.refresh(); });
                   }}
                   className="rounded-xl p-1.5 text-ink-3 hover:bg-red-500/20 hover:text-red-300"
                 >

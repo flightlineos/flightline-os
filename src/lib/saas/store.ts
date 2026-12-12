@@ -458,6 +458,41 @@ export async function setMemberPassword(
   await revokeSessions(String(mem.profile_id)); // a new password signs out every existing session
 }
 
+/**
+ * Name, email and phone. Scoped to organizationId. email === undefined leaves the email alone
+ * (people editing their own profile can't change it). Mirrors the change onto the Dispatch board.
+ */
+export async function updateMemberDetails(
+  organizationId: string,
+  memberId: string,
+  d: { fullName: string; phoneE164: string; email?: string }
+): Promise<void> {
+  if (!isSupabaseId(organizationId)) {
+    const state = readState();
+    const m = state.members.find((x) => x.id === memberId && x.organizationId === organizationId);
+    if (!m) throw new StoreError("NOT_FOUND");
+    if (d.email && state.members.some((x) => x.id !== memberId && x.email.toLowerCase() === d.email)) throw new StoreError("EMAIL_TAKEN");
+    m.fullName = d.fullName; m.phoneE164 = d.phoneE164;
+    if (d.email) m.email = d.email;
+    writeState(state);
+    return;
+  }
+  const svc = createServiceClient();
+  const { data: mem, error } = await svc.from("organization_members").select("profile_id").eq("id", memberId).eq("organization_id", organizationId).maybeSingle();
+  if (error) throw new StoreError("DB_ERROR", error.message);
+  if (!mem) throw new StoreError("NOT_FOUND");
+  const values: Record<string, unknown> = { full_name: d.fullName, phone_e164: d.phoneE164 || null };
+  if (d.email) {
+    const { data: other, error: e2 } = await svc.from("profiles").select("id").eq("email", d.email).neq("id", mem.profile_id).limit(1);
+    if (e2) throw new StoreError("DB_ERROR", e2.message);
+    if ((other ?? []).length) throw new StoreError("EMAIL_TAKEN");
+    values.email = d.email;
+  }
+  const { error: updErr } = await svc.from("profiles").update(values).eq("id", mem.profile_id);
+  if (updErr) throw new StoreError(updErr.code === "23505" ? "EMAIL_TAKEN" : "DB_ERROR", updErr.message);
+  await syncMemberToDispatch(organizationId, memberId);
+}
+
 /** Both mutations are scoped to organizationId so one school can never touch another's members. */
 export async function toggleMemberStatus(organizationId: string, memberId: string): Promise<void> {
   if (!isSupabaseId(organizationId)) {
