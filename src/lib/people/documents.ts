@@ -27,7 +27,7 @@ export async function withSignedDocumentLinks(members: UserProfileRecord[], loca
   }
   const resolve = (v: string | undefined) => {
     if (!v) return undefined;
-    if (v.includes("://")) return v;
+    if (v.includes("://")) return v.startsWith("https://") ? v : undefined;
     return signed.get(v);
   };
   return members.map((m) => ({ ...m, medicalDocUrl: resolve(m.medicalDocUrl), driverLicenseDocUrl: resolve(m.driverLicenseDocUrl) }));

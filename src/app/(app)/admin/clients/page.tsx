@@ -4,6 +4,13 @@ import ClientsDashboard from "@/components/admin/ClientsDashboard";
 
 export const dynamic = "force-dynamic";
 
+/** Every owner action re-checks the owner itself: the page redirect alone doesn't protect a server action. */
+async function requireOwner() {
+  const s = await requirePageSession("/admin/clients");
+  if (s.userId !== "dev-owner") throw new Error("Forbidden");
+  return s;
+}
+
 export default async function AdminClientsPage() {
   const session = await requirePageSession("/admin/clients");
   if (session.userId !== "dev-owner") { const { redirect } = await import("next/navigation"); redirect(session.appRole === "student" ? "/" : "/dispatch"); }
@@ -11,7 +18,7 @@ export default async function AdminClientsPage() {
 
   async function createOrgAction(fd: FormData) {
     "use server";
-    await requirePageSession("/admin/clients");
+    await requireOwner();
     await createOrganizationClient({
       name: String(fd.get("name") ?? ""), homeIcao: String(fd.get("homeIcao") ?? "KLSE"), timezone: "America/Chicago",
       planTier: (String(fd.get("planTier") ?? "pro") as PlanTier),
@@ -21,7 +28,7 @@ export default async function AdminClientsPage() {
   }
   async function updateOrgAction(id: string, patch: { planTier?: PlanTier; subscriptionStatus?: SubscriptionStatus }) {
     "use server";
-    await requirePageSession("/admin/clients");
+    await requireOwner();
     await updateOrganizationSubscription(id, patch);
   }
 

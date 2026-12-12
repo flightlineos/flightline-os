@@ -34,6 +34,7 @@ export default function TeamManager({
   onRemoveMember,
   onResetPassword,
   onUpdateMember,
+  canAddAdmin = false,
 }: {
   organizationId: string;
   initialMembers: UserProfileRecord[];
@@ -42,6 +43,7 @@ export default function TeamManager({
   onRemoveMember: (id: string) => Promise<TeamActionResult>;
   onResetPassword: (id: string, temporaryPassword: string) => Promise<TeamActionResult>;
   onUpdateMember: (id: string, input: { fullName: string; email: string; phone: string }) => Promise<TeamActionResult>;
+  canAddAdmin?: boolean;
 }) {
   const [cardMsg, setCardMsg] = useState<{ id: string; text: string; ok: boolean } | null>(null);
   const [editing, setEditing] = useState<{ id: string; fullName: string; email: string; phone: string } | null>(null);
@@ -136,8 +138,8 @@ export default function TeamManager({
           <UserPlus className="h-4 w-4 text-emerald-400" /> Add Person
         </h2>
 
-        <div role="radiogroup" aria-label="Role" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {ROLES.map((r) => (
+        <div role="radiogroup" aria-label="Role" className={`grid grid-cols-2 gap-2 ${canAddAdmin ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
+          {ROLES.filter((r) => canAddAdmin || r.value !== "admin").map((r) => (
             <button
               key={r.value}
               type="button"
@@ -159,7 +161,7 @@ export default function TeamManager({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <input required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Full name" className="liquid-glass-pill h-11 rounded-xl px-3 text-sm text-ink" />
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className="liquid-glass-pill h-11 rounded-xl px-3 text-sm text-ink" />
-          <input type="tel" value={phoneE164} onChange={(e) => setPhoneE164(e.target.value)} placeholder="Phone (+16085550199)" className="liquid-glass-pill h-11 rounded-xl px-3 font-mono text-sm text-ink" />
+          <input type="tel" value={phoneE164} onChange={(e) => setPhoneE164(e.target.value)} placeholder="Phone (608) 555-0199" className="liquid-glass-pill h-11 rounded-xl px-3 font-mono text-sm text-ink" />
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

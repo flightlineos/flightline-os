@@ -16,7 +16,7 @@ import {
   getMemberById,
   updateMemberDetails,
 } from "@/lib/saas/store";
-import { ContactDetailsSchema } from "@/lib/people/contact";
+import { ContactDetailsSchema, normalizePhone } from "@/lib/people/contact";
 import { after } from "next/server";
 import { sendWelcomeEmail } from "@/lib/email/account";
 import { withSignedDocumentLinks } from "@/lib/people/documents";
@@ -67,13 +67,22 @@ export default async function TeamPage() {
     "use server";
     const ctx = await requireTeamManager();
     const { temporaryPassword, ...profile } = input;
+    if (!["student", "cfi", "dispatcher", "admin"].includes(profile.role)) return { ok: false, error: "Pick a role." };
+    if (profile.role === "admin" && ctx.session.appRole !== "admin") return { ok: false, error: "Only an admin can add another admin." };
+    const phone = normalizePhone(profile.phoneE164 ?? "");
+    if (phone === null) return { ok: false, error: "Enter a phone number like (608) 555-1234, or leave it blank." };
     const username = UsernameSchema.safeParse(profile.username);
     if (!username.success) return { ok: false, error: username.error.issues[0]?.message ?? "Invalid username" };
     const pw = PasswordSchema.safeParse(temporaryPassword);
     if (!pw.success) return { ok: false, error: pw.error.issues[0]?.message ?? "Invalid password" };
     try {
+      // Document fields must be files this school uploaded (see /api/people/documents).
+      const ownDoc = (v: string | undefined) => (v && v.startsWith(`${ctx.session.locationId}/`) && !v.includes("..") ? v : undefined);
       const member = await createTeamMember({
         ...profile,
+        phoneE164: phone,
+        medicalDocUrl: ownDoc(profile.medicalDocUrl),
+        driverLicenseDocUrl: ownDoc(profile.driverLicenseDocUrl),
         organizationId: ctx.organizationId,
         username: username.data,
         passwordHash: await hashPassword(pw.data),
@@ -148,7 +157,7 @@ export default async function TeamPage() {
   return (
     <main className="mx-auto max-w-[110rem] space-y-4 p-3 md:p-4">
       <div><h1 className="text-xl font-bold text-ink">Users, Profiles & Alerts</h1><p className="text-sm text-ink-3">Create student, CFI, and dispatcher profiles, manage SMS/calendar preferences, or remove access.</p></div>
-      <TeamManager organizationId={organizationId} initialMembers={members} onAddMember={addMemberAction} onToggleStatus={toggleStatusAction} onRemoveMember={removeMemberAction} onResetPassword={resetPasswordAction} onUpdateMember={updateMemberAction} />
+      <TeamManager organizationId={organizationId} initialMembers={members} onAddMember={addMemberAction} onToggleStatus={toggleStatusAction} onRemoveMember={removeMemberAction} onResetPassword={resetPasswordAction} onUpdateMember={updateMemberAction} canAddAdmin={session.appRole === "admin"} />
     </main>
   );
 }
