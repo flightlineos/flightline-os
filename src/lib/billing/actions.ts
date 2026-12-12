@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { sendReceiptEmail } from "@/lib/email/flights";
+import { chargeAfterCheckin, type AutopayOutcome } from "@/lib/payments/autopay";
 import { z } from "zod";
 import { STAFF, fail, guard, invalid, type ActionResult } from "@/lib/actions/common";
 import { requireRole } from "@/lib/session";
@@ -170,7 +171,7 @@ const FinalizeInput = z.object({
   discountReason: z.string().trim().max(300).optional(),
 });
 
-export type CheckinBill = { lines: { description: string; amountCents: number }[]; totalCents: number; balanceCents: number | null; reservationId: string };
+export type CheckinBill = { lines: { description: string; amountCents: number }[]; totalCents: number; balanceCents: number | null; reservationId: string; autopay: AutopayOutcome };
 
 /**
  * The database already wrote the aircraft and instructor charges inside the check-in itself.
@@ -214,15 +215,17 @@ export async function finalizeCheckinBilling(input: unknown): Promise<ActionResu
       if (error && error.code !== "23505") return dbFail(error.message);
     }
 
+    // Extras are in, so the bill is final: charge the student's saved card if auto-pay is on.
+    const autopay = await chargeAfterCheckin(s.locationId, String(r.id));
     const [{ data: lines }, { data: all }] = await Promise.all([
       svc.from("ledger_entries").select("description, amount_cents").eq("checkin_id", String(ci.id)).eq("ghl_location_id", s.locationId).order("created_at"),
       svc.from("ledger_entries").select("amount_cents").eq("student_id", String(r.student_id)).eq("ghl_location_id", s.locationId),
     ]);
     const out = (lines ?? []).map((l) => ({ description: String(l.description), amountCents: Number(l.amount_cents) }));
     refresh(String(r.student_id));
-    try { after(() => sendReceiptEmail(s.locationId, String(r.id))); } catch (e) { console.error("[email] could not schedule receipt", e); }
+    try { after(() => sendReceiptEmail(s.locationId, String(r.id), autopay)); } catch (e) { console.error("[email] could not schedule receipt", e); }
     return {
-      ok: true, lines: out, reservationId: String(r.id),
+      ok: true, lines: out, reservationId: String(r.id), autopay,
       totalCents: out.reduce((t, l) => t + l.amountCents, 0),
       balanceCents: all ? all.reduce((t, l) => t + Number(l.amount_cents), 0) : null,
     };

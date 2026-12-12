@@ -163,6 +163,8 @@ export default function CheckInForm({ target, timezone, mode, onFinished, onCanc
                   {done.bill.lines.map((l, i) => <li key={i} className="flex justify-between gap-3"><span className="text-ink-2">{l.description}</span><span className="font-mono tabular-nums">{money(l.amountCents)}</span></li>)}
                 </ul>
                 <p className="mt-1 flex justify-between border-t border-line pt-1 text-sm font-bold"><span>Total</span><span className="font-mono tabular-nums">{money(done.bill.totalCents)}</span></p>
+                {(done.bill.autopay.status === "paid" || done.bill.autopay.status === "pending") && <p className="mt-1 text-sm font-semibold text-emerald-300">{done.bill.autopay.status === "paid" ? "Paid" : "Charging"} {money(done.bill.autopay.amountCents)} · auto-pay {done.bill.autopay.card}</p>}
+                {done.bill.autopay.status === "declined" && <p className="mt-1 text-sm font-semibold text-amber-200">Auto-pay declined ({done.bill.autopay.card}). Left on the student&apos;s account; they&apos;ve been emailed.</p>}
                 {done.bill.balanceCents !== null && <p className="mt-1 text-xs text-ink-3">Account balance now {money(done.bill.balanceCents)}</p>}
                 <Link href={`/receipt/${done.bill.reservationId}`} target="_blank" className="mt-2 inline-block text-sm font-semibold text-emerald-400 hover:underline">View receipt</Link>
               </>

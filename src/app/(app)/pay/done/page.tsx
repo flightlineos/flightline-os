@@ -12,13 +12,20 @@ export default async function PayDonePage({ searchParams }: { searchParams: Prom
   const session = await requirePageSession("/pay/done");
   const { session_id = "" } = await searchParams;
   const result = await confirmCheckoutReturn(session.locationId, session_id).catch(() => ({ status: "unknown" as const, amountCents: 0 }));
-  const account = result.status === "paid" ? await loadMyAccount(session.locationId, session.userId).catch(() => null) : null;
+  const account = result.status === "paid" || result.status === "card_saved" ? await loadMyAccount(session.locationId, session.userId).catch(() => null) : null;
 
-  const Icon = result.status === "paid" ? CheckCircle2 : result.status === "pending" ? Clock : HelpCircle;
+  const ok = result.status === "paid" || result.status === "card_saved";
+  const Icon = ok ? CheckCircle2 : result.status === "pending" ? Clock : HelpCircle;
   return (
     <main className="mx-auto flex min-h-[60dvh] max-w-md flex-col items-center justify-center gap-4 p-6 text-center">
-      <span className={`flex h-14 w-14 items-center justify-center rounded-2xl ${result.status === "paid" ? "bg-emerald-500/15 text-emerald-400" : "bg-panel-2 text-ink-2"}`}><Icon className="h-7 w-7" aria-hidden /></span>
-      {result.status === "paid" ? (
+      <span className={`flex h-14 w-14 items-center justify-center rounded-2xl ${ok ? "bg-emerald-500/15 text-emerald-400" : "bg-panel-2 text-ink-2"}`}><Icon className="h-7 w-7" aria-hidden /></span>
+      {result.status === "card_saved" ? (
+        <>
+          <h1 className="text-xl font-bold text-ink">Auto-pay is on</h1>
+          <p className="text-sm text-ink-2">Your <strong className="text-ink">{result.card}</strong> will be charged automatically after each flight. Any account credit is used first, and a receipt comes by email every time.</p>
+          {account && account.balanceCents > 0 && <p className="text-xs text-ink-3">Your current balance of {money(account.balanceCents)} isn&apos;t charged automatically. You can pay it from your account.</p>}
+        </>
+      ) : result.status === "paid" ? (
         <>
           <h1 className="text-xl font-bold text-ink">Payment received</h1>
           <p className="text-sm text-ink-2">Thanks! {money(result.amountCents)} was added to your account{account ? <>. {account.balanceCents > 0 ? <>Balance due now: <strong className="font-mono text-ink">{money(account.balanceCents)}</strong></> : account.balanceCents < 0 ? <>You have <strong className="font-mono text-ink">{money(-account.balanceCents)}</strong> in credit</> : "You're all paid up"}.</> : "."}</p>

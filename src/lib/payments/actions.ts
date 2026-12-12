@@ -6,6 +6,8 @@ import { requireRole } from "@/lib/session";
 import { createServiceClient } from "@/lib/supabase/service";
 import { env } from "@/lib/env";
 import { stripe } from "./stripe";
+import { disableAutopay, startAutopaySetup } from "./autopay";
+import { revalidatePath } from "next/cache";
 import { createBalanceCheckout, MAX_PAYMENT_CENTS, MIN_PAYMENT_CENTS, startOnboarding } from "./connect";
 
 /** Admin: connect (or finish connecting) the school's Stripe account. Returns Stripe's onboarding URL. */
@@ -29,6 +31,33 @@ export async function payMyBalance(input: unknown): Promise<ActionResult<{ url: 
     if (!me) return fail("NOT_PROVISIONED", "Your student account isn't set up yet. Ask your school.");
     const r = await createBalanceCheckout({ tenantKey: s.locationId, studentId: String(me.id), studentEmail: (me.email as string | null) ?? s.email ?? null, amountCents: p.data.amountCents });
     return r.ok ? { ok: true, url: r.url } : fail("STRIPE", r.message);
+  });
+}
+
+async function myStudentId(): Promise<{ tenantKey: string; studentId: string } | null> {
+  const s = await requireRole("student");
+  const { data: me } = await createServiceClient().from("people").select("id").eq("ghl_location_id", s.locationId).eq("ghl_user_id", s.userId).eq("role", "student").maybeSingle();
+  return me ? { tenantKey: s.locationId, studentId: String(me.id) } : null;
+}
+
+/** Student: save a card for auto-pay (or replace it). Returns Stripe's hosted page URL. */
+export async function startAutopay(): Promise<ActionResult<{ url: string }>> {
+  return guard<{ url: string }>(async () => {
+    const me = await myStudentId();
+    if (!me) return fail("NOT_PROVISIONED", "Your student account isn't set up yet. Ask your school.");
+    const r = await startAutopaySetup(me);
+    return r.ok ? { ok: true, url: r.url } : fail("STRIPE", r.message);
+  });
+}
+
+/** Student: turn auto-pay off and remove the saved card. */
+export async function turnOffAutopay(): Promise<ActionResult> {
+  return guard(async () => {
+    const me = await myStudentId();
+    if (!me) return fail("NOT_PROVISIONED", "Your student account isn't set up yet. Ask your school.");
+    await disableAutopay(me.tenantKey, me.studentId);
+    revalidatePath("/");
+    return { ok: true };
   });
 }
 

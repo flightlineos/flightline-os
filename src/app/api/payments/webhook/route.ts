@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { recordCheckoutPayment, recordLostDispute, recordRefunds, syncAccount } from "@/lib/payments/connect";
 import { verifyStripeSignature } from "@/lib/payments/stripe";
+import { recordAutopayIntent, recordAutopaySetup } from "@/lib/payments/autopay";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,7 +30,11 @@ export async function POST(req: Request) {
     switch (event.type) {
       case "checkout.session.completed":
       case "checkout.session.async_payment_succeeded":
-        await recordCheckoutPayment(account, obj as Parameters<typeof recordCheckoutPayment>[1]);
+        if (obj.mode === "setup") await recordAutopaySetup(account, obj as Parameters<typeof recordAutopaySetup>[1]);
+        else await recordCheckoutPayment(account, obj as Parameters<typeof recordCheckoutPayment>[1]);
+        break;
+      case "payment_intent.succeeded":
+        await recordAutopayIntent(account, obj as Parameters<typeof recordAutopayIntent>[1]);
         break;
       case "charge.refunded":
         await recordRefunds(account, obj as Parameters<typeof recordRefunds>[1]);

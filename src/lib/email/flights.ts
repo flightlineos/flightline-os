@@ -6,6 +6,7 @@ import { buildReservationIcs } from "@/lib/notifications/ics";
 import { createServiceClient } from "@/lib/supabase/service";
 import { fmtWhen, renderEmail } from "./layout";
 import { sendEmail } from "./send";
+import type { AutopayOutcome } from "@/lib/payments/autopay";
 
 type Row = Record<string, unknown>;
 export type BookingEvent = "BOOKED" | "UPDATED" | "CANCELED";
@@ -145,7 +146,7 @@ export async function sendDayAheadReminders(nowMs = Date.now()): Promise<{ fligh
 }
 
 /** Itemized receipt to the student after check-in (only when something was charged). */
-export async function sendReceiptEmail(locationId: string, reservationId: string): Promise<void> {
+export async function sendReceiptEmail(locationId: string, reservationId: string, autopay?: AutopayOutcome): Promise<void> {
   try {
     const r = await loadReceipt(locationId, reservationId);
     if (!r || r.lines.length === 0) return;
@@ -156,18 +157,32 @@ export async function sendReceiptEmail(locationId: string, reservationId: string
     if (r.tail) rows.push(["Aircraft", r.tail]);
     if (r.cfiName) rows.push(["Instructor", r.cfiName]);
     if (r.hobbs) rows.push(["Hobbs", `${r.hobbs.start.toFixed(1)} → ${r.hobbs.end.toFixed(1)}`]);
+    const first = r.studentName.split(" ")[0];
+    let intro = `Thanks for flying, ${first}. This was charged to your account.`;
+    let cta = { label: "View receipt", url: appUrl(`/receipt/${r.reservationId}`) };
+    let paid = "";
+    if (autopay?.status === "paid") {
+      intro = `Thanks for flying, ${first}. Paid automatically with your ${autopay.card}.`;
+      paid = `${money(autopay.amountCents)} · ${autopay.card}`;
+    } else if (autopay?.status === "pending") {
+      intro = `Thanks for flying, ${first}. Your ${autopay.card} is being charged.`;
+    } else if (autopay?.status === "declined") {
+      intro = `Thanks for flying, ${first}. ${autopay.message} (${autopay.card}), so this flight is on your account. Update your card in FlightLine to keep auto-pay on, or pay your balance there.`;
+      cta = { label: "Update card", url: appUrl("/") };
+    }
     const { html, text } = renderEmail({
       preheader: `Receipt · ${money(r.totalCents)}`,
       heading: `Receipt from ${r.schoolName}`,
-      intro: `Thanks for flying, ${r.studentName.split(" ")[0]}. This was charged to your account.`,
-      rows,
+      intro,
+      rows: paid ? [...rows, ["Paid", paid]] : rows,
       lines: r.lines.map((l) => ({ label: l.description, amount: money(l.amountCents), strike: l.voided })),
       total: { label: "Total", amount: money(r.totalCents) },
-      cta: { label: "View receipt", url: appUrl(`/receipt/${r.reservationId}`) },
+      cta,
       outro: "Questions about a charge? Reply to this email or ask your school.",
       footer: `${r.schoolName} · sent by FlightLine`,
     });
-    await sendEmail({ to, subject: `Receipt: ${r.tail ? `${r.tail} · ` : ""}${money(r.totalCents)}`, html, text });
+    const tag = autopay?.status === "paid" ? " (paid)" : autopay?.status === "declined" ? " · card declined" : "";
+    await sendEmail({ to, subject: `Receipt: ${r.tail ? `${r.tail} · ` : ""}${money(r.totalCents)}${tag}`, html, text });
   } catch (e) {
     console.error("[email] receipt failed", e);
   }

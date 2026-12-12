@@ -3,6 +3,7 @@ import { env } from "@/lib/env";
 import { createServiceClient } from "@/lib/supabase/service";
 import { sendPaymentReceivedEmail } from "@/lib/email/payments";
 import { stripe, stripeConfigured } from "./stripe";
+import { recordAutopaySetup } from "./autopay";
 
 export type PaymentsStatus = {
   configured: boolean; // the platform has a Stripe key at all
@@ -100,6 +101,7 @@ export async function createBalanceCheckout(p: { tenantKey: string; studentId: s
 type CheckoutSession = {
   id: string; payment_status: string; amount_total: number | null; currency: string | null;
   payment_intent: string | { id: string } | null; metadata: Record<string, string> | null;
+  mode?: string; status?: string | null; customer?: string | null; setup_intent?: string | { id: string } | null;
 };
 
 export type RecordResult = { recorded: boolean; amountCents: number; studentId: string | null; reason?: string };
@@ -137,11 +139,15 @@ export async function recordCheckoutPayment(accountId: string, s: CheckoutSessio
 }
 
 /** Return page: fetch the session straight from Stripe (trusted) and record it if paid. */
-export async function confirmCheckoutReturn(tenantKey: string, sessionId: string): Promise<RecordResult & { status: "paid" | "pending" | "unknown" }> {
+export async function confirmCheckoutReturn(tenantKey: string, sessionId: string): Promise<(RecordResult & { status: "paid" | "pending" | "unknown" }) | { status: "card_saved"; card: string; amountCents: 0 }> {
   const org = await orgForTenant(tenantKey);
   if (!org?.stripe_account_id || !/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return { status: "unknown", recorded: false, amountCents: 0, studentId: null };
   const r = await stripe<CheckoutSession>("GET", `checkout/sessions/${sessionId}`, {}, { account: org.stripe_account_id });
   if (!r.ok || r.data.metadata?.fl_tenant !== tenantKey) return { status: "unknown", recorded: false, amountCents: 0, studentId: null };
+  if (r.data.mode === "setup") {
+    const saved = await recordAutopaySetup(org.stripe_account_id, r.data);
+    return saved.saved && saved.card ? { status: "card_saved", card: saved.card, amountCents: 0 } : { status: "unknown", recorded: false, amountCents: 0, studentId: null };
+  }
   if (r.data.payment_status !== "paid") return { status: "pending", recorded: false, amountCents: r.data.amount_total ?? 0, studentId: r.data.metadata?.fl_student ?? null };
   const rec = await recordCheckoutPayment(org.stripe_account_id, r.data);
   return { ...rec, status: "paid" };

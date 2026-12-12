@@ -26,3 +26,19 @@ export function verifyStripeSignature(rawBody: string, header: string | null, se
     return b.length === expected.length && crypto.timingSafeEqual(b, expected);
   });
 }
+
+/** "Visa ••4242" */
+export function cardLabel(card: { brand?: string | null; last4?: string | null } | null | undefined): string {
+  const names: Record<string, string> = { visa: "Visa", mastercard: "Mastercard", amex: "Amex", discover: "Discover", diners: "Diners", jcb: "JCB", unionpay: "UnionPay" };
+  const b = card?.brand ? names[card.brand] ?? card.brand.charAt(0).toUpperCase() + card.brand.slice(1) : "Card";
+  return card?.last4 ? `${b} ••${card.last4}` : b;
+}
+
+/**
+ * What auto-pay charges after a flight: the flight's cost, but never more than the student owes
+ * (credit is used first) or one payment's cap. 0 when it's under Stripe's 50¢ minimum.
+ */
+export function autopayAmountCents(flightCents: number, balanceCents: number, maxCents: number): number {
+  const amount = Math.min(flightCents, balanceCents, maxCents);
+  return amount >= 50 ? amount : 0;
+}

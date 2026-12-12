@@ -101,6 +101,9 @@ export default function StudentAccountClient({ account }: { account: StudentAcco
         <div>
           <h1 className="flex items-center gap-2 text-xl font-bold text-ink"><Wallet className="h-5 w-5 text-emerald-400" aria-hidden /> {account.student.name}</h1>
           {account.student.email && <p className="text-sm text-ink-3">{account.student.email}</p>}
+          <p className={`mt-1 text-xs font-semibold ${account.autopay.failed ? "text-amber-200" : account.autopay.card ? "text-emerald-300" : "text-ink-3"}`}>
+            {account.autopay.card ? (account.autopay.failed ? `Auto-pay: ${account.autopay.card} declined last flight` : `Auto-pay on · ${account.autopay.card}`) : "Auto-pay off"}
+          </p>
         </div>
         <div className="text-right">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-3">{b < 0 ? "Credit" : "Balance due"}</p>

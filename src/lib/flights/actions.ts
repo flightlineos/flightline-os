@@ -6,6 +6,7 @@ import { createTenantSupabaseClient } from "@/lib/supabase/tenant";
 import { after } from "next/server";
 import { fail, guard, invalid, isStaff, scheduleDelivery, STAFF, type ActionResult } from "@/lib/actions/common";
 import { sendBookingEmails, sendReceiptEmail, type BookingEvent } from "@/lib/email/flights";
+import { chargeAfterCheckin } from "@/lib/payments/autopay";
 import { validateWebhookUrl } from "@/lib/outbox/policy";
 import { mapDbError } from "./errors";
 import { BookInput, CancelInput, CheckInInput, HoldInput, UpdateInput, WebhookUrlInput } from "./schemas";
@@ -190,7 +191,7 @@ export async function checkInFlight(input: unknown): Promise<ActionResult<CheckI
     scheduleDelivery(locationId); // flight.checked_in (+ aircraft.grounded) queued atomically by the function
     // Staff check-ins email the receipt from finalizeCheckinBilling (after fuel/discount are added).
     if (session.appRole === "student") {
-      try { after(() => sendReceiptEmail(locationId, v.reservationId)); } catch (e) { console.error("[email] could not schedule receipt", e); }
+      try { after(async () => sendReceiptEmail(locationId, v.reservationId, await chargeAfterCheckin(locationId, v.reservationId))); } catch (e) { console.error("[email] could not schedule receipt", e); }
     }
     return {
       ok: true,

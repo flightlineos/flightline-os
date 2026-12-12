@@ -1,6 +1,7 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
 import type { BillingBasis, FuelBilling } from "./pricing";
+import { getAutopayInfo, type AutopayInfo } from "@/lib/payments/autopay";
 
 type Row = Record<string, unknown>;
 const num = (v: unknown): number | null => (v === null || v === undefined || v === "" ? null : Number(v));
@@ -136,14 +137,15 @@ export async function loadBillingOverview(locationId: string): Promise<BillingOv
   };
 }
 
-export type StudentAccount = { ready: boolean; timezone: string; student: { id: string; name: string; email: string | null }; balanceCents: number; entries: LedgerEntry[] };
+export type StudentAccount = { ready: boolean; timezone: string; student: { id: string; name: string; email: string | null }; balanceCents: number; entries: LedgerEntry[]; autopay: AutopayInfo };
 
 export async function loadStudentAccount(locationId: string, studentId: string): Promise<StudentAccount | null> {
   const svc = createServiceClient();
-  const [tz, p, e] = await Promise.all([
+  const [tz, p, e, autopay] = await Promise.all([
     timezoneOf(locationId),
     svc.from("people").select("id, full_name, email, role").eq("ghl_location_id", locationId).eq("id", studentId).maybeSingle(),
     svc.from("ledger_entries").select("*").eq("ghl_location_id", locationId).eq("student_id", studentId).order("created_at", { ascending: false }),
+    getAutopayInfo(locationId, studentId).catch((): AutopayInfo => ({ card: null, failed: false })),
   ]);
   if (!p.data) return null;
   const entries = e.error ? [] : mapEntries((e.data ?? []) as Row[]);
@@ -152,6 +154,7 @@ export async function loadStudentAccount(locationId: string, studentId: string):
     student: { id: String(p.data.id), name: String(p.data.full_name), email: (p.data.email as string | null) ?? null },
     balanceCents: entries.reduce((s, x) => s + x.amountCents, 0),
     entries,
+    autopay,
   };
 }
 
