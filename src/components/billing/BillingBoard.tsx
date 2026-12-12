@@ -146,7 +146,7 @@ export default function BillingBoard({ data, payments, isAdmin, flash }: { data:
         </section>
       )}
 
-      <section aria-label="Aircraft rates">
+      <section id="rates" aria-label="Aircraft rates" className="scroll-mt-16">
         <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-ink-2">Aircraft rates</h2>
         {data.aircraft.length === 0 ? (
           <p className="rounded-xl border border-dashed border-line bg-panel p-5 text-center text-sm text-ink-2">No aircraft yet. <Link href="/maintenance" className="font-semibold text-emerald-400 hover:underline">Add them on the Fleet page.</Link></p>

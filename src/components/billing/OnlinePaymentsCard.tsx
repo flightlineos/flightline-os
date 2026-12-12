@@ -23,7 +23,7 @@ export default function OnlinePaymentsCard({ status, isAdmin, flash }: { status:
 
   if (status.chargesEnabled) {
     return (
-      <section aria-label="Online payments" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
+      <section id="online-payments" aria-label="Online payments" className="scroll-mt-16 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 text-sm font-bold text-emerald-200"><CheckCircle2 className="h-4 w-4" aria-hidden /> Online payments are on</h2>
           <p className="mt-0.5 text-sm text-ink-2">Students can pay their balance by card from their account. Payments go straight to your Stripe account and show up here automatically.</p>
@@ -37,7 +37,7 @@ export default function OnlinePaymentsCard({ status, isAdmin, flash }: { status:
 
   const started = !!status.accountId;
   return (
-    <section aria-label="Online payments" className="rounded-xl border border-line bg-panel p-4">
+    <section id="online-payments" aria-label="Online payments" className="scroll-mt-16 rounded-xl border border-line bg-panel p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 max-w-2xl">
           <h2 className="flex items-center gap-2 text-sm font-bold text-ink"><CreditCard className="h-4 w-4 text-emerald-400" aria-hidden /> {started ? "Finish setting up online payments" : "Let students pay online"}</h2>
