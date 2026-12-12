@@ -87,6 +87,7 @@ export default async function ConnectPage({
             <LogIn className="h-5 w-5" aria-hidden /> Sign in
           </button>
           <p className="text-center text-xs text-ink-3"><Link href="/forgot" className="underline hover:text-ink">Forgot your password?</Link></p>
+          <p className="text-center text-[11px] text-ink-3"><Link href="/terms" className="hover:text-ink">Terms</Link> · <Link href="/privacy" className="hover:text-ink">Privacy</Link></p>
           {devLoginUrl && (
             <a href={devLoginUrl} className="block text-center text-xs text-ink-3 underline hover:text-ink">
               Dev: continue as {isStudent ? "student" : "dispatcher"}

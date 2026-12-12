@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
 import { INTRO_MONTHS, INTRO_PRICE_MONTHLY, PRICE_MONTHLY } from "@/lib/saas/founding-offer";
@@ -181,6 +182,9 @@ export default function TrialSignupForm({ intro = true }: { intro?: boolean }) {
         )}
       </button>
 
+      <p className="text-center text-xs text-ink-3">
+        By starting your trial you agree to the <Link href="/terms" target="_blank" className="underline hover:text-ink">Terms of Service</Link> and <Link href="/privacy" target="_blank" className="underline hover:text-ink">Privacy Policy</Link>.
+      </p>
       <p className="flex items-center justify-center gap-1.5 text-center text-xs text-ink-3">
         <ShieldCheck className="h-4 w-4 text-emerald-400" aria-hidden /> Unlimited aircraft, CFIs and students included.
       </p>
