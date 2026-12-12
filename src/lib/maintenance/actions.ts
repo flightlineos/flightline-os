@@ -11,6 +11,7 @@ const DATE_OPT = z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD"
 
 const UpdateMaintenanceInput = z.object({
   aircraftId: z.string().uuid("Invalid aircraft ID"),
+  makeModel: z.string().trim().max(80).nullable().optional(),
   status: z.enum(["available", "maintenance", "grounded"]),
   groundedReason: z.string().trim().max(400).nullable(),
   isForHire: z.boolean(),
@@ -33,6 +34,7 @@ export async function updateAircraftMaintenance(input: unknown): Promise<ActionR
     const { data, error } = await supabase
       .from("aircraft")
       .update({
+        ...(d.makeModel !== undefined ? { make_model: d.makeModel || null } : {}),
         status: d.status, grounded_reason: reason, is_for_hire: d.isForHire,
         current_hobbs: Math.round(d.currentHobbs * 10) / 10, current_tach: Math.round(d.currentTach * 10) / 10,
         next_100hr_tach: d.next100hrTach === null ? null : Math.round(d.next100hrTach * 10) / 10,

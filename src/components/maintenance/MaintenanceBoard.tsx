@@ -23,6 +23,7 @@ function CountdownPill({ label, valueText, warn, overdue }: { label: string; val
 
 function AircraftCard({ ac, canEdit }: { ac: MaintenanceAircraft; canEdit: boolean }) {
   const router = useRouter();
+  const [makeModel, setMakeModel] = useState(ac.makeModel ?? "");
   const [status, setStatus] = useState<MaintenanceAircraft["status"]>(ac.status);
   const [groundedReason, setGroundedReason] = useState(ac.groundedReason ?? "");
   const [isForHire, setIsForHire] = useState(ac.isForHire);
@@ -49,7 +50,7 @@ function AircraftCard({ ac, canEdit }: { ac: MaintenanceAircraft; canEdit: boole
     if (next100Num !== null && !Number.isFinite(next100Num)) { setError("Next 100-hr Tach must be a valid number or blank."); return; }
     start(async () => {
       const res = await updateAircraftMaintenance({
-        aircraftId: ac.id, status, groundedReason: groundedReason.trim() || null, isForHire,
+        aircraftId: ac.id, makeModel: makeModel.trim() || null, status, groundedReason: groundedReason.trim() || null, isForHire,
         currentHobbs: hobbsNum, currentTach: tachNum, next100hrTach: next100Num,
         annualDueDate: annualDue.trim() || null, eltDueDate: eltDue.trim() || null, transponderDueDate: xpdrDue.trim() || null,
       });
@@ -72,7 +73,11 @@ function AircraftCard({ ac, canEdit }: { ac: MaintenanceAircraft; canEdit: boole
             <h2 className="font-mono text-lg font-bold tracking-wide text-ink">{ac.tail}</h2>
             <span className={`rounded-md border px-2 py-0.5 font-mono text-xs font-bold uppercase ${statusBadge}`}>{status}</span>
           </div>
-          <p className="mt-0.5 text-xs text-ink-3">{ac.makeModel ?? "Aircraft"}</p>
+          {canEdit ? (
+            <input aria-label={`${ac.tail} make / model`} type="text" maxLength={80} disabled={pending} placeholder="Add make / model (e.g. Cessna 172S)" value={makeModel} onChange={(e) => { setMakeModel(e.target.value); setSavedMsg(null); }} className="mt-1 h-8 w-64 max-w-full rounded-md border border-line bg-panel-2 px-2 text-xs text-ink-2 placeholder:text-ink-3 hover:border-line focus:border-emerald-500 focus:bg-panel-2 focus:outline-none" />
+          ) : (
+            <p className="mt-0.5 text-xs text-ink-3">{ac.makeModel ?? "Aircraft"}</p>
+          )}
         </div>
         <Link href="/squawks" className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors ${ac.openSquawksCount > 0 ? "border-amber-500/40 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25" : "border-line bg-panel-2 text-ink-2 hover:text-ink"}`}>
           <AlertTriangle className="h-3.5 w-3.5" aria-hidden />
