@@ -10,7 +10,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const isOwner = session?.userId === "dev-owner";
   return (
     <div className="liquid-glass-canvas flex min-h-dvh flex-col text-ink">
-      {session && <AppNav role={session.appRole} isOwner={isOwner} />}
+      {session && <AppNav role={session.appRole} isOwner={isOwner} name={session.name ?? session.email} />}
       <div className={session ? "flex-1 pt-12 print:pt-0" : "flex-1"}>{children}</div>
     </div>
   );

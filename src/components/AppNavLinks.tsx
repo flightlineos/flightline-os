@@ -4,12 +4,13 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import ZuluClock from "./ZuluClock";
+import ProfileMenu from "./ProfileMenu";
 
 /**
  * Compact EFB-style top bar: brand, tab links with an active underline, UTC clock, role tag. 48 px tall = 48 px touch targets.
  * Fixed (not sticky) so it never drifts with phone overscroll or address-bar resizing; the layout reserves its height.
  */
-export default function AppNavLinks({ links, roleLabel }: { links: { href: string; label: string }[]; roleLabel?: string }) {
+export default function AppNavLinks({ links, roleLabel, name }: { links: { href: string; label: string }[]; roleLabel?: string; name?: string }) {
   const path = usePathname();
   // The tab you clicked lights up immediately, before the server has rendered the new page.
   const [clicked, setClicked] = useState<string | null>(null);
@@ -42,15 +43,7 @@ export default function AppNavLinks({ links, roleLabel }: { links: { href: strin
       </nav>
       <div className="ml-2 flex shrink-0 items-center gap-3">
         <ZuluClock />
-        {roleLabel && <span className="hidden rounded border border-line px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-ink-2 sm:inline">{roleLabel}</span>}
-        <Link href="/account/password" className="hidden min-h-[36px] items-center whitespace-nowrap rounded px-2 text-xs font-semibold text-ink-3 hover:text-ink sm:inline-flex">
-          Password
-        </Link>
-        <form method="post" action="/api/auth/logout">
-          <button type="submit" className="inline-flex min-h-[36px] items-center whitespace-nowrap rounded px-2 text-xs font-semibold text-ink-3 hover:text-ink">
-            Sign out
-          </button>
-        </form>
+        <ProfileMenu name={name || "Account"} roleLabel={roleLabel} />
       </div>
     </header>
   );

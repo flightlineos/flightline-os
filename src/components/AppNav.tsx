@@ -25,15 +25,15 @@ const STUDENT_LINKS = [
   { href: "/squawks", label: "Squawks" },
 ];
 
-export default function AppNav({ role, isOwner = false }: { role: AppRole; isOwner?: boolean }) {
+export default function AppNav({ role, isOwner = false, name }: { role: AppRole; isOwner?: boolean; name?: string }) {
   if (isOwner) {
-    return <AppNavLinks links={OWNER_LINKS} roleLabel="owner" />;
+    return <AppNavLinks links={OWNER_LINKS} roleLabel="owner" name={name} />;
   }
   if (role === "student") {
-    return <AppNavLinks links={STUDENT_LINKS} roleLabel={role} />;
+    return <AppNavLinks links={STUDENT_LINKS} roleLabel={role} name={name} />;
   }
   if (role === "cfi") {
-    return <AppNavLinks links={CFI_LINKS} roleLabel={role} />;
+    return <AppNavLinks links={CFI_LINKS} roleLabel={role} name={name} />;
   }
-  return <AppNavLinks links={SCHOOL_ADMIN_LINKS} roleLabel={role} />;
+  return <AppNavLinks links={SCHOOL_ADMIN_LINKS} roleLabel={role} name={name} />;
 }
