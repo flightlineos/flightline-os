@@ -8,16 +8,16 @@ const OWNER_LINKS = [
 
 const SCHOOL_ADMIN_LINKS = [
   { href: "/dispatch", label: "Dispatch" },
-  { href: "/squawks", label: "Squawks" },
   { href: "/maintenance", label: "Fleet" },
-  { href: "/billing", label: "Billing" },
   { href: "/team", label: "People" },
+  { href: "/billing", label: "Billing" },
+  { href: "/squawks", label: "Squawks" },
 ];
 
 const CFI_LINKS = [
   { href: "/dispatch", label: "Dispatch" },
-  { href: "/squawks", label: "Squawks" },
   { href: "/maintenance", label: "Fleet" },
+  { href: "/squawks", label: "Squawks" },
 ];
 
 const STUDENT_LINKS = [
