@@ -15,6 +15,10 @@ type Props = {
   gridHeight?: GridHeightMode;
   onSelect: (reservationId: string) => void;
   onSlot: (slot: SlotPick) => void;
+  /** Landing-page animation only: a fixed "now" for the red line and the starting scroll. */
+  nowOverrideMs?: number;
+  /** Landing-page animation only: blocks drawn invisible (then faded in). */
+  hiddenIds?: ReadonlySet<string>;
 };
 
 const COL_W = "w-36"; // 144px per resource column
@@ -23,7 +27,7 @@ const GUTTER_W = "w-14";
 // Hour/half-hour hairlines and the unavailable hatch are the `efb-hours` / `efb-hatch` utilities in globals.css.
 const hourVar = { "--hour-px": `${GRID.pxPerHour}px` } as React.CSSProperties;
 
-function BlockButton({ block, column, data, selected, onSelect }: { block: Block; column: Column; data: DispatchData; selected: boolean; onSelect: (id: string) => void }) {
+function BlockButton({ block, column, data, selected, hidden, onSelect }: { block: Block; column: Column; data: DispatchData; selected: boolean; hidden?: boolean; onSelect: (id: string) => void }) {
   const r = block.reservation;
   const tone = reservationTone(r);
   const s = TONE_STYLES[tone.tone];
@@ -38,9 +42,10 @@ function BlockButton({ block, column, data, selected, onSelect }: { block: Block
       type="button"
       aria-label={label}
       aria-pressed={selected}
+      data-res-id={r.id}
       onClick={(e) => { e.stopPropagation(); onSelect(r.id); }}
       style={{ top: block.geometry.top, height: block.geometry.height }}
-      className={`absolute inset-x-1 overflow-hidden rounded-lg border-2 px-1.5 py-1 text-left text-xs leading-tight transition ${s.block} ${selected ? "ring-4 ring-emerald-500/70" : "hover:brightness-125"} ${block.geometry.clippedTop ? "rounded-t-none" : ""} ${block.geometry.clippedBottom ? "rounded-b-none" : ""}`}
+      className={`absolute inset-x-1 overflow-hidden rounded-lg border-2 px-1.5 py-1 text-left text-xs leading-tight transition ${s.block} ${selected ? "ring-4 ring-emerald-500/70" : "hover:brightness-125"} ${block.geometry.clippedTop ? "rounded-t-none" : ""} ${block.geometry.clippedBottom ? "rounded-b-none" : ""} ${hidden ? "opacity-0" : "opacity-100"} duration-500`}
     >
       <span className="flex items-center gap-1 font-semibold">
         <span className={`inline-flex h-4 items-center rounded-sm px-1 font-mono text-[10px] font-bold uppercase ${s.chip}`}>{tone.tone === "done" ? "done" : tone.tone === "hold" ? "hold" : r.flightType}</span>
@@ -53,7 +58,7 @@ function BlockButton({ block, column, data, selected, onSelect }: { block: Block
   );
 }
 
-export default function DispatchGrid({ data, selectedId, gridHeight = "split", onSelect, onSlot }: Props) {
+export default function DispatchGrid({ data, selectedId, gridHeight = "split", onSelect, onSlot, nowOverrideMs, hiddenIds }: Props) {
   const columns = useMemo(() => buildColumns(data), [data]);
   const hours = hourMarks(data.startHour, data.endHour);
   const totalPx = hours.length * GRID.pxPerHour;
@@ -66,7 +71,8 @@ export default function DispatchGrid({ data, selectedId, gridHeight = "split", o
     return () => clearInterval(t);
   }, []);
 
-  const nowTop = data.isToday && nowMs !== null ? nowLineTop(nowMs, data.gridStartMs, data.gridEndMs) : null;
+  const shownNow = nowOverrideMs ?? nowMs;
+  const nowTop = data.isToday && shownNow !== null ? nowLineTop(shownNow, data.gridStartMs, data.gridEndMs) : null;
 
   // Start scrolled to "now" (today) or to the first block / morning (other days).
   useEffect(() => {
@@ -75,7 +81,7 @@ export default function DispatchGrid({ data, selectedId, gridHeight = "split", o
     const first = columns.flatMap((c) => c.blocks).reduce<number | null>((m, b) => (m === null || b.geometry.top < m ? b.geometry.top : m), null);
     // Read the clock here: the `nowMs` state is still null on the first render, so using it would
     // always skip "now" and land on the first flight.
-    const nowAtMount = data.isToday ? nowLineTop(Date.now(), data.gridStartMs, data.gridEndMs) : null;
+    const nowAtMount = data.isToday ? nowLineTop(nowOverrideMs ?? Date.now(), data.gridStartMs, data.gridEndMs) : null;
     const target = nowAtMount ?? first ?? GRID.pxPerHour;
     el.scrollTop = Math.max(0, target - 96);
     // run once per day shown
@@ -134,7 +140,7 @@ export default function DispatchGrid({ data, selectedId, gridHeight = "split", o
               }}
             >
               {c.blocks.map((b) => (
-                <BlockButton key={`${c.key}:${b.reservation.id}`} block={b} column={c} data={data} selected={selectedId === b.reservation.id} onSelect={onSelect} />
+                <BlockButton key={`${c.key}:${b.reservation.id}`} block={b} column={c} data={data} selected={selectedId === b.reservation.id} hidden={hiddenIds?.has(b.reservation.id)} onSelect={onSelect} />
               ))}
             </div>
           ))}

@@ -57,6 +57,9 @@ const FAQ = [
   { q: "What happens after the 30-day trial?", a: "If you stay, your card is charged the monthly price on day 31. If you cancel before then, you pay nothing." },
 ];
 
+/** The landing board shows one field's live weather (La Crosse, WI). */
+const ICAO = "KLSE";
+
 const CATEGORY_TEXT: Record<LandingWeather["flightCategory"], string> = {
   VFR: "text-vfr",
   MVFR: "text-mvfr",
@@ -76,31 +79,14 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
     document.addEventListener("mousedown", onDocClick);
     return () => document.removeEventListener("mousedown", onDocClick);
   }, []);
-  const [icao, setIcao] = useState("KLSE");
-  const [airportInput, setAirportInput] = useState("KLSE");
   const [wxLoading, setWxLoading] = useState(true);
-  const [wxError, setWxError] = useState("");
   const [wx, setWx] = useState<LandingWeather | null>(null);
-  const PRESET_AIRPORTS = [{ code: "KLSE", label: "KLSE — La Crosse, WI" },{ code: "KRST", label: "KRST — Rochester, MN" },{ code: "KMSN", label: "KMSN — Madison, WI" },{ code: "KOSH", label: "KOSH — Oshkosh, WI" },{ code: "KAPA", label: "KAPA — Centennial, CO" },{ code: "KDVT", label: "KDVT — Deer Valley, AZ" },{ code: "KFXE", label: "KFXE — Ft Lauderdale, FL" },{ code: "KPAO", label: "KPAO — Palo Alto, CA" }];
-  const normalizeCode = (r: string) => { const c = r.trim().toUpperCase().replace(/[^A-Z0-9]/g, ""); return c.length === 3 && /^[A-Z]{3}$/.test(c) ? "K" + c : c.slice(0, 4); };
-  // One picker drives everything: the map fetches the weather once and hands it back here,
-  // so the text and the map always show the same airport and observation.
-  const selectAirport = useCallback(
-    (code: string) => {
-      setWxError("");
-      setAirportInput(code);
-      if (code === icao) return;
-      setWxLoading(true);
-      setIcao(code);
-    },
-    [icao]
-  );
   const handleWeather = useCallback(
     (payload: LocalPayload | null) => {
-      setWx(toLandingWeather(icao, payload));
+      setWx(toLandingWeather(ICAO, payload));
       setWxLoading(false);
     },
-    [icao]
+    []
   );
 
   return (
@@ -136,7 +122,7 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
           </div>
           <div className="mx-auto w-full max-w-md lg:max-w-none">
             <DemoCheckIn />
-            <p className="mt-2 text-center text-xs text-ink-3">This is the real billing math the app uses. Try a solo flight or change the Hobbs.</p>
+            <p className="mt-2 text-center text-xs text-ink-3">The real billing math from the app, running on its own. <Link href="/demo" className="font-semibold text-vfr hover:underline">Try it yourself in the live demo</Link></p>
           </div>
         </div>
       </section>
@@ -161,7 +147,7 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
           <div className="text-center">
             <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-vfr">The real app, live</span>
             <h2 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">Run the whole day from one screen</h2>
-            <p className="mx-auto mt-2 max-w-2xl text-sm text-ink-2">Type your airport to load its live weather, then look at the board your CFIs and dispatchers use. This is the same screen you get on day one of your trial.</p>
+            <p className="mx-auto mt-2 max-w-2xl text-sm text-ink-2">Live weather for the field and the board your CFIs and dispatchers use, running on its own. This is the same screen you get on day one of your trial.</p>
             <Link href="/demo" className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-vfr hover:underline">Open the full demo school: book, check in, bill <ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </div>
           <div className="liquid-glass mt-8 rounded-3xl p-4 sm:p-6">
@@ -173,15 +159,8 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
                   {wx && <span className={`whitespace-nowrap rounded-md border border-line bg-panel px-2 py-0.5 font-mono text-[11px] font-bold ${CATEGORY_TEXT[wx.flightCategory]}`}>{wx.station} • {wx.flightCategory}</span>}
                   {wxLoading && <span className="font-mono text-[11px] text-ink-3">Updating…</span>}
                 </div>
-                <form onSubmit={(e) => { e.preventDefault(); const n = normalizeCode(airportInput); if (n.length >= 3) selectAirport(n); else setWxError("Enter a 3- or 4-letter airport code"); }} className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center overflow-hidden rounded-lg border border-line bg-panel">
-                    <input type="text" aria-label="Airport code" list="landing-airport-list" maxLength={4} value={airportInput} onChange={(e) => setAirportInput(e.target.value.toUpperCase())} placeholder="ICAO (KORD)" className="w-28 bg-transparent px-2.5 py-1.5 font-mono text-xs font-bold uppercase text-ink focus:outline-none" />
-                    <datalist id="landing-airport-list">{PRESET_AIRPORTS.map((a) => <option key={a.code} value={a.code}>{a.label}</option>)}</datalist>
-                    <button type="submit" className="border-l border-line bg-emerald-500/20 px-2.5 py-1.5 font-mono text-xs font-bold text-vfr hover:bg-emerald-500/30">Load</button>
-                  </div>
-                </form>
+                <span className="font-mono text-[11px] text-ink-3">La Crosse, WI</span>
               </div>
-              {wxError && <p className="mt-2 font-mono text-xs text-ifr">{wxError}</p>}
               {wx ? (
                 <>
                   <p className="mt-3 rounded-xl border border-line bg-panel px-3 py-2 font-mono text-xs text-ink-2">{wx.rawMetar}</p>
@@ -194,12 +173,12 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
               ) : (
                 !wxLoading && (
                   <p role="status" className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 font-mono text-xs text-amber-200">
-                    No current observation for {icao}. Check aviationweather.gov before flying.
+                    No current observation for {ICAO}. Check aviationweather.gov before flying.
                   </p>
                 )
               )}
             </div>
-            <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-canvas/70"><LocalWeatherMap icao={icao} onData={handleWeather} onSelectAirport={selectAirport} /></div>
+            <div inert className="mt-4 select-none overflow-hidden rounded-2xl border border-line bg-canvas/70"><LocalWeatherMap icao={ICAO} onData={handleWeather} onSelectAirport={() => undefined} /></div>
             <div className="mt-4">
               <DemoDispatchBoard />
             </div>
