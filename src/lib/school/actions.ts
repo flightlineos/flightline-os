@@ -1,0 +1,24 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { fail, guard, invalid, type ActionResult } from "@/lib/actions/common";
+import { DEMO_OFF, isDemoTenant } from "@/lib/demo/tenant";
+import { requireRole } from "@/lib/session";
+import { createServiceClient } from "@/lib/supabase/service";
+
+const ReplyToInput = z.object({ email: z.string().trim().toLowerCase().email("Enter a valid email address").max(254) });
+
+/** Admin: where students' replies to FlightLine emails go (the school's contact email). */
+export async function updateReplyToEmail(input: unknown): Promise<ActionResult> {
+  return guard(async () => {
+    const p = ReplyToInput.safeParse(input);
+    if (!p.success) return invalid(p.error);
+    const s = await requireRole("admin");
+    if (isDemoTenant(s.locationId)) return fail("DEMO", DEMO_OFF);
+    const { error } = await createServiceClient().from("organizations").update({ contact_email: p.data.email }).eq("tenant_key", s.locationId);
+    if (error) return fail("DB_ERROR", "Couldn't save that. Please try again.");
+    revalidatePath("/billing");
+    return { ok: true };
+  });
+}

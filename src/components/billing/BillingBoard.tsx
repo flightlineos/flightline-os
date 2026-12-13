@@ -9,6 +9,7 @@ import type { AircraftRateRow, BillingOverview, InstructorRateRow } from "@/lib/
 import { money, parseDollars } from "@/lib/billing/pricing";
 import type { PaymentsStatus } from "@/lib/payments/connect";
 import OnlinePaymentsCard from "./OnlinePaymentsCard";
+import ReplyToCard from "./ReplyToCard";
 import ManageSubscriptionButton from "./ManageSubscriptionButton";
 
 const field = "h-10 w-full rounded-lg border border-line bg-panel-2 px-2.5 font-mono text-sm tabular-nums text-ink focus:border-emerald-500 focus:outline-none";
@@ -80,7 +81,7 @@ function InstructorRateForm({ p }: { p: InstructorRateRow }) {
   );
 }
 
-export default function BillingBoard({ data, payments, isAdmin, flash }: { data: BillingOverview; payments: PaymentsStatus; isAdmin: boolean; flash?: "return" | "refresh" }) {
+export default function BillingBoard({ data, payments, isAdmin, flash, replyTo = "" }: { data: BillingOverview; payments: PaymentsStatus; isAdmin: boolean; flash?: "return" | "refresh"; replyTo?: string }) {
   const owing = data.students.filter((s) => s.balanceCents > 0).length;
   const noRates = data.aircraft.every((a) => !a.hourlyRateCents) && data.instructors.every((p) => !p.flightRateCents);
   return (
@@ -104,6 +105,7 @@ export default function BillingBoard({ data, payments, isAdmin, flash }: { data:
       {data.ready && noRates && <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-sm text-ink-2"><strong className="text-ink">Start here:</strong> set an hourly rate for each aircraft and instructor below. From then on, every check-in creates the charges for you.</p>}
 
       {data.ready && <OnlinePaymentsCard status={payments} isAdmin={isAdmin} flash={flash} />}
+      {isAdmin && <ReplyToCard email={replyTo} />}
 
       {data.unbilled.length > 0 && (
         <section aria-label="Flights not charged" className="rounded-xl border border-amber-400/40 bg-amber-400/5 p-4">

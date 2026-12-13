@@ -152,7 +152,11 @@ export async function sendReceiptEmail(locationId: string, reservationId: string
   try {
     const r = await loadReceipt(locationId, reservationId);
     if (!r || r.lines.length === 0) return;
-    const { data: p } = await createServiceClient().from("people").select("email").eq("id", r.studentId).eq("ghl_location_id", locationId).maybeSingle();
+    const svc = createServiceClient();
+    const [{ data: p }, { data: org }] = await Promise.all([
+      svc.from("people").select("email").eq("id", r.studentId).eq("ghl_location_id", locationId).maybeSingle(),
+      svc.from("organizations").select("contact_email").eq("tenant_key", locationId).maybeSingle(),
+    ]);
     const to = (p?.email as string | null) ?? null;
     if (!to) return;
     const rows: [string, string][] = [["Flight", fmtWhen(r.startMs, r.endMs, r.timezone)]];
@@ -184,7 +188,8 @@ export async function sendReceiptEmail(locationId: string, reservationId: string
       footer: `${r.schoolName} · sent by FlightLine`,
     });
     const tag = autopay?.status === "paid" ? " (paid)" : autopay?.status === "declined" ? " · card declined" : "";
-    await sendEmail({ to, subject: `Receipt: ${r.tail ? `${r.tail} · ` : ""}${money(r.totalCents)}${tag}`, html, text });
+    // "Questions about a charge? Reply to this email": replies go to the school.
+    await sendEmail({ to, subject: `Receipt: ${r.tail ? `${r.tail} · ` : ""}${money(r.totalCents)}${tag}`, html, text, replyTo: (org?.contact_email as string | null) ?? undefined });
   } catch (e) {
     console.error("[email] receipt failed", e);
   }
