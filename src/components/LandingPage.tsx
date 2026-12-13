@@ -24,9 +24,9 @@ const STEPS = [
 
 const FEATURE_GROUPS = [
   { title: "Get paid", icon: Wallet, items: ["Automatic charges at check-in (Hobbs or tach, wet or dry)", "Student accounts with live balances", "Online card payments to your own Stripe", "Itemized receipts by email", "Payments, credits and refunds tracked"] },
-  { title: "Run the day", icon: CalendarCheck, items: ["Dispatch board for every airplane and instructor", "Students book their own flights", "Live METAR/TAF weather and radar", "Weather holds in one tap", "Works on any phone, no app to install"] },
+  { title: "Run the day", icon: CalendarCheck, items: ["Dispatch board for every airplane and instructor", "Students book their own flights", "Live METAR/TAF weather and radar", "Weather holds in one tap", "Add it to any phone's home screen, no app store"] },
   { title: "Stay airworthy", icon: Wrench, items: ["Squawks logged from the ramp, with photos", "Grounding squawks block dispatch", "Hobbs and tach update at every check-in", "100-hour and annual countdowns"] },
-  { title: "Fewer questions", icon: Mail, items: ["Booking, change and cancel emails with calendar invites", "Day-before flight reminders", "Self-serve password reset", "Roles for admins, dispatchers, CFIs and students"] },
+  { title: "Fewer questions", icon: Mail, items: ["Booking, change and cancel emails with calendar invites", "Day-before flight reminders", "Phone notifications for bookings and weather holds", "Self-serve password reset", "Roles for admins, dispatchers, CFIs and students"] },
 ];
 
 const FIT_YES = [
@@ -50,7 +50,7 @@ const FAQ = [
   { q: "How long does setup take?", a: "Most schools are running the same afternoon. Import your students and airplanes from a spreadsheet, set an hourly rate for each, and you're ready. Or send us your lists in any format, even an export from your old software, and we'll set it up for you." },
   { q: "Is there a contract?", a: "No. It's month to month. Admins can update the card, see invoices or cancel online from the Billing page at any time." },
   { q: "Where does the students' money go?", a: "Straight to your own Stripe account, then to your bank. FlightLine never holds your money. Stripe's standard card processing fees apply." },
-  { q: "Do my students need to download an app?", a: "No. FlightLine works in any phone or computer browser. Students sign in to see their flights, book, check weather and pay their balance." },
+  { q: "Do my students need to download an app?", a: "No app store needed. FlightLine works in any phone or computer browser, and students can add it to their home screen in one tap to use it like an app, with notifications for bookings, weather holds and reminders." },
   { q: "Can students still pay at the front desk?", a: "Yes. Record cash, check or card payments in a couple of taps, and they show on the student's account and balance right away." },
   { q: "What if I have more airplanes later?", a: "Adding airplanes doesn't change your price. Unlimited aircraft, instructors and students are included." },
   { q: "Is our data safe and private?", a: "Every school's data is kept separate and checked by automated tests, connections are encrypted, and passwords are never stored in readable form. Card numbers never touch FlightLine; Stripe handles them." },

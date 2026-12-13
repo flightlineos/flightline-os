@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, LogOut, UserRound } from "lucide-react";
+import { Bell, ChevronDown, LogOut, UserRound } from "lucide-react";
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -42,6 +42,7 @@ export default function ProfileMenu({ name, roleLabel }: { name: string; roleLab
           </div>
           <div className="pt-1.5">
             <Link role="menuitem" href="/account" className={item}><UserRound className="h-4 w-4" aria-hidden /> Profile &amp; password</Link>
+            <Link role="menuitem" href="/account#notifications" className={item}><Bell className="h-4 w-4" aria-hidden /> Notifications</Link>
             <form method="post" action="/api/auth/logout">
               <button role="menuitem" type="submit" className={item}><LogOut className="h-4 w-4" aria-hidden /> Sign out</button>
             </form>

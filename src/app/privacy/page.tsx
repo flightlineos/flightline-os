@@ -56,6 +56,7 @@ export default function PrivacyPage() {
           <li>A sign-in cookie that keeps you signed in (see Cookies below).</li>
           <li>Basic technical logs kept by our hosting provider, such as IP address, browser type and the pages requested, used for security and troubleshooting.</li>
           <li>Feedback you choose to send us from inside the app.</li>
+          <li>If you turn on notifications, a notification address for that device, issued by your browser&apos;s or phone&apos;s push service (Apple, Google, Mozilla or Microsoft), so we can send you flight notifications. Turning notifications off, or removing your account, deletes it.</li>
         </ul>
       </section>
 
@@ -81,6 +82,7 @@ export default function PrivacyPage() {
           <li><strong>Supabase</strong>: database and private file storage.</li>
           <li><strong>Stripe</strong>: FlightLine subscription billing and schools&apos; online payments.</li>
           <li><strong>Resend</strong>: delivering email.</li>
+          <li><strong>Apple, Google, Mozilla and Microsoft push services</strong>: delivering notifications to devices that turned them on. Notifications are encrypted so these services pass them along without being able to read them.</li>
         </ul>
         <p>
           Weather, map and radar images are loaded from aviationweather.gov (National Weather Service), Esri/ArcGIS and RainViewer. No personal information is sent to them, though like any website they can see your IP address when your browser loads their images.
@@ -122,6 +124,7 @@ export default function PrivacyPage() {
         <ul>
           <li>You can update your name and phone number on your Profile page. Your school can update your email.</li>
           <li>Students can turn off auto-pay and remove their saved card at any time.</li>
+          <li>You can turn notifications on or off for each device on your Profile page, or in your phone&apos;s settings.</li>
           <li>You can ask for a copy of your information, or for it to be corrected or deleted. If you&apos;re a student or instructor, ask your school, or email us and we&apos;ll work with your school. Some records, such as flight and billing history, may need to be kept by your school.</li>
         </ul>
         <p>Depending on where you live, you may have additional rights under state privacy laws. Email {mail} to use them. We won&apos;t treat you differently for asking.</p>

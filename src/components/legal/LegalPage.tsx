@@ -6,7 +6,7 @@ export const LEGAL = {
   email: "support@flightlineos.com",
   site: "flightlineos.com",
   state: "Wisconsin",
-  updated: "December 12, 2026",
+  updated: "December 13, 2026",
 };
 
 /** Shared frame for /privacy and /terms: readable width, plain styling, links to each other. */

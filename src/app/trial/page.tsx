@@ -79,7 +79,7 @@ export default async function TrialPage({
                 <div className="rounded-xl border border-line bg-panel p-4">
                   <CalendarCheck className="h-5 w-5 text-emerald-400" aria-hidden />
                   <h2 className="mt-2 text-sm font-bold text-ink">Tap-to-Book Dispatch and Calendar</h2>
-                  <p className="mt-1 text-xs text-ink-3">Schedule aircraft and CFIs in seconds with automatic calendar invites and SMS notifications.</p>
+                  <p className="mt-1 text-xs text-ink-3">Schedule aircraft and CFIs in seconds with automatic calendar invites, email confirmations and phone notifications.</p>
                 </div>
                 <div className="rounded-xl border border-line bg-panel p-4">
                   <ClipboardCheck className="h-5 w-5 text-emerald-400" aria-hidden />

@@ -8,6 +8,8 @@ import { fmtWhen, renderEmail } from "./layout";
 import { sendEmail } from "./send";
 import type { AutopayOutcome } from "@/lib/payments/autopay";
 import { isDemoTenant } from "@/lib/demo/tenant";
+import { bookingPush, receiptPush, reminderPush, weatherHoldPush, type FlightFacts, type Viewer } from "@/lib/push/messages";
+import { pushToPerson } from "@/lib/push/send";
 
 type Row = Record<string, unknown>;
 export type BookingEvent = "BOOKED" | "UPDATED" | "CANCELED";
@@ -19,7 +21,7 @@ const appUrl = (path = "/") => `${env().APP_URL.replace(/\/+$/, "")}${path}`;
 
 type FlightInfo = {
   id: string; flightType: string; startMs: number; endMs: number; tail: string | null; icao: string | null;
-  schoolName: string; timezone: string; schoolEmail: string | null;
+  schoolName: string; timezone: string; schoolEmail: string | null; locationId: string; studentId: string | null; cfiId: string | null;
   student: { name: string; email: string | null } | null; cfi: { name: string; email: string | null } | null;
 };
 
@@ -56,6 +58,9 @@ async function loadFlights(ids: string[]): Promise<FlightInfo[]> {
       schoolName: String(org?.name ?? loc?.name ?? "Your flight school"),
       timezone: String(loc?.timezone ?? "America/Chicago"),
       schoolEmail: (org?.contact_email as string | null) ?? null,
+      locationId: String(r.ghl_location_id),
+      studentId: r.student_id ? String(r.student_id) : null,
+      cfiId: r.cfi_id ? String(r.cfi_id) : null,
       student: r.student_id ? personOf.get(String(r.student_id)) ?? null : null,
       cfi: r.cfi_id ? personOf.get(String(r.cfi_id)) ?? null : null,
     };
@@ -76,6 +81,27 @@ function recipients(f: FlightInfo) {
   if (f.student?.email) out.push({ name: f.student.name, email: f.student.email, viewer: "student" });
   if (f.cfi?.email && f.cfi.email.toLowerCase() !== f.student?.email?.toLowerCase()) out.push({ name: f.cfi.name, email: f.cfi.email, viewer: "cfi" });
   return out;
+}
+
+const facts = (f: FlightInfo): FlightFacts => ({ id: f.id, flightType: f.flightType, startMs: f.startMs, timezone: f.timezone, tail: f.tail, studentName: f.student?.name ?? null, cfiName: f.cfi?.name ?? null });
+
+/** The same news as an app notification, to the student and instructor (whoever turned notifications on). */
+async function pushBoth(f: FlightInfo, build: (f: FlightFacts, viewer: Viewer) => import("@/lib/push/messages").PushMessage): Promise<void> {
+  const ff = facts(f);
+  await Promise.all([
+    pushToPerson(f.locationId, f.studentId, build(ff, "student")),
+    f.cfiId && f.cfiId !== f.studentId ? pushToPerson(f.locationId, f.cfiId, build(ff, "cfi")) : Promise.resolve(0),
+  ]);
+}
+
+/** Weather hold: app notification only (it's urgent and short; the board shows it to staff). */
+export async function notifyWeatherHold(reservationId: string): Promise<void> {
+  try {
+    const [f] = await loadFlights([reservationId]);
+    if (f) await pushBoth(f, weatherHoldPush);
+  } catch (e) {
+    console.error("[push] weather hold failed", e);
+  }
 }
 
 /** Booking confirmation / change / cancellation to the flight's student and instructor only, with a calendar invite. */
@@ -108,6 +134,7 @@ export async function sendBookingEmails(reservationId: string, event: BookingEve
       });
       return sendEmail({ to: r.email, subject, html, text, replyTo: f.schoolEmail ?? undefined, attachments: [{ filename: "flight.ics", content: ics, contentType: "text/calendar" }] });
     }));
+    await pushBoth(f, (ff, v) => bookingPush(event, ff, v));
   } catch (e) {
     console.error("[email] booking emails failed", e);
   }
@@ -142,6 +169,7 @@ export async function sendDayAheadReminders(nowMs = Date.now()): Promise<{ fligh
       const res = await sendEmail({ to: r.email, subject: `Tomorrow: ${TYPE[f.flightType] ?? "flight"}${f.tail ? ` in ${f.tail}` : ""} at ${new Intl.DateTimeFormat("en-US", { timeZone: f.timezone, hour: "numeric", minute: "2-digit" }).format(f.startMs)}`, html, text, replyTo: f.schoolEmail ?? undefined });
       if (res.ok) emails++;
     }
+    await pushBoth(f, reminderPush);
   }
   return { flights: flights.length, emails };
 }
@@ -152,6 +180,7 @@ export async function sendReceiptEmail(locationId: string, reservationId: string
   try {
     const r = await loadReceipt(locationId, reservationId);
     if (!r || r.lines.length === 0) return;
+    await pushToPerson(locationId, r.studentId, receiptPush({ reservationId: r.reservationId, total: money(r.totalCents), tail: r.tail, autopay: autopay && "card" in autopay ? { status: autopay.status, card: autopay.card } : autopay ? { status: autopay.status } : undefined }));
     const svc = createServiceClient();
     const [{ data: p }, { data: org }] = await Promise.all([
       svc.from("people").select("email").eq("id", r.studentId).eq("ghl_location_id", locationId).maybeSingle(),

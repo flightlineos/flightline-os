@@ -11,6 +11,8 @@ import MyFlightsClient from "@/components/student/MyFlightsClient";
 import LandingPage from "@/components/LandingPage";
 import { getFoundingOffer } from "@/lib/saas/founding";
 import MyAccountCard from "@/components/billing/MyAccountCard";
+import NotificationsSetup from "@/components/push/NotificationsSetup";
+import { isDemoTenant } from "@/lib/demo/tenant";
 import { loadMyAccount } from "@/lib/billing/load";
 import { getPaymentsStatus } from "@/lib/payments/connect";
 
@@ -48,6 +50,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
   return (
     <main className="mx-auto max-w-[110rem] space-y-4 p-3 md:p-4">
+      {!isDemoTenant(session.locationId) && <NotificationsSetup variant="prompt" />}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-ink">Flight Briefing &amp; Reservations</h1>

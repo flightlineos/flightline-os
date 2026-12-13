@@ -1,6 +1,8 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
+import { after } from "next/server";
+import { notifyGroundedAircraft } from "@/lib/push/grounded";
 import { fail, guard, invalid, scheduleDelivery, STAFF, type ActionResult } from "@/lib/actions/common";
 import { mapDbError } from "@/lib/flights/errors";
 import { requireRole, requireSession } from "@/lib/session";
@@ -69,7 +71,10 @@ export async function reportSquawk(input: unknown): Promise<ActionResult<{ squaw
       return fail(m.code, m.message);
     }
     const r = data as { squawk_id: string; aircraft_status: string; grounded_reason: string | null };
-    if (parsed.data.severity === "grounding") scheduleDelivery(locationId);
+    if (parsed.data.severity === "grounding") {
+      scheduleDelivery(locationId);
+      try { after(() => notifyGroundedAircraft(locationId, parsed.data.aircraftId, r.grounded_reason)); } catch (e) { console.error("[push] could not schedule grounded notice", e); }
+    }
     return { ok: true, squawkId: r.squawk_id, aircraftStatus: r.aircraft_status, groundedReason: r.grounded_reason };
   });
 }

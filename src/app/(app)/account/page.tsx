@@ -1,9 +1,11 @@
-import { KeyRound, UserRound } from "lucide-react";
+import { Bell, KeyRound, UserRound } from "lucide-react";
 import { requirePageSession } from "@/lib/session";
 import { getMemberById, getOrganizationByTenantKey } from "@/lib/saas/store";
 import PasswordForm from "@/components/account/PasswordForm";
 import { updateMyDetails } from "./actions";
 import { formatPhone } from "@/lib/people/contact";
+import NotificationsSetup from "@/components/push/NotificationsSetup";
+import { isDemoTenant } from "@/lib/demo/tenant";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +55,13 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         </dl>
         <p className="mt-2 text-xs text-ink-3">{session.appRole === "admin" ? "Change anyone's email, including your own, on the People page." : "Need a different email? Ask your school to update it."}</p>
       </section>
+
+      {!isDemoTenant(session.locationId) && (
+        <section id="notifications" aria-label="Notifications" className="scroll-mt-16 rounded-2xl border border-line bg-panel p-4">
+          <h2 className="mb-2 flex items-center gap-2 text-base font-bold text-ink"><Bell className="h-4 w-4 text-emerald-400" aria-hidden /> App &amp; notifications</h2>
+          <NotificationsSetup />
+        </section>
+      )}
 
       <section id="password" aria-label="Password" className="scroll-mt-16 rounded-2xl border border-line bg-panel p-4">
         <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-ink"><KeyRound className="h-4 w-4 text-emerald-400" aria-hidden /> Password</h2>

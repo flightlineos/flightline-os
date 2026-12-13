@@ -10,6 +10,7 @@ import { FlightCheckinCard } from "@/components/dispatch/FlightCheckinCard";
 import { listFlightCheckins } from "@/lib/flightline/checkin";
 import FeedbackCard from "@/components/feedback/FeedbackCard";
 import SetupChecklist from "@/components/setup/SetupChecklist";
+import NotificationsSetup from "@/components/push/NotificationsSetup";
 import { loadSetupSteps } from "@/lib/setup/checklist";
 import { isDemoTenant } from "@/lib/demo/tenant";
 
@@ -35,6 +36,7 @@ export default async function DispatchPage({ searchParams }: { searchParams: Pro
   return (
     <main className="mx-auto max-w-[110rem] space-y-3 p-3 md:p-4">
       {setup && <SetupChecklist steps={setup} schoolKey={locationId} />}
+      {!setup && !isDemoTenant(locationId) && <NotificationsSetup variant="prompt" />}
       <DayNav date={data.date} timezone={data.timezone} />
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
         <div className="lg:col-span-5">

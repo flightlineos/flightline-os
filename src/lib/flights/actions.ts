@@ -5,7 +5,8 @@ import { requireRole, requireSession, type Session } from "@/lib/session";
 import { createTenantSupabaseClient } from "@/lib/supabase/tenant";
 import { after } from "next/server";
 import { fail, guard, invalid, isStaff, scheduleDelivery, STAFF, type ActionResult } from "@/lib/actions/common";
-import { sendBookingEmails, sendReceiptEmail, type BookingEvent } from "@/lib/email/flights";
+import { notifyWeatherHold, sendBookingEmails, sendReceiptEmail, type BookingEvent } from "@/lib/email/flights";
+import { notifyGrounded } from "@/lib/push/grounded";
 import { chargeAfterCheckin } from "@/lib/payments/autopay";
 import { validateWebhookUrl } from "@/lib/outbox/policy";
 import { mapDbError } from "./errors";
@@ -190,6 +191,9 @@ export async function checkInFlight(input: unknown): Promise<ActionResult<CheckI
       aircraft_status: string | null; grounded_reason: string | null; squawk_ids: string[];
     };
     scheduleDelivery(locationId); // flight.checked_in (+ aircraft.grounded) queued atomically by the function
+    if (r.aircraft_status === "grounded" && v.squawks.some((q) => q.severity === "grounding")) {
+      try { after(() => notifyGrounded(locationId, v.reservationId, r.grounded_reason)); } catch (e) { console.error("[push] could not schedule grounded notice", e); }
+    }
     // Staff check-ins email the receipt from finalizeCheckinBilling (after fuel/discount are added).
     if (session.appRole === "student") {
       try { after(async () => sendReceiptEmail(locationId, v.reservationId, await chargeAfterCheckin(locationId, v.reservationId))); } catch (e) { console.error("[email] could not schedule receipt", e); }
@@ -222,7 +226,10 @@ export async function triggerWeatherHold(input: unknown): Promise<ActionResult<{
       return fail(m.code, m.message);
     }
     scheduleDelivery(locationId);
-    return { ok: true, queued: (data as { queued: boolean }).queued };
+    const queued = (data as { queued: boolean }).queued;
+    // Only when the hold is new, so pressing it twice doesn't notify twice.
+    if (queued) { try { after(() => notifyWeatherHold(parsed.data.reservationId)); } catch (e) { console.error("[push] could not schedule hold notice", e); } }
+    return { ok: true, queued };
   });
 }
 
