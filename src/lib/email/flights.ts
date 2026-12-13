@@ -7,6 +7,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { fmtWhen, renderEmail } from "./layout";
 import { sendEmail } from "./send";
 import type { AutopayOutcome } from "@/lib/payments/autopay";
+import { isDemoTenant } from "@/lib/demo/tenant";
 
 type Row = Record<string, unknown>;
 export type BookingEvent = "BOOKED" | "UPDATED" | "CANCELED";
@@ -26,7 +27,7 @@ async function loadFlights(ids: string[]): Promise<FlightInfo[]> {
   if (ids.length === 0) return [];
   const svc = createServiceClient();
   const { data: rs } = await svc.from("reservations").select("*").in("id", ids);
-  const rows = (rs ?? []) as Row[];
+  const rows = ((rs ?? []) as Row[]).filter((r) => !isDemoTenant(String(r.ghl_location_id))); // demos never email
   if (rows.length === 0) return [];
   const locs = [...new Set(rows.map((r) => String(r.ghl_location_id)))];
   const personIds = [...new Set(rows.flatMap((r) => [r.student_id, r.cfi_id]).filter(Boolean).map(String))];
@@ -147,6 +148,7 @@ export async function sendDayAheadReminders(nowMs = Date.now()): Promise<{ fligh
 
 /** Itemized receipt to the student after check-in (only when something was charged). */
 export async function sendReceiptEmail(locationId: string, reservationId: string, autopay?: AutopayOutcome): Promise<void> {
+  if (isDemoTenant(locationId)) return;
   try {
     const r = await loadReceipt(locationId, reservationId);
     if (!r || r.lines.length === 0) return;

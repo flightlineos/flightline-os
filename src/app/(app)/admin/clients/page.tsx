@@ -1,6 +1,7 @@
 import { requirePageSession } from "@/lib/session";
 import { createOrganizationClient, listOrganizations, updateOrganizationSubscription, type PlanTier, type SubscriptionStatus } from "@/lib/saas/store";
 import ClientsDashboard from "@/components/admin/ClientsDashboard";
+import { isDemoTenant } from "@/lib/demo/tenant";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ async function requireOwner() {
 export default async function AdminClientsPage() {
   const session = await requirePageSession("/admin/clients");
   if (session.userId !== "dev-owner") { const { redirect } = await import("next/navigation"); redirect(session.appRole === "student" ? "/" : "/dispatch"); }
-  const orgs = await listOrganizations();
+  const orgs = (await listOrganizations()).filter((o) => !isDemoTenant(o.tenantKey));
 
   async function createOrgAction(fd: FormData) {
     "use server";

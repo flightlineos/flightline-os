@@ -47,10 +47,10 @@ export default async function TrialPage({
                 Open Dispatch and Ramp Ops
               </Link>
               <Link
-                href="/admin/clients"
+                href="/setup-help"
                 className="inline-flex h-12 items-center justify-center rounded-xl border border-line bg-canvas px-5 text-sm font-semibold text-ink-2 hover:text-ink"
               >
-                View Organization Admin
+                Send us your lists, we&apos;ll set it up
               </Link>
             </div>
           </section>

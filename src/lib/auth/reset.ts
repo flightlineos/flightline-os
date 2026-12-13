@@ -4,6 +4,7 @@ import { sendPasswordResetEmail, appUrl } from "@/lib/email/account";
 import { createServiceClient } from "@/lib/supabase/service";
 import { revokeSessions } from "./live";
 import { hashPassword } from "./password";
+import { isDemoTenant } from "@/lib/demo/tenant";
 
 const TTL_MS = 60 * 60 * 1000;
 const MAX_PER_HOUR = 3;
@@ -21,6 +22,8 @@ export async function requestPasswordReset(identifier: string): Promise<void> {
   const col = id.includes("@") ? "email" : "username";
   const { data: prof } = await svc.from("profiles").select("id, full_name, email, username").eq(col, id).maybeSingle();
   if (!prof?.email) return;
+  const { data: orgs } = await svc.from("organization_members").select("organizations(tenant_key)").eq("profile_id", prof.id);
+  if ((orgs ?? []).some((m) => isDemoTenant((m.organizations as { tenant_key?: string } | null)?.tenant_key))) return;
 
   const since = new Date(Date.now() - TTL_MS).toISOString();
   const { count } = await svc.from("password_resets").select("id", { count: "exact", head: true }).eq("profile_id", prof.id).gte("created_at", since);

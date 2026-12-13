@@ -7,6 +7,7 @@ import { requireRole, requireSession } from "@/lib/session";
 import { createTenantSupabaseClient } from "@/lib/supabase/tenant";
 import { buildSquawkPath, MAX_PHOTO_BYTES, SQUAWK_BUCKET, sniffImageType } from "./photos";
 import { ReportSquawkInput, ResolveSquawkInput, UploadMeta } from "./schemas";
+import { isDemoTenant } from "@/lib/demo/tenant";
 
 // ---------------------------------------------------------------------------------------------
 /**
@@ -23,7 +24,7 @@ export async function uploadSquawkPhoto(formData: FormData): Promise<ActionResul
     if (!(file instanceof File) || file.size === 0) return fail("PHOTO_MISSING", "Choose a photo to upload.");
     if (file.size > MAX_PHOTO_BYTES) return fail("PHOTO_TOO_LARGE", "That photo is too large (5 MB max).");
 
-    await requireSession();
+    if (isDemoTenant((await requireSession()).locationId)) return fail("DEMO", "Photos are turned off in the demo.");
     const { supabase, locationId } = await createTenantSupabaseClient();
 
     const bytes = new Uint8Array(await file.arrayBuffer());

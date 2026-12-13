@@ -47,7 +47,7 @@ const INCLUDED = [
 ];
 
 const FAQ = [
-  { q: "How long does setup take?", a: "Most schools are running the same afternoon. Add your airplanes, instructors and students, set an hourly rate for each, and you're ready. Each person you add gets a welcome email with their sign-in." },
+  { q: "How long does setup take?", a: "Most schools are running the same afternoon. Import your students and airplanes from a spreadsheet, set an hourly rate for each, and you're ready. Or send us your lists in any format, even an export from your old software, and we'll set it up for you." },
   { q: "Is there a contract?", a: "No. It's month to month. Admins can update the card, see invoices or cancel online from the Billing page at any time." },
   { q: "Where does the students' money go?", a: "Straight to your own Stripe account, then to your bank. FlightLine never holds your money. Stripe's standard card processing fees apply." },
   { q: "Do my students need to download an app?", a: "No. FlightLine works in any phone or computer browser. Students sign in to see their flights, book, check weather and pay their balance." },
@@ -125,6 +125,7 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
             <p className="mx-auto mt-5 max-w-xl text-base text-ink-2 sm:text-lg lg:mx-0">Students book and pay from their phones. Checking in a flight charges their account automatically. Grounded airplanes can&apos;t be dispatched. Reminders and receipts go out on their own.</p>
             <div className="mt-7 flex flex-col items-center gap-3 lg:items-start">
               <Link href="/trial" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400"><span>Start my 30-day free trial</span><ArrowRight className="h-5 w-5" aria-hidden /></Link>
+              <Link href="/demo" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl border border-line bg-panel px-8 py-3.5 text-sm font-bold text-ink hover:border-emerald-500">Click around a live demo school first</Link>
               <p className="text-xs text-ink-2"><span className="font-bold text-vfr">$0 today</span> • {founding.available ? <><strong className="text-ink">${INTRO_PRICE_MONTHLY}/mo</strong> for {INTRO_MONTHS} months</> : <><strong className="text-ink">${PRICE_MONTHLY}/mo</strong> flat</>} • unlimited aircraft &amp; people • cancel anytime online</p>
             </div>
             <ul className="mx-auto mt-6 grid max-w-md gap-2 text-left text-sm text-ink-2 sm:grid-cols-2 lg:mx-0">
@@ -161,6 +162,7 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
             <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-vfr">The real app, live</span>
             <h2 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">Run the whole day from one screen</h2>
             <p className="mx-auto mt-2 max-w-2xl text-sm text-ink-2">Type your airport to load its live weather, then look at the board your CFIs and dispatchers use. This is the same screen you get on day one of your trial.</p>
+            <Link href="/demo" className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-vfr hover:underline">Open the full demo school: book, check in, bill <ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </div>
           <div className="liquid-glass mt-8 rounded-3xl p-4 sm:p-6">
             <div className="rounded-2xl border border-line bg-canvas/95 p-4">
@@ -328,7 +330,7 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
       <footer className="border-t border-line bg-panel/60 py-8 text-xs text-ink-3">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
           <div className="flex items-center gap-2 font-semibold text-ink-2"><Plane className="h-4 w-4 text-emerald-400" aria-hidden /><span>FlightLine OS</span></div>
-          <div className="flex flex-wrap items-center gap-5"><Link href="/trial" className="hover:text-ink">30-Day Free Trial</Link><Link href="/connect" className="hover:text-ink">School Sign In</Link><Link href="/terms" className="hover:text-ink">Terms</Link><Link href="/privacy" className="hover:text-ink">Privacy</Link><a href="mailto:support@flightlineos.com" className="hover:text-ink">support@flightlineos.com</a></div>
+          <div className="flex flex-wrap items-center gap-5"><Link href="/trial" className="hover:text-ink">30-Day Free Trial</Link><Link href="/demo" className="hover:text-ink">Live Demo</Link><Link href="/setup-help" className="hover:text-ink">We&apos;ll Set It Up</Link><Link href="/connect" className="hover:text-ink">School Sign In</Link><Link href="/terms" className="hover:text-ink">Terms</Link><Link href="/privacy" className="hover:text-ink">Privacy</Link><a href="mailto:support@flightlineos.com" className="hover:text-ink">support@flightlineos.com</a></div>
         </div>
       </footer>
       </div>

@@ -11,6 +11,7 @@ import { listFlightCheckins } from "@/lib/flightline/checkin";
 import FeedbackCard from "@/components/feedback/FeedbackCard";
 import SetupChecklist from "@/components/setup/SetupChecklist";
 import { loadSetupSteps } from "@/lib/setup/checklist";
+import { isDemoTenant } from "@/lib/demo/tenant";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ export default async function DispatchPage({ searchParams }: { searchParams: Pro
   const [data, checkins, setup] = await Promise.all([
     loadDispatchData(supabase, locationId, date, session.appRole),
     listFlightCheckins(locationId),
-    session.appRole === "admin" ? loadSetupSteps(locationId).catch(() => null) : null,
+    session.appRole === "admin" && !isDemoTenant(locationId) ? loadSetupSteps(locationId).catch(() => null) : null,
   ]);
   return (
     <main className="mx-auto max-w-[110rem] space-y-3 p-3 md:p-4">

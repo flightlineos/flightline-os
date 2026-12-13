@@ -5,6 +5,7 @@ import { sniffImageType } from "@/lib/squawks/photos";
 import { PERSON_DOCS_BUCKET } from "@/lib/people/documents";
 import { readSession } from "@/lib/session";
 import { createServiceClient } from "@/lib/supabase/service";
+import { isDemoTenant } from "@/lib/demo/tenant";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,6 +32,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, message: "You don't have permission to do that." }, { status: 403 });
   }
 
+  if (isDemoTenant(session.locationId)) return NextResponse.json({ ok: false, message: "Document uploads are turned off in the demo." }, { status: 403 });
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");
   const kind = String(form?.get("kind") ?? "");

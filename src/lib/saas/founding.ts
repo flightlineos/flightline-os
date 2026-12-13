@@ -11,7 +11,8 @@ export async function getFoundingOffer(): Promise<FoundingOffer> {
     const { count, error } = await createServiceClient()
       .from("organizations")
       .select("id", { count: "exact", head: true })
-      .in("subscription_status", ["trialing", "active", "past_due"]);
+      .in("subscription_status", ["trialing", "active", "past_due"])
+      .not("tenant_key", "like", "demo_%"); // demo schools aren't customers
     if (error) throw error;
     const left = Math.max(0, FOUNDING_LIMIT - (count ?? 0));
     return { available: left > 0, spotsLeft: left };

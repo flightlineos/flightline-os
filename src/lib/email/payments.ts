@@ -4,9 +4,11 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { appUrl } from "./account";
 import { renderEmail } from "./layout";
 import { sendEmail } from "./send";
+import { isDemoTenant } from "@/lib/demo/tenant";
 
 /** "Payment received" to the student after an online payment, with their new balance. */
 export async function sendPaymentReceivedEmail(tenantKey: string, studentId: string, amountCents: number): Promise<void> {
+  if (isDemoTenant(tenantKey)) return;
   const svc = createServiceClient();
   const [p, o, l] = await Promise.all([
     svc.from("people").select("full_name, email").eq("id", studentId).eq("ghl_location_id", tenantKey).maybeSingle(),

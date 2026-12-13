@@ -9,6 +9,7 @@ import { sendBookingEmails, sendReceiptEmail, type BookingEvent } from "@/lib/em
 import { chargeAfterCheckin } from "@/lib/payments/autopay";
 import { validateWebhookUrl } from "@/lib/outbox/policy";
 import { mapDbError } from "./errors";
+import { DEMO_OFF, isDemoTenant } from "@/lib/demo/tenant";
 import { BookInput, CancelInput, CheckInInput, HoldInput, UpdateInput, WebhookUrlInput } from "./schemas";
 
 export type { ActionResult, Fail } from "@/lib/actions/common";
@@ -246,7 +247,7 @@ export async function setWebhookUrl(input: unknown): Promise<ActionResult> {
   return guard<object>(async () => {
     const parsed = WebhookUrlInput.safeParse(input);
     if (!parsed.success) return invalid(parsed.error);
-    await requireRole("admin");
+    if (isDemoTenant((await requireRole("admin")).locationId)) return fail("DEMO", DEMO_OFF);
     const { supabase, locationId } = await createTenantSupabaseClient();
 
     let url: string | null = null;
@@ -267,7 +268,7 @@ export async function setWebhookUrl(input: unknown): Promise<ActionResult> {
 /** Staff: put FAILED events (e.g. after fixing the webhook URL) back in the queue. */
 export async function retryFailedEvents(): Promise<ActionResult<{ requeued: number }>> {
   return guard<{ requeued: number }>(async () => {
-    await requireRole("admin", "dispatcher");
+    if (isDemoTenant((await requireRole("admin", "dispatcher")).locationId)) return fail("DEMO", DEMO_OFF);
     const { supabase, locationId } = await createTenantSupabaseClient();
     const { data, error } = await supabase
       .from("webhook_outbox")

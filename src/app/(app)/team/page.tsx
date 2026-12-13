@@ -29,6 +29,7 @@ import { sendWelcomeEmail } from "@/lib/email/account";
 import { withSignedDocumentLinks } from "@/lib/people/documents";
 import TeamManager, { type TeamActionResult } from "@/components/team/TeamManager";
 import type { ImportResult } from "@/components/import/SpreadsheetImport";
+import { isDemoTenant } from "@/lib/demo/tenant";
 
 export const dynamic = "force-dynamic";
 
@@ -99,7 +100,7 @@ export default async function TeamPage() {
       if (member.email) {
         const org = await getOrganizationById(ctx.organizationId);
         const welcome = { to: member.email, name: member.fullName, schoolName: org?.name ?? "your flight school", username: username.data, role: member.role };
-        try { after(() => sendWelcomeEmail(welcome)); } catch (e) { console.error("[email] could not schedule welcome", e); }
+        if (!isDemoTenant(ctx.session.locationId)) try { after(() => sendWelcomeEmail(welcome)); } catch (e) { console.error("[email] could not schedule welcome", e); }
       }
       return { ok: true };
     } catch (e) {
@@ -202,7 +203,7 @@ export default async function TeamPage() {
         results.push({ line: r.line, status: "skipped", message: !f.ok && f.error.startsWith("That email") ? "Already has a FlightLine account" : !f.ok ? f.error : "Couldn't add" });
       }
     }
-    if (emails.length) { try { after(() => sendEmailBatch(emails)); } catch (e) { console.error("[import] could not schedule invites", e); } }
+    if (emails.length && !isDemoTenant(ctx.session.locationId)) { try { after(() => sendEmailBatch(emails)); } catch (e) { console.error("[import] could not schedule invites", e); } }
     if (results.some((x) => x.status === "created")) await syncAllMembersToDispatch(ctx.organizationId);
     return results;
   }

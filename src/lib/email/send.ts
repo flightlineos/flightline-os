@@ -1,6 +1,7 @@
 import "server-only";
 
-export type EmailAttachment = { filename: string; content: string; contentType?: string };
+/** `content` is text (e.g. a calendar file); binary files (uploads) pass `contentBase64` instead. */
+export type EmailAttachment = { filename: string; content?: string; contentBase64?: string; contentType?: string };
 export type EmailMessage = { to: string; subject: string; html: string; text: string; replyTo?: string; attachments?: EmailAttachment[] };
 export type SendResult = { ok: boolean; skipped?: "no_api_key" | "no_recipient"; error?: string };
 
@@ -12,7 +13,7 @@ const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
  */
 export async function sendEmail(msg: EmailMessage): Promise<SendResult> {
   const to = msg.to?.trim();
-  if (!to || !EMAIL_RE.test(to)) return { ok: false, skipped: "no_recipient" };
+  if (!to || !EMAIL_RE.test(to) || to.toLowerCase().endsWith(".invalid")) return { ok: false, skipped: "no_recipient" };
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.info(`[email] skipped (no RESEND_API_KEY): "${msg.subject}"`);
@@ -31,7 +32,7 @@ export async function sendEmail(msg: EmailMessage): Promise<SendResult> {
         text: msg.text,
         ...(msg.replyTo ? { reply_to: msg.replyTo } : {}),
         ...(msg.attachments?.length
-          ? { attachments: msg.attachments.map((a) => ({ filename: a.filename, content: Buffer.from(a.content).toString("base64"), content_type: a.contentType })) }
+          ? { attachments: msg.attachments.map((a) => ({ filename: a.filename, content: a.contentBase64 ?? Buffer.from(a.content ?? "").toString("base64"), content_type: a.contentType })) }
           : {}),
       }),
       signal: AbortSignal.timeout(10_000),
@@ -53,7 +54,7 @@ export async function sendEmail(msg: EmailMessage): Promise<SendResult> {
  * doesn't trip the per-second rate limit. No attachments. Never throws. Returns how many were accepted.
  */
 export async function sendEmailBatch(msgs: EmailMessage[]): Promise<number> {
-  const valid = msgs.filter((m) => m.to && EMAIL_RE.test(m.to.trim()));
+  const valid = msgs.filter((m) => m.to && EMAIL_RE.test(m.to.trim()) && !m.to.trim().toLowerCase().endsWith(".invalid"));
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey || valid.length === 0) {
     if (!apiKey && valid.length) console.info(`[email] skipped batch of ${valid.length} (no RESEND_API_KEY)`);

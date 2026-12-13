@@ -9,11 +9,13 @@ import { stripe } from "./stripe";
 import { disableAutopay, startAutopaySetup } from "./autopay";
 import { revalidatePath } from "next/cache";
 import { createBalanceCheckout, MAX_PAYMENT_CENTS, MIN_PAYMENT_CENTS, startOnboarding } from "./connect";
+import { DEMO_OFF, isDemoTenant } from "@/lib/demo/tenant";
 
 /** Admin: connect (or finish connecting) the school's Stripe account. Returns Stripe's onboarding URL. */
 export async function connectStripe(): Promise<ActionResult<{ url: string }>> {
   return guard<{ url: string }>(async () => {
     const s = await requireRole("admin");
+    if (isDemoTenant(s.locationId)) return fail("DEMO", DEMO_OFF);
     const r = await startOnboarding(s.locationId);
     return r.ok ? { ok: true, url: r.url } : fail("STRIPE", r.message);
   });
@@ -27,6 +29,7 @@ export async function payMyBalance(input: unknown): Promise<ActionResult<{ url: 
     const p = PayInput.safeParse(input);
     if (!p.success) return invalid(p.error);
     const s = await requireRole("student");
+    if (isDemoTenant(s.locationId)) return fail("DEMO", DEMO_OFF);
     const { data: me } = await createServiceClient().from("people").select("id, email").eq("ghl_location_id", s.locationId).eq("ghl_user_id", s.userId).eq("role", "student").maybeSingle();
     if (!me) return fail("NOT_PROVISIONED", "Your student account isn't set up yet. Ask your school.");
     const r = await createBalanceCheckout({ tenantKey: s.locationId, studentId: String(me.id), studentEmail: (me.email as string | null) ?? s.email ?? null, amountCents: p.data.amountCents });
@@ -45,6 +48,7 @@ export async function startAutopay(): Promise<ActionResult<{ url: string }>> {
   return guard<{ url: string }>(async () => {
     const me = await myStudentId();
     if (!me) return fail("NOT_PROVISIONED", "Your student account isn't set up yet. Ask your school.");
+    if (isDemoTenant(me.tenantKey)) return fail("DEMO", DEMO_OFF);
     const r = await startAutopaySetup(me);
     return r.ok ? { ok: true, url: r.url } : fail("STRIPE", r.message);
   });
@@ -65,6 +69,7 @@ export async function turnOffAutopay(): Promise<ActionResult> {
 export async function openSubscriptionPortal(): Promise<ActionResult<{ url: string }>> {
   return guard<{ url: string }>(async () => {
     const s = await requireRole("admin");
+    if (isDemoTenant(s.locationId)) return fail("DEMO", DEMO_OFF);
     const { data } = await createServiceClient().from("organizations").select("stripe_customer_id").eq("tenant_key", s.locationId).maybeSingle();
     const customer = (data?.stripe_customer_id as string | null | undefined) ?? null;
     if (!customer) return fail("NO_SUBSCRIPTION", "We couldn't find a subscription for this school. Email support@flightlineos.com and we'll sort it out.");

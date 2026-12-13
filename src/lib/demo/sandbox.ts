@@ -1,0 +1,209 @@
+import "server-only";
+import crypto from "node:crypto";
+import { hashPassword } from "@/lib/auth/password";
+import { addDays, todayInTz, zonedToUtcMs } from "@/lib/dispatch/time";
+import { ensureSchoolLocation } from "@/lib/saas/location";
+import { createTeamMember, syncAllMembersToDispatch } from "@/lib/saas/store";
+import { createServiceClient } from "@/lib/supabase/service";
+import { DEMO_PREFIX, DEMO_TTL_HOURS } from "./tenant";
+
+const TZ = "America/Chicago";
+export type DemoRole = "admin" | "cfi" | "student";
+
+const STAFF = [
+  { key: "admin", name: "Jordan Hayes", role: "admin" as const },
+  { key: "dsp", name: "Pat Lee", role: "dispatcher" as const },
+  { key: "cfi1", name: "Maria Ortiz", role: "cfi" as const },
+  { key: "cfi2", name: "Kevin Nguyen", role: "cfi" as const },
+  { key: "cfi3", name: "Sam Miller", role: "cfi" as const },
+];
+const STUDENTS = ["Jamie Carter", "Avery Brooks", "Riya Patel", "Daniel Kim", "Lena Shaw", "Tomas Reyes", "Emma Walsh", "Ben Okafor"];
+const FLEET = [
+  { tail: "N172FL", model: "Cessna 172S", rate: 16500, hobbs: 4812.4, tach: 3920.1, to100: 42.6, annualDays: 118 },
+  { tail: "N28PA", model: "Piper Archer", rate: 17500, hobbs: 3190.8, tach: 2711.5, to100: 8.4, annualDays: 61 },
+  { tail: "N152TW", model: "Cessna 152", rate: 13500, hobbs: 7015.2, tach: 6102.9, to100: 68.1, annualDays: 240 },
+  { tail: "N940DA", model: "Diamond DA40", rate: 19500, hobbs: 2210.3, tach: 1904.7, to100: 31.0, annualDays: 180 },
+];
+const NOTES = ["Steep turns & slow flight", "Pattern work, short/soft field", "Stalls and emergency procedures", "VOR & GPS approaches", "Night currency", "Checkride prep", "Cross-country to KOSH"];
+const SLOTS: [number, number, number][] = [[8, 0, 2], [10, 30, 2], [13, 30, 2], [16, 0, 2]]; // local start hh, mm, hours
+
+/** Deterministic 0..1 from a string, so a demo always looks the same shape. */
+const rand = (s: string) => (crypto.createHash("sha256").update(s).digest().readUInt32BE(0) / 2 ** 32);
+
+/**
+ * Builds a fresh demo school: staff, students, fleet with rates, ten days of flown and billed flights,
+ * a week of bookings ahead, payments, and a couple of squawks. Returns the tenant key and the members to
+ * sign in as. Everyone's email is on the reserved ".invalid" domain, so nothing could ever be delivered.
+ */
+export async function createDemoSchool(): Promise<{ tenantKey: string; members: Record<DemoRole, { id: string; name: string; email: string }> }> {
+  const svc = createServiceClient();
+  const id = crypto.randomBytes(4).toString("hex");
+  const tenantKey = `${DEMO_PREFIX}${id}`;
+  const { data: org, error } = await svc.from("organizations").insert({
+    tenant_key: tenantKey, name: "Cedar Ridge Aviation (demo)", home_icao: "KMSN", timezone: TZ,
+    plan_tier: "starter", subscription_status: "active", monthly_price_cents: 0, contact_email: null,
+  }).select("id").single();
+  if (error || !org) throw new Error(`demo org: ${error?.message}`);
+  const orgId = String(org.id);
+
+  try {
+    await ensureSchoolLocation(tenantKey);
+    const passwordHash = await hashPassword(crypto.randomBytes(24).toString("base64url")); // nobody signs in with a password
+    const people = [...STAFF, ...STUDENTS.map((name, i) => ({ key: `stu${i + 1}`, name, role: "student" as const }))];
+    const made = await Promise.all(people.map((p) => {
+      const username = `demo-${id}-${p.key}`;
+      return createTeamMember({
+        organizationId: orgId, fullName: p.name, email: `${username}@demo.flightlineos.invalid`, phoneE164: "", role: p.role, username,
+        passwordHash, mustChangePassword: false, smsEnabled: false, calendarInvitesEnabled: false, certificateNumber: "", medicalExpiresAt: "",
+      }).then((m) => ({ ...p, member: m }));
+    }));
+    await syncAllMembersToDispatch(orgId);
+
+    const { data: rows } = await svc.from("people").select("id, ghl_user_id, role").eq("ghl_location_id", tenantKey);
+    const personId = (memberId: string) => String(rows?.find((r) => r.ghl_user_id === memberId)?.id);
+    const cfis = made.filter((m) => m.role === "cfi").map((m) => personId(m.member.id));
+    const students = made.filter((m) => m.role === "student").map((m) => personId(m.member.id));
+    const admin = made.find((m) => m.key === "admin")!.member;
+    await svc.from("people").update({ flight_rate_cents: 6500, ground_rate_cents: 5500 }).in("id", cfis);
+
+    // ---- fleet
+    const today = todayInTz(TZ);
+    const fleet = await Promise.all(FLEET.map(async (a) => {
+      const { data } = await svc.from("aircraft").insert({
+        ghl_location_id: tenantKey, tail_number: a.tail, make_model: a.model, is_for_hire: true, hourly_rate_cents: a.rate,
+        current_hobbs: a.hobbs, current_tach: a.tach, next_100hr_tach: Math.round((a.tach + a.to100) * 10) / 10,
+        annual_due_date: addDays(today, a.annualDays), elt_due_date: addDays(today, a.annualDays + 40), transponder_due_date: addDays(today, 300),
+      }).select("id").single();
+      return { ...a, id: String(data!.id), hobbsNow: a.hobbs, tachNow: a.tach };
+    }));
+
+    // ---- flights: lanes never share an airplane, instructor or student within a slot, so nothing overlaps
+    type Flight = { day: number; start: number; end: number; type: "dual" | "solo" | "ground"; ac: number | null; cfi: number | null; stu: number; note: string; past: boolean };
+    const flights: Flight[] = [];
+    const now = Date.now();
+    for (let day = -7; day <= 6; day++) {
+      const date = addDays(today, day);
+      const dow = new Date(`${date}T12:00:00Z`).getUTCDay();
+      SLOTS.forEach(([hh, mm, hrs], slot) => {
+        for (let lane = 0; lane < 3; lane++) {
+          const r = rand(`${id}:${day}:${slot}:${lane}`);
+          if (r > (day === 0 ? 0.85 : dow === 0 ? 0.25 : 0.5)) continue;
+          const start = zonedToUtcMs(date, hh, mm, TZ);
+          const end = start + hrs * 3600e3;
+          const type = r < 0.08 ? "ground" : r < 0.2 && lane !== 0 ? "solo" : "dual";
+          flights.push({ day, start, end, type, ac: type === "ground" ? null : lane, cfi: type === "solo" ? null : lane, stu: (Math.abs(day) * 5 + slot * 3 + lane) % students.length, note: NOTES[Math.floor(r * 1000) % NOTES.length], past: end < now });
+        }
+      });
+    }
+    const { data: res, error: rErr } = await svc.from("reservations").insert(flights.map((f) => ({
+      ghl_location_id: tenantKey, flight_type: f.type, status: "booked", student_id: students[f.stu],
+      aircraft_id: f.ac === null ? null : fleet[f.ac].id, cfi_id: f.cfi === null ? null : cfis[f.cfi],
+      start_time: new Date(f.start).toISOString(), end_time: new Date(f.end).toISOString(),
+      estimated_tach_hours: f.ac === null ? null : 1.5, notes: f.note, created_by: admin.id,
+    }))).select("id, start_time");
+    if (rErr || !res) throw new Error(`demo flights: ${rErr?.message}`);
+    const ids = res.map((r) => String(r.id)); // INSERT … RETURNING keeps the order of the rows sent
+
+    // ---- check in the flights that already happened, oldest first so the meters climb in order
+    const flown = flights.map((f, i) => ({ f, id: ids[i] })).filter((x) => x.f.past).sort((a, b) => a.f.start - b.f.start);
+    const checkinRows = flown.map(({ f, id: rid }) => {
+      const hobbs = f.ac === null ? 0 : Math.round((1.1 + rand(rid) * 0.8) * 10) / 10;
+      const ac = f.ac === null ? null : fleet[f.ac];
+      const hs = ac?.hobbsNow ?? null; const ts = ac?.tachNow ?? null;
+      if (ac) { ac.hobbsNow = Math.round((ac.hobbsNow + hobbs) * 10) / 10; ac.tachNow = Math.round((ac.tachNow + hobbs * 0.85) * 10) / 10; }
+      return {
+        ghl_location_id: tenantKey, reservation_id: rid, hobbs_start: hs, hobbs_end: ac?.hobbsNow ?? null, tach_start: ts, tach_end: ac?.tachNow ?? null,
+        billed_rate_cents: ac?.rate ?? 0, cfi_minutes: f.cfi === null ? 0 : f.type === "ground" ? 120 : Math.round(hobbs * 60), checked_in_by: admin.id,
+        created_at: new Date(f.end).toISOString(),
+      };
+    });
+    if (checkinRows.length) {
+      // The billing trigger writes each flight's charges; then date them to the flight instead of today.
+      const { data: cis, error: cErr } = await svc.from("checkins").insert(checkinRows).select("id, created_at");
+      if (cErr || !cis) throw new Error(`demo checkins: ${cErr?.message}`);
+      for (let i = 0; i < cis.length; i += 20) {
+        await Promise.all(cis.slice(i, i + 20).map((c) => svc.from("ledger_entries").update({ created_at: c.created_at }).eq("checkin_id", String(c.id))));
+      }
+      await svc.from("reservations").update({ status: "checked_in" }).in("id", flown.map((x) => x.id));
+    }
+    // Inspection countdowns are set after the history so "N28PA: 100-hour due soon" stays a warning, not a grounding.
+    await Promise.all(fleet.map((a) => svc.from("aircraft").update({
+      current_hobbs: a.hobbsNow, current_tach: a.tachNow, next_100hr_tach: Math.round((a.tachNow + a.to100) * 10) / 10, status: "available", grounded_reason: null,
+    }).eq("id", a.id)));
+
+    // ---- payments: most students are paid up to a few days ago, one prepaid, a couple owe money
+    const { data: ledger } = await svc.from("ledger_entries").select("student_id, amount_cents, created_at").eq("ghl_location_id", tenantKey);
+    const payments = students.map((sid, i) => {
+      const cutoff = now - (i % 3) * 86400e3 - 1.5 * 86400e3;
+      const owed = (ledger ?? []).filter((l) => l.student_id === sid && Date.parse(String(l.created_at)) < cutoff).reduce((t, l) => t + Number(l.amount_cents), 0);
+      const amount = i === 2 ? owed + 100000 : owed; // Riya bought a $1,000 block
+      if (amount <= 0 || i === 5) return null;
+      return { ghl_location_id: tenantKey, student_id: sid, kind: "payment", method: i % 3 === 0 ? "cash" : "card", amount_cents: -amount,
+        description: i === 2 ? "Payment · Card · Prepaid block" : `Payment · ${i % 3 === 0 ? "Cash" : "Card"}`, created_by: admin.id, created_at: new Date(cutoff).toISOString() };
+    }).filter((p) => p !== null);
+    if (payments.length) await svc.from("ledger_entries").insert(payments);
+
+    // ---- squawks
+    await svc.from("squawks").insert([
+      { ghl_location_id: tenantKey, aircraft_id: fleet[1].id, reported_by: made.find((m) => m.key === "cfi2")!.member.id, description: "Left landing light inop", severity: "minor", status: "open" },
+      { ghl_location_id: tenantKey, aircraft_id: fleet[0].id, reported_by: made.find((m) => m.key === "cfi1")!.member.id, description: "Pilot door seal torn at the top corner", severity: "minor", status: "resolved", resolved_at: new Date(now - 4 * 86400e3).toISOString() },
+    ]);
+
+    // Seeding queued webhook events like real bookings would; a demo never sends them.
+    await svc.from("webhook_outbox").delete().eq("ghl_location_id", tenantKey);
+
+    const pick = (key: string) => { const m = made.find((x) => x.key === key)!.member; return { id: m.id, name: m.fullName, email: m.email }; };
+    return { tenantKey, members: { admin: pick("admin"), cfi: pick("cfi1"), student: pick("stu1") } };
+  } catch (e) {
+    await deleteDemoSchool(tenantKey).catch(() => undefined);
+    throw e;
+  }
+}
+
+/** The member to sign in as when a demo visitor switches roles. Null if the demo is gone. */
+export async function findDemoMember(tenantKey: string, role: DemoRole): Promise<{ id: string; name: string; email: string } | null> {
+  if (!tenantKey.startsWith(DEMO_PREFIX)) return null;
+  const key = { admin: "admin", cfi: "cfi1", student: "stu1" }[role];
+  const username = `demo-${tenantKey.slice(DEMO_PREFIX.length)}-${key}`;
+  const svc = createServiceClient();
+  const { data: prof } = await svc.from("profiles").select("id, full_name, email").eq("username", username).maybeSingle();
+  if (!prof) return null;
+  const { data: mem } = await svc.from("organization_members").select("id, organizations!inner(tenant_key)").eq("profile_id", prof.id).eq("organizations.tenant_key", tenantKey).maybeSingle();
+  return mem ? { id: String(mem.id), name: String(prof.full_name), email: String(prof.email) } : null;
+}
+
+/** Removes one demo school and everything in it. Refuses anything that isn't a demo. */
+export async function deleteDemoSchool(tenantKey: string): Promise<void> {
+  if (!tenantKey.startsWith(DEMO_PREFIX)) throw new Error("not a demo school");
+  const svc = createServiceClient();
+  for (const t of ["ledger_entries", "squawks", "checkins", "flight_checkins", "webhook_outbox", "reservations", "aircraft", "people"]) {
+    await svc.from(t).delete().eq("ghl_location_id", tenantKey);
+  }
+  await svc.from("locations").delete().eq("ghl_location_id", tenantKey);
+  const { data: org } = await svc.from("organizations").select("id").eq("tenant_key", tenantKey).maybeSingle();
+  if (!org) return;
+  const { data: mem } = await svc.from("organization_members").select("profile_id").eq("organization_id", org.id);
+  const profileIds = (mem ?? []).map((m) => String(m.profile_id));
+  await svc.from("organization_members").delete().eq("organization_id", org.id);
+  if (profileIds.length) await svc.from("profiles").delete().in("id", profileIds);
+  await svc.from("organizations").delete().eq("id", org.id);
+}
+
+/** Deletes demos older than DEMO_TTL_HOURS (at most `limit` per call). Returns how many. */
+export async function deleteExpiredDemos(limit = 25): Promise<number> {
+  const cutoff = new Date(Date.now() - DEMO_TTL_HOURS * 3600e3).toISOString();
+  const { data } = await createServiceClient().from("organizations").select("tenant_key")
+    .like("tenant_key", `${DEMO_PREFIX}%`).lt("created_at", cutoff).limit(limit);
+  let n = 0;
+  for (const o of data ?? []) {
+    try { await deleteDemoSchool(String(o.tenant_key)); n++; } catch (e) { console.error("[demo] cleanup failed", o.tenant_key, e); }
+  }
+  return n;
+}
+
+/** How many demos were started in the last hour (a global brake against scripted abuse). */
+export async function recentDemoCount(): Promise<number> {
+  const { count } = await createServiceClient().from("organizations").select("id", { count: "exact", head: true })
+    .like("tenant_key", `${DEMO_PREFIX}%`).gte("created_at", new Date(Date.now() - 3600e3).toISOString());
+  return count ?? 0;
+}
