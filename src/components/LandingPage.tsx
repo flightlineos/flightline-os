@@ -104,7 +104,7 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
         </div>
       </header>
       <section className="border-b border-line py-12 sm:py-16">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_1fr]">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_1fr]">
           <div className="text-center lg:text-left">
             <div className="liquid-glass-pill mb-5 inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-sky-400"><Sparkles className="h-3.5 w-3.5" aria-hidden /><span>For flight schools &amp; flying clubs</span></div>
             <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">Every flight hour billed, paid, and on the schedule. Without a front desk.</h1>
