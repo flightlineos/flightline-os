@@ -2,49 +2,110 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
 import ZuluClock from "./ZuluClock";
 import ProfileMenu from "./ProfileMenu";
 
 /**
- * Compact EFB-style top bar: brand, tab links with an active underline, UTC clock, role tag. 48 px tall = 48 px touch targets.
- * Fixed (not sticky) so it never drifts with phone overscroll or address-bar resizing; the layout reserves its height.
+ * Top bar. Phones (< md): a solid bar at the top of the page that scrolls away with it, with a ☰ menu
+ * for the pages. Desktop: pinned to the top (fixed, so it never drifts with overscroll), tabs inline.
+ * Solid background everywhere, so content never shows through it. The layout reserves its height on desktop.
  */
 export default function AppNavLinks({ links, roleLabel, name }: { links: { href: string; label: string }[]; roleLabel?: string; name?: string }) {
   const path = usePathname();
   // The tab you clicked lights up immediately, before the server has rendered the new page.
   const [clicked, setClicked] = useState<string | null>(null);
-  useEffect(() => setClicked(null), [path]);
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { setClicked(null); setOpen(false); }, [path]);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!menuRef.current?.contains(t) && !buttonRef.current?.contains(t)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); buttonRef.current?.focus(); } };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [open]);
   const current = clicked ?? path;
+  const isActive = (href: string) => current === href || !!current?.startsWith(href + "/");
+  const onNav = (href: string) => (e: React.MouseEvent) => {
+    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) setClicked(href);
+  };
+  const currentLabel = links.find((l) => isActive(l.href))?.label;
+
   return (
-    <header className="liquid-glass print:hidden fixed inset-x-0 top-0 z-40 flex h-12 items-stretch border-x-0 border-t-0 border-b border-white/15 bg-canvas/80 pl-3 pr-3">
-      <Link href="/" aria-label="FlightLine home" className="mr-3 flex shrink-0 items-center gap-2 pr-3 sm:border-r sm:border-line">
+    <header className="print:hidden relative z-40 flex h-12 items-stretch border-b border-line bg-canvas pl-3 pr-3 md:fixed md:inset-x-0 md:top-0">
+      <Link href="/" aria-label="FlightLine home" className="mr-3 flex shrink-0 items-center gap-2 pr-3 md:border-r md:border-line">
         <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-500" />
-        <span className="hidden font-mono text-xs font-bold tracking-[0.18em] text-ink sm:inline">FLIGHTLINE</span>
+        <span className="font-mono text-xs font-bold tracking-[0.18em] text-ink">FLIGHTLINE</span>
       </Link>
-      <nav aria-label="Main" className="flex min-w-0 flex-1 items-stretch gap-1 overflow-x-auto">
+
+      {/* Desktop tabs */}
+      <nav aria-label="Main" className="hidden min-w-0 flex-1 items-stretch gap-1 overflow-x-auto md:flex">
         {links.map((l) => {
-          const active = current === l.href || current?.startsWith(l.href + "/");
+          const active = isActive(l.href);
           return (
             <Link
               key={l.href}
               href={l.href}
               aria-current={active ? "page" : undefined}
-              onClick={(e) => {
-                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) setClicked(l.href);
-              }}
+              onClick={onNav(l.href)}
               className={`relative inline-flex min-w-[48px] shrink-0 items-center whitespace-nowrap px-3 text-sm font-semibold transition-colors ${active ? "text-ink" : "text-ink-2 hover:text-ink"}`}
             >
               {l.label}
-              <TabUnderline active={!!active} />
+              <TabUnderline active={active} />
             </Link>
           );
         })}
       </nav>
-      <div className="ml-2 flex shrink-0 items-center gap-3">
-        <div className="hidden sm:block"><ZuluClock /></div>
-        <ProfileMenu name={name || "Account"} roleLabel={roleLabel} />
+
+      {/* Phone: which page you're on */}
+      <div className="flex min-w-0 flex-1 items-center md:hidden">
+        {currentLabel && <span className="truncate text-sm font-semibold text-ink-2">{currentLabel}</span>}
       </div>
+
+      <div className="ml-2 flex shrink-0 items-center gap-1 md:gap-3">
+        <div className="hidden md:block"><ZuluClock /></div>
+        <ProfileMenu name={name || "Account"} roleLabel={roleLabel} />
+        <button
+          ref={buttonRef}
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          aria-label={open ? "Close menu" : "Open menu"}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-2 hover:text-ink md:hidden"
+        >
+          {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
+        </button>
+      </div>
+
+      {open && (
+        <div ref={menuRef} id="mobile-menu" className="absolute inset-x-0 top-full border-b border-line bg-canvas shadow-2xl shadow-black/60 md:hidden">
+          <nav aria-label="Main" className="flex flex-col py-1">
+            {links.map((l) => {
+              const active = isActive(l.href);
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={(e) => { onNav(l.href)(e); setOpen(false); }}
+                  className={`flex min-h-[48px] items-center border-l-2 px-4 text-base font-semibold ${active ? "border-emerald-500 bg-white/5 text-ink" : "border-transparent text-ink-2 hover:bg-white/5 hover:text-ink"}`}
+                >
+                  {l.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="border-t border-line px-4 py-2"><ZuluClock /></div>
+        </div>
+      )}
     </header>
   );
 }

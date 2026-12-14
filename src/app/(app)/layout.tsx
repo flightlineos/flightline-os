@@ -13,7 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="liquid-glass-canvas flex min-h-dvh flex-col text-ink">
       {session && <AppNav role={session.appRole} isOwner={isOwner} name={session.name ?? session.email} />}
-      <div className={session ? "flex-1 pt-12 print:pt-0" : "flex-1"}>{session && isDemoTenant(session.locationId) && <DemoBanner role={session.appRole} />}{children}</div>
+      <div className={session ? "flex-1 md:pt-12 print:pt-0" : "flex-1"}>{session && isDemoTenant(session.locationId) && <DemoBanner role={session.appRole} />}{children}</div>
     </div>
   );
 }
