@@ -6,6 +6,7 @@ import { createTenantSupabaseClient } from "@/lib/supabase/tenant";
 import type { AirportLite } from "@/lib/dispatch/types";
 import { loadMyFlights } from "@/lib/student/load";
 import WeatherSection from "@/components/dispatch/WeatherSection";
+import { ensureHomeAirport } from "@/lib/dispatch/home-airport";
 import { getOrganizationByTenantKey } from "@/lib/saas/store";
 import WeatherBar, { WeatherBarSkeleton } from "@/components/dispatch/WeatherBar";
 import MyFlightsClient from "@/components/student/MyFlightsClient";
@@ -28,7 +29,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const [{ data: rows }, flightsData, account, org] = await Promise.all([
     supabase
       .from("airports")
-      .select("id, icao_airport_code, name, primary_runway_heading, is_home_base")
+      .select("id, icao_airport_code, name, primary_runway_heading, magnetic_variation_deg, is_home_base")
       .eq("ghl_location_id", locationId)
       .order("is_home_base", { ascending: false }),
     loadMyFlights(supabase, locationId, session.userId),
@@ -39,16 +40,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const { pay } = await searchParams;
 
   const airports: AirportLite[] = (rows ?? []).map((a) => {
+    const variation = Number(a.magnetic_variation_deg ?? 0);
     const hdg = typeof a.primary_runway_heading === "number" ? a.primary_runway_heading : null;
     return {
       id: String(a.id),
       icao: String(a.icao_airport_code),
       name: (a.name as string | null) ?? null,
       runwayHeadings: hdg !== null ? [hdg] : [],
-      magneticVariationDeg: 0,
+      magneticVariationDeg: Number.isFinite(variation) ? variation : 0,
       isHome: Boolean(a.is_home_base),
     };
   });
+  if (airports.length === 0) {
+    const home = await ensureHomeAirport(locationId, org?.homeIcao);
+    if (home) airports.push(home);
+  }
 
   return (
     <main className="mx-auto max-w-[110rem] space-y-4 p-3 md:p-4">

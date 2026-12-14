@@ -6,7 +6,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/weather.test.ts tests/step4.test.ts tests/dispatch.test.ts tests/step6.test.ts tests/auth.test.ts tests/landing-weather.test.ts tests/billing.test.ts tests/email.test.ts tests/payments.test.ts tests/people.test.ts tests/setup.test.ts tests/import.test.ts tests/setup-help.test.ts tests/push.test.ts",
+    "test": "tsx --test tests/weather.test.ts tests/step4.test.ts tests/dispatch.test.ts tests/step6.test.ts tests/auth.test.ts tests/landing-weather.test.ts tests/billing.test.ts tests/email.test.ts tests/payments.test.ts tests/people.test.ts tests/setup.test.ts tests/import.test.ts tests/setup-help.test.ts tests/push.test.ts tests/home-airport.test.ts",
     "test:isolation": "tsx --conditions=react-server tests/isolation.int.mts"
   },
   "dependencies": {

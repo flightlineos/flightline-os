@@ -46,7 +46,10 @@ function formatRunwayLabel(headingMag: number): string {
   return String(rwyNum).padStart(2, "0");
 }
 
-/** Pick the runway heading with the lowest crosswind component. */
+/**
+ * Pick the runway end with the lowest crosswind; among equal crosswinds, the most headwind.
+ * Both ends of every runway are considered (a stored "18" also means "36").
+ */
 export function bestRunway(opts: {
   windDirTrue: number | "VRB" | null;
   speedKt: number;
@@ -55,14 +58,15 @@ export function bestRunway(opts: {
 }): BestRunwayResult | null {
   if (!opts.runwayHeadingsMag.length) return null;
   let best: BestRunwayResult | null = null;
-  for (const hdg of opts.runwayHeadingsMag) {
+  const ends = [...new Set(opts.runwayHeadingsMag.flatMap((h) => [((h % 360) + 360) % 360, (((h + 180) % 360) + 360) % 360]))];
+  for (const hdg of ends) {
     const comp = windComponents({
       windDirTrue: opts.windDirTrue,
       speedKt: opts.speedKt,
       runwayHeadingMag: hdg,
       magneticVariationDeg: opts.magneticVariationDeg,
     });
-    if (!best || comp.crosswindKt < best.crosswindKt) {
+    if (!best || comp.crosswindKt < best.crosswindKt || (comp.crosswindKt === best.crosswindKt && comp.headwindKt > best.headwindKt)) {
       best = { ...comp, label: formatRunwayLabel(hdg) };
     }
   }

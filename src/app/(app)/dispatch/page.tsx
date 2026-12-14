@@ -6,6 +6,7 @@ import DayNav from "@/components/dispatch/DayNav";
 import DispatchClient from "@/components/dispatch/DispatchClient";
 import WeatherBar, { WeatherBarSkeleton } from "@/components/dispatch/WeatherBar";
 import WeatherSection from "@/components/dispatch/WeatherSection";
+import { ensureHomeAirport } from "@/lib/dispatch/home-airport";
 import { getOrganizationByTenantKey } from "@/lib/saas/store";
 import { FlightCheckinCard } from "@/components/dispatch/FlightCheckinCard";
 import { listFlightCheckins } from "@/lib/flightline/checkin";
@@ -35,6 +36,11 @@ export default async function DispatchPage({ searchParams }: { searchParams: Pro
     session.appRole === "admin" && !isDemoTenant(locationId) ? loadSetupSteps(locationId).catch(() => null) : null,
     getOrganizationByTenantKey(locationId).catch(() => null),
   ]);
+  // Schools that signed up before airports were set up automatically get their home airport now (once).
+  if (data.airports.length === 0) {
+    const home = await ensureHomeAirport(locationId, org?.homeIcao);
+    if (home) data.airports = [home];
+  }
   return (
     <main className="mx-auto max-w-[110rem] space-y-3 p-3 md:p-4">
       {setup && <SetupChecklist steps={setup} schoolKey={locationId} />}

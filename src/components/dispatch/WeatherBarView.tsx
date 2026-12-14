@@ -46,7 +46,7 @@ export default function WeatherBarView({ stations, nowSec, allAirports = [], can
         const s = metar ? summarizeMetar(metar, nowSec, airport) : null;
         const old = s !== null && (s.ageMinutes > 90 || (wx?.stale ?? false));
         return (
-          <article key={airport.id} className="min-w-[17rem] max-w-sm shrink-0 snap-start liquid-glass rounded-2xl p-3.5 transition hover:border-white/25">
+          <article key={airport.id} className="w-full min-w-[17rem] max-w-sm shrink-0 snap-start liquid-glass rounded-2xl p-3.5 transition hover:border-white/25">
             <header className="flex flex-wrap items-center justify-between gap-2">
               {editing && canSwitchHome ? (
                 <form onSubmit={(e) => { e.preventDefault(); submitIcao(icaoDraft, airport.icao); }} className="flex flex-wrap items-center gap-1.5">
