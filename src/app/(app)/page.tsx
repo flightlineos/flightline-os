@@ -5,7 +5,7 @@ import { readSession } from "@/lib/session";
 import { createTenantSupabaseClient } from "@/lib/supabase/tenant";
 import type { AirportLite } from "@/lib/dispatch/types";
 import { loadMyFlights } from "@/lib/student/load";
-import LocalWeatherMap from "@/components/dispatch/LocalWeatherMap";
+import WeatherSection from "@/components/dispatch/WeatherSection";
 import { getOrganizationByTenantKey } from "@/lib/saas/store";
 import WeatherBar, { WeatherBarSkeleton } from "@/components/dispatch/WeatherBar";
 import MyFlightsClient from "@/components/student/MyFlightsClient";
@@ -56,7 +56,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-ink">Flight Briefing &amp; Reservations</h1>
-          <p className="text-sm text-ink-3">Check live METAR/TAF conditions and book or manage your upcoming flights.</p>
+          <p className="text-sm text-ink-3">Book and manage your flights, and check today&apos;s weather.</p>
         </div>
         <a
           href="https://aviationweather.gov"
@@ -69,19 +69,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         </a>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <LocalWeatherMap schoolIcao={org?.homeIcao} />
-        </div>
-        <div className="lg:col-span-7">
-          <Suspense fallback={<WeatherBarSkeleton />}>
-            <WeatherBar airports={airports} />
-          </Suspense>
-        </div>
-      </div>
-
-      {account && <MyAccountCard account={account} canPayOnline={!!payments?.chargesEnabled} notice={pay === "canceled" ? "Payment canceled. Nothing was charged." : undefined} />}
-
       {flightsData ? (
         <div className="[&>main]:max-w-none [&>main]:p-0">
           <MyFlightsClient data={flightsData} />
@@ -92,6 +79,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           <p className="mt-1 text-sm text-ink-3">Ask your flight school to add your student profile so you can book and manage flights here.</p>
         </section>
       )}
+
+      {account && <MyAccountCard account={account} canPayOnline={!!payments?.chargesEnabled} notice={pay === "canceled" ? "Payment canceled. Nothing was charged." : undefined} />}
+
+      <section aria-label="Weather" className="space-y-2">
+        <h2 className="text-base font-bold text-ink">Today&apos;s weather</h2>
+        <WeatherSection schoolIcao={org?.homeIcao}>
+          <Suspense fallback={<WeatherBarSkeleton />}>
+            <WeatherBar airports={airports} />
+          </Suspense>
+        </WeatherSection>
+      </section>
     </main>
   );
 }

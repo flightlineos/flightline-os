@@ -67,7 +67,7 @@ export async function startAutopaySetup(p: { tenantKey: string; studentId: strin
     customer,
     payment_method_types: ["card"],
     success_url: appUrl("/pay/done?session_id={CHECKOUT_SESSION_ID}"),
-    cancel_url: appUrl("/?pay=canceled"),
+    cancel_url: appUrl("/?pay=canceled#account"),
     metadata: meta,
     setup_intent_data: { metadata: meta, description: `${o.name} auto-pay` },
   }, { account: acct });

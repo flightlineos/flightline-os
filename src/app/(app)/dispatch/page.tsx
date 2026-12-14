@@ -5,7 +5,7 @@ import { loadDispatchData } from "@/lib/dispatch/load";
 import DayNav from "@/components/dispatch/DayNav";
 import DispatchClient from "@/components/dispatch/DispatchClient";
 import WeatherBar, { WeatherBarSkeleton } from "@/components/dispatch/WeatherBar";
-import LocalWeatherMap from "@/components/dispatch/LocalWeatherMap";
+import WeatherSection from "@/components/dispatch/WeatherSection";
 import { getOrganizationByTenantKey } from "@/lib/saas/store";
 import { FlightCheckinCard } from "@/components/dispatch/FlightCheckinCard";
 import { listFlightCheckins } from "@/lib/flightline/checkin";
@@ -40,16 +40,11 @@ export default async function DispatchPage({ searchParams }: { searchParams: Pro
       {setup && <SetupChecklist steps={setup} schoolKey={locationId} />}
       {!setup && !isDemoTenant(locationId) && <NotificationsSetup variant="prompt" />}
       <DayNav date={data.date} timezone={data.timezone} />
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <LocalWeatherMap schoolIcao={org?.homeIcao} />
-        </div>
-        <div className="lg:col-span-7">
-          <Suspense fallback={<WeatherBarSkeleton />}>
-            <WeatherBar airports={data.airports} canSwitchHome={session.appRole === "admin" || session.appRole === "dispatcher"} />
-          </Suspense>
-        </div>
-      </div>
+      <WeatherSection schoolIcao={org?.homeIcao} openOnDesktop>
+        <Suspense fallback={<WeatherBarSkeleton />}>
+          <WeatherBar airports={data.airports} canSwitchHome={session.appRole === "admin" || session.appRole === "dispatcher"} />
+        </Suspense>
+      </WeatherSection>
       <DispatchClient data={data} />
       <FlightCheckinCard initialRecords={checkins} />
       {/* Students are turned away above, so only school staff ever see this. */}

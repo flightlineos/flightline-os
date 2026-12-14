@@ -88,7 +88,7 @@ export async function createBalanceCheckout(p: { tenantKey: string; studentId: s
   const r = await stripe<{ id: string; url: string }>("POST", "checkout/sessions", {
     mode: "payment",
     success_url: appUrl("/pay/done?session_id={CHECKOUT_SESSION_ID}"),
-    cancel_url: appUrl("/?pay=canceled"),
+    cancel_url: appUrl("/?pay=canceled#account"),
     customer_email: p.studentEmail ?? undefined,
     submit_type: "pay",
     line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: p.amountCents, product_data: { name: `${org.name} · flight account payment` } } }],

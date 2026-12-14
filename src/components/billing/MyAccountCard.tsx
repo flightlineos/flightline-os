@@ -11,7 +11,7 @@ export default function MyAccountCard({ account, canPayOnline = false, notice }:
   const b = account.balanceCents;
   const recent = account.entries.slice(0, 6);
   return (
-    <section aria-label="My account" className="rounded-2xl border border-line bg-panel p-4">
+    <section id="account" aria-label="My account" className="scroll-mt-4 rounded-2xl border border-line bg-panel p-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h2 className="flex items-center gap-2 text-base font-bold text-ink"><Wallet className="h-5 w-5 text-emerald-400" aria-hidden /> My account</h2>
         <p className="text-right">
