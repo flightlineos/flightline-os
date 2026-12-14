@@ -222,8 +222,7 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-400">From the founder</p>
             <h2 id="founder" className="mt-2 text-2xl font-extrabold text-ink sm:text-3xl">Do it on paper. Then type it in again.</h2>
             <div className="mt-4 space-y-3 text-ink-2">
-              <p>Before FlightLine, I sold powersports. Every deal was written up on paper, photocopied, and then typed into the CRM by hand. Same deal, entered twice. It was so silly, and it was just how things were done.</p>
-              <p>When I started flight training, I saw the same thing at the airport. Flights scheduled in one place, billed in another, squawks on a clipboard, and students texting the front desk to ask what they owe.</p>
+              <p>When I started flight training, I noticed a lot of the work at the school got done twice. Flights were scheduled in one place and billed in another. Squawks went on a clipboard and got typed up later. Students texted the front desk to ask what they owed, and someone had to go look it up.</p>
               <p>The school wasn&apos;t disorganized. It was stuck in the paper-then-computer shuffle, and every time something gets copied from one place to another, a charge gets missed or an airplane gets double-booked.</p>
               <p>So I built FlightLine around one idea: <strong className="text-ink">enter it once.</strong> Put the Hobbs in, and the bill, the receipt, the 100-hour countdown and the student&apos;s balance take care of themselves. Write up a grounding squawk, and the airplane is grounded on the board until it&apos;s fixed.</p>
               <p>It isn&apos;t built for 50-airplane academies, and it isn&apos;t priced per airplane. It&apos;s for the school where the owner still answers the phone.</p>
