@@ -6,6 +6,7 @@ import DayNav from "@/components/dispatch/DayNav";
 import DispatchClient from "@/components/dispatch/DispatchClient";
 import WeatherBar, { WeatherBarSkeleton } from "@/components/dispatch/WeatherBar";
 import LocalWeatherMap from "@/components/dispatch/LocalWeatherMap";
+import { getOrganizationByTenantKey } from "@/lib/saas/store";
 import { FlightCheckinCard } from "@/components/dispatch/FlightCheckinCard";
 import { listFlightCheckins } from "@/lib/flightline/checkin";
 import FeedbackCard from "@/components/feedback/FeedbackCard";
@@ -28,10 +29,11 @@ export default async function DispatchPage({ searchParams }: { searchParams: Pro
   }
   const { date } = await searchParams;
   const { supabase, locationId } = await createTenantSupabaseClient();
-  const [data, checkins, setup] = await Promise.all([
+  const [data, checkins, setup, org] = await Promise.all([
     loadDispatchData(supabase, locationId, date, session.appRole),
     listFlightCheckins(locationId),
     session.appRole === "admin" && !isDemoTenant(locationId) ? loadSetupSteps(locationId).catch(() => null) : null,
+    getOrganizationByTenantKey(locationId).catch(() => null),
   ]);
   return (
     <main className="mx-auto max-w-[110rem] space-y-3 p-3 md:p-4">
@@ -40,7 +42,7 @@ export default async function DispatchPage({ searchParams }: { searchParams: Pro
       <DayNav date={data.date} timezone={data.timezone} />
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <LocalWeatherMap />
+          <LocalWeatherMap schoolIcao={org?.homeIcao} />
         </div>
         <div className="lg:col-span-7">
           <Suspense fallback={<WeatherBarSkeleton />}>

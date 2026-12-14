@@ -76,9 +76,12 @@ type Props = {
   onData?: (payload: LocalPayload | null) => void;
   /** Called when a station dot on the map is clicked (controlled mode). */
   onSelectAirport?: (icao: string) => void;
+  /** The school's home airport: the default before anyone picks their own (instead of guessing from IP). */
+  schoolIcao?: string;
 };
 
-export default function LocalWeatherMap({ icao: externalIcao, hideAirportControls = false, onData, onSelectAirport }: Props) {
+export default function LocalWeatherMap({ icao: externalIcao, hideAirportControls = false, onData, onSelectAirport, schoolIcao }: Props) {
+  const schoolDefault = /^[A-Z0-9]{3,4}$/.test((schoolIcao ?? "").trim().toUpperCase()) ? schoolIcao!.trim().toUpperCase() : "";
   const controlled = externalIcao !== undefined;
   const showHomeControls = !controlled && !hideAirportControls;
   const onDataRef = useRef(onData);
@@ -201,14 +204,15 @@ export default function LocalWeatherMap({ icao: externalIcao, hideAirportControl
     onDataRef.current?.(json);
   }, []);
 
-  // Uncontrolled (dispatch board, student home): the saved Home airport, or auto-located.
+  // Uncontrolled (dispatch board, student home): the saved Home airport, else the school's, else auto-located.
   useEffect(() => {
     if (controlled) return;
     const saved = typeof window !== "undefined" ? window.localStorage.getItem(STORAGE_KEY) ?? "" : "";
-    setHomeIcao(saved);
-    setDraftIcao(saved || "KLSE");
-    void fetchWeatherForIcao(saved || undefined);
-  }, [controlled, fetchWeatherForIcao]);
+    const start = saved || schoolDefault;
+    setHomeIcao(start);
+    setDraftIcao(start || "KLSE");
+    void fetchWeatherForIcao(start || undefined);
+  }, [controlled, fetchWeatherForIcao, schoolDefault]);
 
   // Controlled (landing page): follow the parent's picker. Never touches the saved Home airport.
   useEffect(() => {
@@ -232,9 +236,9 @@ export default function LocalWeatherMap({ icao: externalIcao, hideAirportControl
 
   const handleResetAuto = () => {
     window.localStorage.removeItem(STORAGE_KEY);
-    setHomeIcao("");
+    setHomeIcao(schoolDefault);
     setEditingHome(false);
-    void fetchWeatherForIcao(undefined);
+    void fetchWeatherForIcao(schoolDefault || undefined);
   };
 
   // Build the map once. Weather changes move it (below) instead of rebuilding it.
@@ -411,12 +415,12 @@ export default function LocalWeatherMap({ icao: externalIcao, hideAirportControl
             >
               <Check className="h-3.5 w-3.5" aria-hidden />
             </button>
-            {homeIcao && (
+            {homeIcao && homeIcao !== schoolDefault && (
               <button
                 type="button"
                 onClick={handleResetAuto}
-                title="Reset to auto location"
-                aria-label="Reset to auto location"
+                title={schoolDefault ? `Back to ${schoolDefault}` : "Reset to auto location"}
+                aria-label={schoolDefault ? `Back to the school airport, ${schoolDefault}` : "Reset to auto location"}
                 className="rounded-lg p-1 text-ink-3 hover:bg-white/10 hover:text-ink"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden />

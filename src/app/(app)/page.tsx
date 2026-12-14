@@ -6,6 +6,7 @@ import { createTenantSupabaseClient } from "@/lib/supabase/tenant";
 import type { AirportLite } from "@/lib/dispatch/types";
 import { loadMyFlights } from "@/lib/student/load";
 import LocalWeatherMap from "@/components/dispatch/LocalWeatherMap";
+import { getOrganizationByTenantKey } from "@/lib/saas/store";
 import WeatherBar, { WeatherBarSkeleton } from "@/components/dispatch/WeatherBar";
 import MyFlightsClient from "@/components/student/MyFlightsClient";
 import LandingPage from "@/components/LandingPage";
@@ -24,7 +25,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   if (session.appRole !== "student") redirect("/dispatch");
 
   const { supabase, locationId } = await createTenantSupabaseClient();
-  const [{ data: rows }, flightsData, account] = await Promise.all([
+  const [{ data: rows }, flightsData, account, org] = await Promise.all([
     supabase
       .from("airports")
       .select("id, icao_airport_code, name, primary_runway_heading, is_home_base")
@@ -32,6 +33,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       .order("is_home_base", { ascending: false }),
     loadMyFlights(supabase, locationId, session.userId),
     loadMyAccount(locationId, session.userId).catch(() => null),
+    getOrganizationByTenantKey(locationId).catch(() => null),
   ]);
   const payments = await getPaymentsStatus(locationId).catch(() => null);
   const { pay } = await searchParams;
@@ -69,7 +71,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <LocalWeatherMap />
+          <LocalWeatherMap schoolIcao={org?.homeIcao} />
         </div>
         <div className="lg:col-span-7">
           <Suspense fallback={<WeatherBarSkeleton />}>
