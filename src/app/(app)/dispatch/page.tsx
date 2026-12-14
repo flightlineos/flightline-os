@@ -8,8 +8,6 @@ import WeatherBar, { WeatherBarSkeleton } from "@/components/dispatch/WeatherBar
 import WeatherSection from "@/components/dispatch/WeatherSection";
 import { ensureHomeAirport } from "@/lib/dispatch/home-airport";
 import { getOrganizationByTenantKey } from "@/lib/saas/store";
-import { FlightCheckinCard } from "@/components/dispatch/FlightCheckinCard";
-import { listFlightCheckins } from "@/lib/flightline/checkin";
 import FeedbackCard from "@/components/feedback/FeedbackCard";
 import SetupChecklist from "@/components/setup/SetupChecklist";
 import NotificationsSetup from "@/components/push/NotificationsSetup";
@@ -30,11 +28,13 @@ export default async function DispatchPage({ searchParams }: { searchParams: Pro
   }
   const { date } = await searchParams;
   const { supabase, locationId } = await createTenantSupabaseClient();
-  const [data, checkins, setup, org] = await Promise.all([
+  const [data, setup, org, myPersonId] = await Promise.all([
     loadDispatchData(supabase, locationId, date, session.appRole),
-    listFlightCheckins(locationId),
     session.appRole === "admin" && !isDemoTenant(locationId) ? loadSetupSteps(locationId).catch(() => null) : null,
     getOrganizationByTenantKey(locationId).catch(() => null),
+    session.appRole === "cfi"
+      ? supabase.from("people").select("id").eq("ghl_location_id", locationId).eq("ghl_user_id", session.userId).eq("active", true).maybeSingle().then((r) => (r.data ? String(r.data.id) : null), () => null)
+      : Promise.resolve(null),
   ]);
   // Schools that signed up before airports were set up automatically get their home airport now (once).
   if (data.airports.length === 0) {
@@ -51,8 +51,7 @@ export default async function DispatchPage({ searchParams }: { searchParams: Pro
           <WeatherBar airports={data.airports} canSwitchHome={session.appRole === "admin" || session.appRole === "dispatcher"} />
         </Suspense>
       </WeatherSection>
-      <DispatchClient data={data} />
-      <FlightCheckinCard initialRecords={checkins} />
+      <DispatchClient data={data} viewerPersonId={myPersonId} />
       {/* Students are turned away above, so only school staff ever see this. */}
       <FeedbackCard />
     </main>
