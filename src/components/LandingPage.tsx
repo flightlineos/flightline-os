@@ -222,7 +222,7 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-400">From the founder</p>
             <h2 id="founder" className="mt-2 text-2xl font-extrabold text-ink sm:text-3xl">Why I built FlightLine</h2>
             <div className="mt-4 space-y-3 text-ink-2">
-              <p>I&apos;m in flight training myself. Every week I watched the same things happen at the school: flights scheduled in one system, billed in another, squawks on a clipboard, and students texting the front desk to ask what they owe.</p>
+              <p>I&apos;ve started and run several businesses, so I notice when a business is fighting its own tools. When I began training at a local flight school, I saw it every week: flights scheduled in one system, billed in another, squawks on a clipboard, and students texting the front desk to ask what they owe.</p>
               <p>The software flight schools use was either built for big Part 141 academies, priced per airplane, or both. So I built the tool I wished my school used: one screen for the day, billing that happens by itself when the Hobbs is entered, and students who can book and pay without calling anyone.</p>
               <p>If something doesn&apos;t work the way your school works, tell me. I read every message.</p>
             </div>
