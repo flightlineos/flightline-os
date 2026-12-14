@@ -220,10 +220,13 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <div className="liquid-glass rounded-3xl p-6 sm:p-8">
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-400">From the founder</p>
-            <h2 id="founder" className="mt-2 text-2xl font-extrabold text-ink sm:text-3xl">Why I built FlightLine</h2>
+            <h2 id="founder" className="mt-2 text-2xl font-extrabold text-ink sm:text-3xl">Do it on paper. Then type it in again.</h2>
             <div className="mt-4 space-y-3 text-ink-2">
-              <p>I&apos;ve started and run several businesses, so I notice when a business is fighting its own tools. When I began training at a local flight school, I saw it every week: flights scheduled in one system, billed in another, squawks on a clipboard, and students texting the front desk to ask what they owe.</p>
-              <p>The software flight schools use was either built for big Part 141 academies, priced per airplane, or both. So I built the tool I wished my school used: one screen for the day, billing that happens by itself when the Hobbs is entered, and students who can book and pay without calling anyone.</p>
+              <p>Before FlightLine, I sold powersports. Every deal was written up on paper, photocopied, and then typed into the CRM by hand. Same deal, entered twice. It was so silly, and it was just how things were done.</p>
+              <p>When I started flight training, I saw the same thing at the airport. Flights scheduled in one place, billed in another, squawks on a clipboard, and students texting the front desk to ask what they owe.</p>
+              <p>The school wasn&apos;t disorganized. It was stuck in the paper-then-computer shuffle, and every time something gets copied from one place to another, a charge gets missed or an airplane gets double-booked.</p>
+              <p>So I built FlightLine around one idea: <strong className="text-ink">enter it once.</strong> Put the Hobbs in, and the bill, the receipt, the 100-hour countdown and the student&apos;s balance take care of themselves. Write up a grounding squawk, and the airplane is grounded on the board until it&apos;s fixed.</p>
+              <p>It isn&apos;t built for 50-airplane academies, and it isn&apos;t priced per airplane. It&apos;s for the school where the owner still answers the phone.</p>
               <p>If something doesn&apos;t work the way your school works, tell me. I read every message.</p>
             </div>
             <p className="mt-4 font-semibold text-ink">Founder, FlightLine</p>
