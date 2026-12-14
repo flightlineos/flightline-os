@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ExternalLink } from "lucide-react";
+import { ChevronRight, ExternalLink, Wallet } from "lucide-react";
 import { redirect } from "next/navigation";
 import { readSession } from "@/lib/session";
 import { createTenantSupabaseClient } from "@/lib/supabase/tenant";
@@ -13,6 +13,7 @@ import MyFlightsClient from "@/components/student/MyFlightsClient";
 import LandingPage from "@/components/LandingPage";
 import { getFoundingOffer } from "@/lib/saas/founding";
 import MyAccountCard from "@/components/billing/MyAccountCard";
+import { money } from "@/lib/billing/pricing";
 import NotificationsSetup from "@/components/push/NotificationsSetup";
 import { isDemoTenant } from "@/lib/demo/tenant";
 import { loadMyAccount } from "@/lib/billing/load";
@@ -74,6 +75,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
       </div>
+
+      {account?.ready && account.balanceCents > 0 && (
+        <a href="#account" className="flex min-h-[56px] items-center justify-between gap-3 rounded-2xl border border-amber-400/30 bg-amber-400/[0.07] px-4 py-2 hover:border-amber-400/60">
+          <span className="flex items-center gap-2 text-sm font-semibold text-ink"><Wallet className="h-5 w-5 text-amber-300" aria-hidden /> Balance due <span className="font-mono text-lg font-bold tabular-nums text-amber-200">{money(account.balanceCents)}</span></span>
+          <span className="inline-flex items-center gap-1 text-sm font-semibold text-amber-200">{payments?.chargesEnabled ? "Pay" : "Details"} <ChevronRight className="h-4 w-4" aria-hidden /></span>
+        </a>
+      )}
 
       {flightsData ? (
         <div className="[&>main]:max-w-none [&>main]:p-0">

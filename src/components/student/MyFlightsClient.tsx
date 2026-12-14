@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Ban, CalendarPlus, ClipboardCheck, Loader2, Pause, X } from "lucide-react";
+import { Ban, CalendarPlus, ChevronDown, ClipboardCheck, Loader2, Pause, Plane, X } from "lucide-react";
 import CheckInForm from "@/components/checkin/CheckInForm";
 import { fmtTime } from "@/lib/dispatch/time";
 import { cancelFlight } from "@/lib/flights/actions";
@@ -12,8 +12,29 @@ import StudentBookingModal from "./StudentBookingModal";
 
 const TYPE: Record<MyFlight["flightType"], string> = { dual: "Dual flight", solo: "Solo flight", ground: "Ground instruction", sim: "Simulator" };
 const dayLabel = (ms: number, tz: string) => new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short", month: "short", day: "numeric" }).format(ms);
+const dayKey = (ms: number, tz: string) => new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(ms);
+const UPCOMING_SHOWN = 3;
+const RECENT_SHOWN = 2;
 
-function Card({ f, tz, nowMs, onCheckIn }: { f: MyFlight; tz: string; nowMs: number; onCheckIn: (f: MyFlight) => void }) {
+/** "In progress", "Starts in 40 min", or nothing (the time is on the card). */
+function todayStatus(f: MyFlight, nowMs: number): string | null {
+  if (f.startMs <= nowMs && f.endMs >= nowMs) return "In progress";
+  const mins = Math.round((f.startMs - nowMs) / 60_000);
+  if (mins > 0 && mins < 120) return `Starts in ${mins} min`;
+  return null;
+}
+
+function ShowAll({ hidden, open, onToggle }: { hidden: number; open: boolean; onToggle: () => void }) {
+  if (hidden <= 0) return null;
+  return (
+    <button type="button" onClick={onToggle} aria-expanded={open} className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-emerald-300 hover:text-emerald-200">
+      {open ? "Show fewer" : `Show all (${hidden} more)`}
+      <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+    </button>
+  );
+}
+
+function Card({ f, tz, nowMs, onCheckIn, today = false }: { f: MyFlight; tz: string; nowMs: number; onCheckIn: (f: MyFlight) => void; today?: boolean }) {
   const router = useRouter();
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,10 +43,18 @@ function Card({ f, tz, nowMs, onCheckIn }: { f: MyFlight; tz: string; nowMs: num
   const over = f.endMs < nowMs;
 
   return (
-    <li className="rounded-xl border border-line bg-panel p-4">
-      <p className="text-xs font-semibold uppercase tracking-wide text-ink-3">{TYPE[f.flightType]}</p>
-      <p className="text-lg font-bold text-ink">{dayLabel(f.startMs, tz)}</p>
-      <p className="font-mono text-base tabular-nums text-ink-2">{fmtTime(f.startMs, tz)} – {fmtTime(f.endMs, tz)}</p>
+    <li className={today ? "rounded-2xl border-2 border-emerald-500/60 bg-emerald-500/[0.07] p-4 shadow-lg shadow-emerald-500/10" : "rounded-xl border border-line bg-panel p-4"}>
+      {today ? (
+        <p className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-3">
+          <span className="rounded-md bg-emerald-500 px-2 py-0.5 font-bold text-canvas">Today</span>
+          {TYPE[f.flightType]}
+          {todayStatus(f, nowMs) && <span className="normal-case tracking-normal text-emerald-300">· {todayStatus(f, nowMs)}</span>}
+        </p>
+      ) : (
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink-3">{TYPE[f.flightType]}</p>
+      )}
+      {!today && <p className="text-lg font-bold text-ink">{dayLabel(f.startMs, tz)}</p>}
+      <p className={`font-mono tabular-nums ${today ? "mt-1 text-2xl font-bold text-ink" : "text-base text-ink-2"}`}>{fmtTime(f.startMs, tz)} – {fmtTime(f.endMs, tz)}</p>
       <p className="text-sm text-ink-2">{f.tail ? <span className="font-mono">{f.tail}</span> : null}{f.tail && f.cfiName ? " · " : ""}{f.cfiName ?? (f.tail ? "" : "—")}</p>
 
       {f.status === "booked" && f.weatherHold && (
@@ -67,6 +96,13 @@ export default function MyFlightsClient({ data }: { data: MyFlightsData }) {
   const [booking, setBooking] = useState(false);
   const [prefill, setPrefill] = useState<BookingPrefill | null>(null);
   const [checkIn, setCheckIn] = useState<MyFlight | null>(null);
+  const [allUpcoming, setAllUpcoming] = useState(false);
+  const [allRecent, setAllRecent] = useState(false);
+  const todayKey = dayKey(data.nowMs, data.timezone);
+  const today = data.upcoming.filter((f) => dayKey(f.startMs, data.timezone) === todayKey);
+  const later = data.upcoming.filter((f) => dayKey(f.startMs, data.timezone) !== todayKey);
+  const shownLater = allUpcoming ? later : later.slice(0, UPCOMING_SHOWN);
+  const shownRecent = allRecent ? data.recent : data.recent.slice(0, RECENT_SHOWN);
 
   useEffect(() => {
     if (checkIn || booking) return;
@@ -81,6 +117,13 @@ export default function MyFlightsClient({ data }: { data: MyFlightsData }) {
 
   return (
     <main className="mx-auto max-w-xl space-y-4 p-3">
+      {today.length > 0 && (
+        <section aria-label="Today">
+          <h2 className="mb-2 flex items-center gap-2 text-xl font-bold text-ink"><Plane className="h-5 w-5 text-emerald-400" aria-hidden /> {today.length > 1 ? "Your flights today" : "Your flight today"}</h2>
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">{today.map((f) => <Card key={f.id} f={f} tz={data.timezone} nowMs={data.nowMs} onCheckIn={setCheckIn} today />)}</ul>
+        </section>
+      )}
+
       <AircraftAvailabilityBoard data={data} onSelectSlot={(slot) => openNewBooking(slot)} />
 
       <div className="flex items-center justify-between gap-2 pt-2">
@@ -89,16 +132,20 @@ export default function MyFlightsClient({ data }: { data: MyFlightsData }) {
       </div>
 
       <section aria-label="Upcoming">
-        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-3">Upcoming</h3>
-        {data.upcoming.length === 0 ? <p className="rounded-lg bg-panel-2 p-4 text-ink-2">No upcoming flights. Tap an Open slot above or Book a flight to schedule one.</p> : (
-          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">{data.upcoming.map((f) => <Card key={f.id} f={f} tz={data.timezone} nowMs={data.nowMs} onCheckIn={setCheckIn} />)}</ul>
+        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-3">{today.length ? "Coming up" : "Upcoming"}</h3>
+        {later.length === 0 ? <p className="rounded-lg bg-panel-2 p-4 text-ink-2">{today.length ? "Nothing booked after today." : "No upcoming flights."} Tap an Open slot above or Book a flight to schedule one.</p> : (
+          <>
+            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">{shownLater.map((f) => <Card key={f.id} f={f} tz={data.timezone} nowMs={data.nowMs} onCheckIn={setCheckIn} />)}</ul>
+            <ShowAll hidden={later.length - UPCOMING_SHOWN} open={allUpcoming} onToggle={() => setAllUpcoming((v) => !v)} />
+          </>
         )}
       </section>
 
       {data.recent.length > 0 && (
         <section aria-label="Recent">
           <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-3">Recently completed</h3>
-          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">{data.recent.map((f) => <Card key={f.id} f={f} tz={data.timezone} nowMs={data.nowMs} onCheckIn={setCheckIn} />)}</ul>
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">{shownRecent.map((f) => <Card key={f.id} f={f} tz={data.timezone} nowMs={data.nowMs} onCheckIn={setCheckIn} />)}</ul>
+          <ShowAll hidden={data.recent.length - RECENT_SHOWN} open={allRecent} onToggle={() => setAllRecent((v) => !v)} />
         </section>
       )}
 
