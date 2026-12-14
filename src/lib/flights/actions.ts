@@ -5,7 +5,7 @@ import { requireRole, requireSession, type Session } from "@/lib/session";
 import { createTenantSupabaseClient } from "@/lib/supabase/tenant";
 import { after } from "next/server";
 import { fail, guard, invalid, isStaff, scheduleDelivery, STAFF, type ActionResult } from "@/lib/actions/common";
-import { notifyWeatherHold, sendBookingEmails, sendReceiptEmail, type BookingEvent } from "@/lib/email/flights";
+import { notifyStaffOfStudentChange, notifyWeatherHold, sendBookingEmails, sendReceiptEmail, type BookingEvent } from "@/lib/email/flights";
 import { notifyGrounded } from "@/lib/push/grounded";
 import { chargeAfterCheckin } from "@/lib/payments/autopay";
 import { validateWebhookUrl } from "@/lib/outbox/policy";
@@ -16,9 +16,10 @@ import { BookInput, CancelInput, CheckInInput, HoldInput, UpdateInput, WebhookUr
 export type { ActionResult, Fail } from "@/lib/actions/common";
 
 /** Email the flight's student and instructor after the response is sent (never blocks or fails the action). */
-function notifyReservation(reservationId: string, event: BookingEvent) {
+function notifyReservation(reservationId: string, event: BookingEvent, byStudent = false) {
   try {
     after(() => sendBookingEmails(reservationId, event));
+    if (byStudent && event !== "UPDATED") after(() => notifyStaffOfStudentChange(reservationId, event));
   } catch (e) {
     console.error("[email] could not schedule booking email", e);
   }
@@ -80,7 +81,7 @@ export async function bookFlight(input: unknown): Promise<ActionResult<{ reserva
     }
 
     const reservationId = (data as { id: string }).id;
-    notifyReservation(reservationId, "BOOKED");
+    notifyReservation(reservationId, "BOOKED", session.appRole === "student");
     scheduleDelivery(locationId); // flight.booked was queued by the database trigger
     return { ok: true, reservationId };
   });
@@ -130,7 +131,7 @@ export async function cancelFlight(input: unknown): Promise<ActionResult<{ reser
   return guard<{ reservationId: string }>(async () => {
     const parsed = CancelInput.safeParse(input);
     if (!parsed.success) return invalid(parsed.error);
-    await requireSession();
+    const session = await requireSession();
     const { supabase, locationId } = await createTenantSupabaseClient();
 
     const { data, error } = await supabase
@@ -147,7 +148,7 @@ export async function cancelFlight(input: unknown): Promise<ActionResult<{ reser
     }
     if (!data) return fail("RESERVATION_NOT_FOUND", "That reservation can't be canceled (not found, or already completed or canceled).");
 
-    notifyReservation(parsed.data.reservationId, "CANCELED");
+    notifyReservation(parsed.data.reservationId, "CANCELED", session.appRole === "student");
     scheduleDelivery(locationId); // flight.canceled queued by the trigger
     return { ok: true, reservationId: parsed.data.reservationId };
   });

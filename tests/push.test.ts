@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bookingPush, groundedPush, receiptPush, reminderPush, weatherHoldPush, type FlightFacts } from "../src/lib/push/messages";
+import { bookingPush, groundedPush, studentSelfServePush, receiptPush, reminderPush, weatherHoldPush, type FlightFacts } from "../src/lib/push/messages";
 import { isAllowedPushEndpoint } from "../src/lib/push/endpoint";
 
 const TZ = "America/Chicago";
@@ -29,4 +29,9 @@ test("reminders, weather holds, receipts and groundings", () => {
 test("only real push services can be registered (our server POSTs to them)", () => {
   for (const ok of ["https://fcm.googleapis.com/fcm/send/abc", "https://web.push.apple.com/QK1", "https://updates.push.services.mozilla.com/wpush/v2/x", "https://wns2-par02p.notify.windows.com/w/?token=x"]) assert.equal(isAllowedPushEndpoint(ok), true, ok);
   for (const bad of ["http://fcm.googleapis.com/fcm/send/abc", "https://169.254.169.254/latest", "https://localhost/x", "https://fcm.googleapis.com.evil.com/x", "https://evilpush.apple.com.attacker.net/", "https://fcm.googleapis.com:8443/x", "https://user@fcm.googleapis.com/x", "not a url"]) assert.equal(isAllowedPushEndpoint(bad), false, bad);
+});
+
+test("front desk hears when a student books or cancels on their own", () => {
+  assert.deepEqual(studentSelfServePush("BOOKED", dual), { title: "Student booked a flight", body: "Jamie Rivera: Dual in N172SP with Sarah King, Tue, Dec 15, 2:00 PM", url: "/dispatch", tag: "staff-flight-r1" });
+  assert.equal(studentSelfServePush("CANCELED", { ...dual, studentName: null, cfiName: null, tail: null, flightType: "sim" }).body, "A student: Sim, Tue, Dec 15, 2:00 PM");
 });

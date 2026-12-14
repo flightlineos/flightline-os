@@ -8,8 +8,8 @@ import { fmtWhen, renderEmail } from "./layout";
 import { sendEmail } from "./send";
 import type { AutopayOutcome } from "@/lib/payments/autopay";
 import { isDemoTenant } from "@/lib/demo/tenant";
-import { bookingPush, receiptPush, reminderPush, weatherHoldPush, type FlightFacts, type Viewer } from "@/lib/push/messages";
-import { pushToPerson } from "@/lib/push/send";
+import { bookingPush, receiptPush, reminderPush, studentSelfServePush, weatherHoldPush, type FlightFacts, type Viewer } from "@/lib/push/messages";
+import { pushToManagers, pushToPerson } from "@/lib/push/send";
 
 type Row = Record<string, unknown>;
 export type BookingEvent = "BOOKED" | "UPDATED" | "CANCELED";
@@ -92,6 +92,16 @@ async function pushBoth(f: FlightInfo, build: (f: FlightFacts, viewer: Viewer) =
     pushToPerson(f.locationId, f.studentId, build(ff, "student")),
     f.cfiId && f.cfiId !== f.studentId ? pushToPerson(f.locationId, f.cfiId, build(ff, "cfi")) : Promise.resolve(0),
   ]);
+}
+
+/** A student booked or cancelled on their own: tell the front desk (minus the flight's own instructor/student, who got theirs). */
+export async function notifyStaffOfStudentChange(reservationId: string, event: "BOOKED" | "CANCELED"): Promise<void> {
+  try {
+    const [f] = await loadFlights([reservationId]);
+    if (f) await pushToManagers(f.locationId, studentSelfServePush(event, facts(f)), [f.cfiId, f.studentId].filter((x): x is string => !!x));
+  } catch (e) {
+    console.error("[push] front-desk notice failed", e);
+  }
 }
 
 /** Weather hold: app notification only (it's urgent and short; the board shows it to staff). */

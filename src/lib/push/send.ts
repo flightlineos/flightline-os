@@ -66,15 +66,16 @@ export async function pushToPerson(locationId: string, personId: string | null |
   }
 }
 
-/** To a school's admins and dispatchers (e.g. an airplane was grounded). */
-export async function pushToManagers(locationId: string, msg: PushMessage): Promise<number> {
+/** To a school's admins and dispatchers (e.g. an airplane was grounded). excludePersonIds: already told directly. */
+export async function pushToManagers(locationId: string, msg: PushMessage, excludePersonIds: string[] = []): Promise<number> {
   if (isDemoTenant(locationId) || !pushConfigured()) return 0;
   try {
     const svc = createServiceClient();
     const { data: org } = await svc.from("organizations").select("id").eq("tenant_key", locationId).maybeSingle();
     if (!org) return 0;
     const { data: members } = await svc.from("organization_members").select("profile_id").eq("organization_id", org.id).eq("status", "active").in("role", ["admin", "dispatcher"]);
-    return await pushToProfiles((members ?? []).map((m) => String(m.profile_id)), msg);
+    const skip = new Set(excludePersonIds.length ? await profilesForPeople(locationId, excludePersonIds) : []);
+    return await pushToProfiles((members ?? []).map((m) => String(m.profile_id)).filter((id) => !skip.has(id)), msg);
   } catch (e) {
     console.error("[push] managers lookup failed", e);
     return 0;

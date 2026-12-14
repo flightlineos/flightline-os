@@ -58,3 +58,15 @@ export function groundedPush(p: { tail: string; reason: string }): PushMessage {
   const reason = p.reason.length > 90 ? `${p.reason.slice(0, 87)}…` : p.reason;
   return { title: `${p.tail} grounded`, body: reason, url: "/squawks", tag: `grounded-${p.tail}` };
 }
+
+/** To the front desk (admins/dispatchers) when a student books or cancels on their own. */
+export function studentSelfServePush(event: "BOOKED" | "CANCELED", f: FlightFacts): PushMessage {
+  const kind = KIND[f.flightType] ?? "Flight";
+  const detail = `${kind}${f.tail ? ` in ${f.tail}` : ""}${f.cfiName ? ` with ${f.cfiName}` : ""}, ${when(f.startMs, f.timezone)}`;
+  return {
+    title: event === "BOOKED" ? "Student booked a flight" : "Student cancelled a flight",
+    body: `${f.studentName ?? "A student"}: ${detail}`,
+    url: "/dispatch",
+    tag: `staff-flight-${f.id}`,
+  };
+}
