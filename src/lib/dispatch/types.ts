@@ -18,6 +18,8 @@ export type ReservationLite = {
   notes: string | null;
   /** Set by staff with the manual "weather hold" action. */
   weatherHold: boolean;
+  /** Solo flights only: endorsement/medical problem for the flight's date. block = expired (not legal to fly solo). */
+  soloAlert?: { block: boolean; text: string } | null;
 };
 
 export type AircraftLite = {

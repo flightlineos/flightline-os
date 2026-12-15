@@ -54,7 +54,9 @@ export async function createDemoSchool(): Promise<{ tenantKey: string; members: 
       const username = `demo-${id}-${p.key}`;
       return createTeamMember({
         organizationId: orgId, fullName: p.name, email: `${username}@demo.flightlineos.invalid`, phoneE164: "", role: p.role, username,
-        passwordHash, mustChangePassword: false, smsEnabled: false, calendarInvitesEnabled: false, certificateNumber: "", medicalExpiresAt: "",
+        passwordHash, mustChangePassword: false, smsEnabled: false, calendarInvitesEnabled: false, certificateNumber: "",
+        // Students get medicals on file (Daniel's runs out in 9 days, for the Training page).
+        medicalExpiresAt: p.role === "student" ? addDays(todayInTz(TZ), p.key === "stu4" ? 9 : 200 + people.indexOf(p) * 37) : "",
       }).then((m) => ({ ...p, member: m }));
     }));
     await syncAllMembersToDispatch(orgId);
@@ -95,6 +97,9 @@ export async function createDemoSchool(): Promise<{ tenantKey: string; members: 
         }
       });
     }
+    // One upcoming solo goes to Riya, whose solo endorsement has expired, so the board shows the red warning.
+    const riya = flights.find((f) => f.type === "solo" && !f.past && f.day >= 1 && !flights.some((o) => o !== f && o.stu === 2 && o.start < f.end && f.start < o.end));
+    if (riya) riya.stu = 2;
     const { data: res, error: rErr } = await svc.from("reservations").insert(flights.map((f) => ({
       ghl_location_id: tenantKey, flight_type: f.type, status: "booked", student_id: students[f.stu],
       aircraft_id: f.ac === null ? null : fleet[f.ac].id, cfi_id: f.cfi === null ? null : cfis[f.cfi],
@@ -143,6 +148,22 @@ export async function createDemoSchool(): Promise<{ tenantKey: string; members: 
     }).filter((p) => p !== null);
     if (payments.length) await svc.from("ledger_entries").insert(payments);
 
+    // ---- endorsements: Jamie's solo endorsement runs out soon, Riya's has expired (her solo flights show red)
+    const endorse = (stu: number, kind: string, issuedDaysAgo: number, expiresInDays: number | null, aircraft: string | null = "Cessna 172") => ({
+      ghl_location_id: tenantKey, student_id: students[stu], kind, aircraft, issued_on: addDays(today, -issuedDaysAgo),
+      expires_on: expiresInDays === null ? null : addDays(today, expiresInDays), cfi_id: cfis[stu % cfis.length],
+      cfi_name: STAFF.filter((x) => x.role === "cfi")[stu % cfis.length]?.name ?? null, created_by: admin.id,
+    });
+    const { error: eErr } = await svc.from("endorsements").insert([
+      endorse(0, "pre_solo_knowledge", 95, null, null), endorse(0, "solo", 80, 10),
+      endorse(1, "solo", 30, 60), endorse(1, "solo_xc", 20, null),
+      endorse(2, "solo", 95, -5),
+      endorse(3, "pre_solo_knowledge", 6, null, null),
+      endorse(4, "solo", 45, 45), endorse(4, "solo_xc", 40, null), endorse(4, "knowledge_test", 30, null, null),
+      endorse(5, "solo", 12, 78), endorse(6, "solo", 50, 40), endorse(7, "solo", 3, 87),
+    ]);
+    if (eErr) console.error("[demo] endorsements not seeded", eErr.message);
+
     // ---- squawks
     await svc.from("squawks").insert([
       { ghl_location_id: tenantKey, aircraft_id: fleet[1].id, reported_by: made.find((m) => m.key === "cfi2")!.member.id, description: "Left landing light inop", severity: "minor", status: "open" },
@@ -176,7 +197,7 @@ export async function findDemoMember(tenantKey: string, role: DemoRole): Promise
 export async function deleteDemoSchool(tenantKey: string): Promise<void> {
   if (!tenantKey.startsWith(DEMO_PREFIX)) throw new Error("not a demo school");
   const svc = createServiceClient();
-  for (const t of ["ledger_entries", "squawks", "checkins", "flight_checkins", "webhook_outbox", "reservations", "aircraft", "people"]) {
+  for (const t of ["endorsements", "ledger_entries", "squawks", "checkins", "flight_checkins", "webhook_outbox", "reservations", "aircraft", "people"]) {
     await svc.from(t).delete().eq("ghl_location_id", tenantKey);
   }
   await svc.from("locations").delete().eq("ghl_location_id", tenantKey);

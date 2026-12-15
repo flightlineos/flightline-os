@@ -10,12 +10,14 @@ const SCHOOL_ADMIN_LINKS = [
   { href: "/dispatch", label: "Dispatch" },
   { href: "/maintenance", label: "Fleet" },
   { href: "/team", label: "People" },
+  { href: "/training", label: "Training" },
   { href: "/billing", label: "Billing" },
   { href: "/squawks", label: "Squawks" },
 ];
 
 const CFI_LINKS = [
   { href: "/dispatch", label: "Dispatch" },
+  { href: "/training", label: "Training" },
   { href: "/maintenance", label: "Fleet" },
   { href: "/squawks", label: "Squawks" },
 ];

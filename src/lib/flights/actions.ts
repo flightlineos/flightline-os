@@ -12,6 +12,7 @@ import { validateWebhookUrl } from "@/lib/outbox/policy";
 import { mapDbError } from "./errors";
 import { DEMO_OFF, isDemoTenant } from "@/lib/demo/tenant";
 import { BookInput, CancelInput, CheckInInput, HoldInput, UpdateInput, WebhookUrlInput } from "./schemas";
+import { soloCheckFor } from "@/lib/training/load";
 
 export type { ActionResult, Fail } from "@/lib/actions/common";
 
@@ -22,6 +23,16 @@ function notifyReservation(reservationId: string, event: BookingEvent, byStudent
     if (byStudent && event !== "UPDATED") after(() => notifyStaffOfStudentChange(reservationId, event));
   } catch (e) {
     console.error("[email] could not schedule booking email", e);
+  }
+}
+
+/** Blocks a solo flight when the student's solo endorsement or medical is known to be expired on that date. */
+async function soloBlock(locationId: string, studentId: string, startIso: string): Promise<string | null> {
+  try {
+    return (await soloCheckFor(locationId, studentId, startIso)).block;
+  } catch (e) {
+    console.error("[flights] solo check failed; allowing the booking", e);
+    return null;
   }
 }
 
@@ -54,6 +65,11 @@ export async function bookFlight(input: unknown): Promise<ActionResult<{ reserva
       return fail("FORBIDDEN", "You don't have permission to do that.");
     } else if (!studentId) {
       return { ok: false, code: "INVALID_INPUT", message: "Choose a student.", fieldErrors: { studentId: ["Choose a student"] } };
+    }
+
+    if (v.flightType === "solo") {
+      const block = await soloBlock(locationId, studentId, v.startTime);
+      if (block) return fail("SOLO_NOT_CURRENT", block);
     }
 
     const { data, error } = await supabase
@@ -105,6 +121,15 @@ export async function updateFlight(input: unknown): Promise<ActionResult<{ reser
     if (v.notes !== undefined) patch.notes = v.notes;
     // A weather hold was placed for the OLD time; rescheduling releases it (staff only: the DB blocks students).
     if ((v.startTime !== undefined || v.endTime !== undefined) && isStaff(session)) patch.weather_hold = false;
+
+    if (v.startTime !== undefined) {
+      const cur = await supabase.from("reservations").select("flight_type, student_id").eq("id", v.reservationId).eq("ghl_location_id", locationId).maybeSingle();
+      const r = cur.data as { flight_type: string; student_id: string } | null;
+      if (r?.flight_type === "solo") {
+        const block = await soloBlock(locationId, r.student_id, v.startTime);
+        if (block) return fail("SOLO_NOT_CURRENT", block);
+      }
+    }
 
     const { data, error } = await supabase
       .from("reservations")

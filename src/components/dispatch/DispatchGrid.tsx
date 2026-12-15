@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pause, Plane, User } from "lucide-react";
+import { Pause, Plane, User, ShieldAlert } from "lucide-react";
 import { GRID, TONE_STYLES, buildColumns, hourMarks, nowLineTop, offsetToMs, reservationTone, type Block, type Column } from "@/lib/dispatch/grid";
 import { fmtHourLabel, fmtTime } from "@/lib/dispatch/time";
 import type { DispatchData } from "@/lib/dispatch/types";
@@ -35,7 +35,7 @@ function BlockButton({ block, column, data, selected, hidden, onSelect }: { bloc
   const when = `${fmtTime(r.startMs, tz)}–${fmtTime(r.endMs, tz)}`;
   const second = column.kind === "aircraft" ? (r.cfiName ? `CFI ${r.cfiName}` : r.flightType === "solo" ? "Solo" : "") : r.tail ?? (r.flightType === "sim" ? "Simulator" : "Ground");
   const compact = block.geometry.height < 56;
-  const label = `${when}, ${r.studentName}, ${r.flightType}${r.tail ? `, ${r.tail}` : ""}${r.cfiName ? `, instructor ${r.cfiName}` : ""}. ${tone.label}`;
+  const label = `${when}, ${r.studentName}, ${r.flightType}${r.tail ? `, ${r.tail}` : ""}${r.cfiName ? `, instructor ${r.cfiName}` : ""}. ${tone.label}${r.soloAlert ? `. ${r.soloAlert.text}` : ""}`;
 
   return (
     <button
@@ -50,6 +50,7 @@ function BlockButton({ block, column, data, selected, hidden, onSelect }: { bloc
       <span className="flex items-center gap-1 font-semibold">
         <span className={`inline-flex h-4 items-center rounded-sm px-1 font-mono text-[10px] font-bold uppercase ${s.chip}`}>{tone.tone === "done" ? "done" : tone.tone === "hold" ? "hold" : r.flightType}</span>
         {r.weatherHold && <Pause className="h-3.5 w-3.5 shrink-0" aria-hidden />}
+        {r.soloAlert && <ShieldAlert className={`h-3.5 w-3.5 shrink-0 ${r.soloAlert.block ? "text-red-400" : "text-amber-300"}`} aria-hidden />}
       </span>
       <span className="mt-0.5 block truncate font-medium">{r.studentName}</span>
       {!compact && <span className="block truncate font-mono text-[11px] tabular-nums text-ink-2">{when}</span>}

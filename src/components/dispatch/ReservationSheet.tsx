@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Ban, ClipboardCheck, Loader2, Pause, Pencil, Play, X } from "lucide-react";
+import { Ban, ClipboardCheck, Loader2, Pause, Pencil, Play, ShieldAlert, X } from "lucide-react";
+import Link from "next/link";
 import CheckInForm from "@/components/checkin/CheckInForm";
 import type { CheckInTarget } from "@/lib/checkin/types";
 import { TONE_STYLES, reservationTone } from "@/lib/dispatch/grid";
@@ -88,6 +89,16 @@ export default function ReservationSheet({ data, reservation: r, onClose, onEdit
           {r.weatherHold && <Pause className="h-3 w-3" aria-hidden />} {tone.label}
         </span>
       </div>
+
+      {r.soloAlert && isBooked && (
+        <div role={r.soloAlert.block ? "alert" : "status"} className={`mt-3 flex items-start gap-2 rounded-lg border p-3 text-sm ${r.soloAlert.block ? "border-red-500/40 bg-red-500/10 text-red-200" : "border-amber-400/40 bg-amber-400/10 text-amber-100"}`}>
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+          <p>
+            <span className="font-semibold">{r.soloAlert.block ? "Not current for solo: " : ""}{r.soloAlert.text}.</span>{" "}
+            <Link href="/training" className="underline underline-offset-2">Open Training</Link>
+          </p>
+        </div>
+      )}
 
       {error && <p role="alert" className="mt-3 rounded-lg bg-red-500/10 p-3 text-sm font-medium text-red-300">{error}</p>}
       {note && <p role="status" className="mt-3 rounded-lg bg-panel-2 p-3 text-sm text-ink-2">{note}</p>}

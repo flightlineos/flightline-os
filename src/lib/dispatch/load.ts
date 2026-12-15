@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { GRID } from "./grid";
 import { gridRange, isDateStr, todayInTz } from "./time";
+import { soloChecksForFlights } from "@/lib/training/load";
 import type { AircraftLite, AirportLite, DispatchData, PersonLite, ReservationLite } from "./types";
 
 type Row = Record<string, unknown>;
@@ -102,6 +103,13 @@ export async function loadDispatchData(
       weatherHold: !!r.weather_hold,
     };
   });
+
+  const solos = reservations.filter((r) => r.flightType === "solo" && r.status === "booked");
+  const checks = await soloChecksForFlights(locationId, timezone, solos);
+  for (const r of solos) {
+    const c = checks[r.id];
+    if (c && c.warnings.length) r.soloAlert = { block: !!c.block, text: c.warnings.join(" · ") };
+  }
 
   return {
     date, timezone, gridStartMs: startMs, gridEndMs: endMs, startHour: GRID.startHour, endHour: GRID.endHour,
