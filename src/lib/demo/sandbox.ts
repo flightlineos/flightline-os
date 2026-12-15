@@ -164,6 +164,30 @@ export async function createDemoSchool(): Promise<{ tenantKey: string; members: 
     ]);
     if (eErr) console.error("[demo] endorsements not seeded", eErr.message);
 
+    // ---- lesson notes on each student's latest flown lesson, so "Last time" shows on their next flight
+    const SAMPLE_NOTES = [
+      { covered: ["Steep turns", "Slow flight", "Power-off stalls"], work_on: "Holding altitude in steep turns (±100 ft). Roll out on the heading.", next_up: "Power-on stalls, then pattern work", went_well: "Smooth stall recoveries" },
+      { covered: ["Pattern work", "Crosswind landings", "Go-arounds"], work_on: "Crab-to-slip transition in the flare. Keep the upwind aileron in.", next_up: "Short and soft field landings", went_well: "Consistent pattern altitudes" },
+      { covered: ["Short field", "Soft field", "Forward slips"], work_on: "Hitting the touchdown point. Pick it earlier and fly the numbers.", next_up: "Emergency procedures and engine-out landings", went_well: null },
+      { covered: ["Navigation / XC", "Diversion", "Radio calls"], work_on: "Checkpoint timing. Write the ETA down before you pass it.", next_up: "Solo cross-country planning", went_well: "Great flight following calls" },
+      { covered: ["Hood work", "Approaches", "Holds"], work_on: "Hold entries. Decide the entry before you reach the fix.", next_up: "VOR approach to KJVL", went_well: null },
+    ];
+    const lastFlown = new Map<number, { f: Flight; id: string }>();
+    for (const x of flown) if (x.f.cfi !== null) lastFlown.set(x.f.stu, x);
+    const noteRows = [...lastFlown.entries()].map(([stu, { f, id: rid }], i) => {
+      const n = SAMPLE_NOTES[(stu + i) % SAMPLE_NOTES.length];
+      return {
+        ghl_location_id: tenantKey, reservation_id: rid, student_id: students[stu], cfi_id: cfis[f.cfi!],
+        cfi_name: STAFF.filter((x) => x.role === "cfi")[f.cfi!]?.name ?? null, lesson_date: addDays(today, f.day),
+        flight_type: f.type, tail: f.ac === null ? null : fleet[f.ac].tail, covered: n.covered, went_well: n.went_well,
+        work_on: n.work_on, next_up: n.next_up, notified_at: new Date(f.end).toISOString(), created_by: admin.id,
+      };
+    });
+    if (noteRows.length) {
+      const { error: nErr } = await svc.from("lesson_debriefs").insert(noteRows);
+      if (nErr) console.error("[demo] lesson notes not seeded", nErr.message);
+    }
+
     // ---- squawks
     await svc.from("squawks").insert([
       { ghl_location_id: tenantKey, aircraft_id: fleet[1].id, reported_by: made.find((m) => m.key === "cfi2")!.member.id, description: "Left landing light inop", severity: "minor", status: "open" },
@@ -197,7 +221,7 @@ export async function findDemoMember(tenantKey: string, role: DemoRole): Promise
 export async function deleteDemoSchool(tenantKey: string): Promise<void> {
   if (!tenantKey.startsWith(DEMO_PREFIX)) throw new Error("not a demo school");
   const svc = createServiceClient();
-  for (const t of ["endorsements", "ledger_entries", "squawks", "checkins", "flight_checkins", "webhook_outbox", "reservations", "aircraft", "people"]) {
+  for (const t of ["lesson_debriefs", "endorsements", "ledger_entries", "squawks", "checkins", "flight_checkins", "webhook_outbox", "reservations", "aircraft", "people"]) {
     await svc.from(t).delete().eq("ghl_location_id", tenantKey);
   }
   await svc.from("locations").delete().eq("ghl_location_id", tenantKey);

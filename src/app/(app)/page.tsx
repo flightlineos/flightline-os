@@ -20,6 +20,8 @@ import { loadMyAccount } from "@/lib/billing/load";
 import { getPaymentsStatus } from "@/lib/payments/connect";
 import { loadMyTraining } from "@/lib/training/load";
 import MyEndorsementsCard from "@/components/training/MyEndorsementsCard";
+import MyLessonsCard from "@/components/training/MyLessonsCard";
+import { loadMyDebriefs } from "@/lib/training/debrief-load";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +31,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   if (session.appRole !== "student") redirect("/dispatch");
 
   const { supabase, locationId } = await createTenantSupabaseClient();
-  const [{ data: rows }, flightsData, account, org, training] = await Promise.all([
+  const [{ data: rows }, flightsData, account, org, training, lessons] = await Promise.all([
     supabase
       .from("airports")
       .select("id, icao_airport_code, name, primary_runway_heading, magnetic_variation_deg, is_home_base")
@@ -39,6 +41,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     loadMyAccount(locationId, session.userId).catch(() => null),
     getOrganizationByTenantKey(locationId).catch(() => null),
     loadMyTraining(locationId, session.userId).catch(() => null),
+    loadMyDebriefs(locationId, session.userId).catch(() => []),
   ]);
   const payments = await getPaymentsStatus(locationId).catch(() => null);
   const { pay } = await searchParams;
@@ -96,6 +99,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           <p className="mt-1 text-sm text-ink-3">Ask your flight school to add your student profile so you can book and manage flights here.</p>
         </section>
       )}
+
+      <MyLessonsCard lessons={lessons} />
 
       {training && <MyEndorsementsCard t={training} />}
 

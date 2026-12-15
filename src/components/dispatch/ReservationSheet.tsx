@@ -2,7 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Ban, ClipboardCheck, Loader2, Pause, Pencil, Play, ShieldAlert, X } from "lucide-react";
+import { Ban, ClipboardCheck, Loader2, NotebookPen, Pause, Pencil, Play, ShieldAlert, X } from "lucide-react";
+import DebriefForm from "@/components/training/DebriefForm";
+import LessonNotes from "@/components/training/LessonNotes";
 import Link from "next/link";
 import CheckInForm from "@/components/checkin/CheckInForm";
 import type { CheckInTarget } from "@/lib/checkin/types";
@@ -32,6 +34,10 @@ export default function ReservationSheet({ data, reservation: r, onClose, onEdit
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [checkingIn, setCheckingIn] = useState(startCheckIn && r.status === "booked");
+  const [debriefing, setDebriefing] = useState(false);
+  // What was planned last time, kept after check-in (when the flight stops showing "Last time").
+  const [planned] = useState(r.lastLesson?.nextUp ?? null);
+  const hasCfi = !!r.cfiId;
 
   const tone = reservationTone(r);
   const style = TONE_STYLES[tone.tone];
@@ -100,12 +106,35 @@ export default function ReservationSheet({ data, reservation: r, onClose, onEdit
         </div>
       )}
 
+      {isBooked && !checkingIn && r.lastLesson && <LessonNotes d={r.lastLesson} title="Last time" className="mt-3" />}
+
+      {!isBooked && hasCfi && !checkingIn && (
+        <div className="mt-3 space-y-2">
+          {debriefing ? (
+            <DebriefForm
+              reservationId={r.id} studentName={r.studentName} initial={r.debrief} planned={r.debrief ? null : planned}
+              onSkip={() => setDebriefing(false)}
+              onDone={(sent) => { setDebriefing(false); setNote(sent ? `Lesson notes sent to ${r.studentName.split(/\s+/)[0]}.` : "Lesson notes saved."); router.refresh(); }}
+            />
+          ) : r.debrief ? (
+            <>
+              <LessonNotes d={r.debrief} title="Lesson notes" showMeta={false} />
+              <button type="button" onClick={() => setDebriefing(true)} className={`${btn} w-full border border-line bg-panel hover:bg-white/5`}><Pencil className="h-4 w-4" aria-hidden /> Edit lesson notes</button>
+            </>
+          ) : (
+            <button type="button" onClick={() => setDebriefing(true)} className={`${btn} min-h-[56px] w-full bg-sky-500 text-base font-bold text-canvas hover:bg-sky-400`}>
+              <NotebookPen className="h-5 w-5" aria-hidden /> Add lesson notes (30 sec)
+            </button>
+          )}
+        </div>
+      )}
+
       {error && <p role="alert" className="mt-3 rounded-lg bg-red-500/10 p-3 text-sm font-medium text-red-300">{error}</p>}
       {note && <p role="status" className="mt-3 rounded-lg bg-panel-2 p-3 text-sm text-ink-2">{note}</p>}
 
       {checkingIn && target && (
         <div className="mt-4">
-          <CheckInForm target={target} timezone={tz} mode="staff" onCancel={() => setCheckingIn(false)} onFinished={() => { setCheckingIn(false); router.refresh(); onClose(); }} />
+          <CheckInForm target={target} timezone={tz} mode="staff" onCancel={() => setCheckingIn(false)} onFinished={() => { setCheckingIn(false); router.refresh(); if (hasCfi) setDebriefing(true); else onClose(); }} />
         </div>
       )}
 

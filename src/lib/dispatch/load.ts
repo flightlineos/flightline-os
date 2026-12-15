@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { GRID } from "./grid";
 import { gridRange, isDateStr, todayInTz } from "./time";
 import { soloChecksForFlights } from "@/lib/training/load";
+import { debriefsForBoard } from "@/lib/training/debrief-load";
 import type { AircraftLite, AirportLite, DispatchData, PersonLite, ReservationLite } from "./types";
 
 type Row = Record<string, unknown>;
@@ -105,7 +106,14 @@ export async function loadDispatchData(
   });
 
   const solos = reservations.filter((r) => r.flightType === "solo" && r.status === "booked");
-  const checks = await soloChecksForFlights(locationId, timezone, solos);
+  const [checks, notes] = await Promise.all([
+    soloChecksForFlights(locationId, timezone, solos),
+    debriefsForBoard(locationId, reservations.map((r) => ({ id: r.id, studentId: r.studentId, status: r.status, date: todayInTz(timezone, r.startMs) }))),
+  ]);
+  for (const r of reservations) {
+    r.debrief = notes.own[r.id] ?? null;
+    r.lastLesson = notes.last[r.id] ?? null;
+  }
   for (const r of solos) {
     const c = checks[r.id];
     if (c && c.warnings.length) r.soloAlert = { block: !!c.block, text: c.warnings.join(" · ") };

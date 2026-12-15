@@ -1,3 +1,5 @@
+import type { Debrief } from "@/lib/training/debrief";
+
 // Serializable shapes passed from the server page to client components. No secrets.
 export type ReservationLite = {
   id: string;
@@ -20,6 +22,10 @@ export type ReservationLite = {
   weatherHold: boolean;
   /** Solo flights only: endorsement/medical problem for the flight's date. block = expired (not legal to fly solo). */
   soloAlert?: { block: boolean; text: string } | null;
+  /** Checked-in flights: this flight's lesson notes, if written. */
+  debrief?: Debrief | null;
+  /** Booked flights: the student's notes from their previous lesson ("Last time"). */
+  lastLesson?: Debrief | null;
 };
 
 export type AircraftLite = {

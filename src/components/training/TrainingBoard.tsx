@@ -9,6 +9,7 @@ import {
   type CurrencyItem, type EndorsementKind, type EndorsementRecord,
 } from "@/lib/training/endorsements";
 import type { TrainingOverview, TrainingStudent } from "@/lib/training/load";
+import LessonNotes from "./LessonNotes";
 
 const fmt = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 const field = "h-12 w-full rounded-lg border border-line bg-panel px-3 text-base text-ink";
@@ -172,6 +173,7 @@ function StudentCard({ s, data, canPickCfi }: { s: TrainingStudent; data: Traini
           <span className="mt-1 flex flex-wrap gap-1.5">
             <Pill item={s.check.solo} name="Solo" />
             <Pill item={s.check.medical} name="Medical" />
+            {s.lessons[0] && <span className="inline-flex items-center rounded-md border border-sky-400/30 bg-sky-400/10 px-2 py-0.5 text-xs font-semibold text-sky-200">Last lesson {fmt(s.lessons[0].lessonDate)}</span>}
           </span>
         </span>
         <ChevronDown className={`mt-1 h-5 w-5 shrink-0 text-ink-3 transition ${open ? "rotate-180" : ""}`} aria-hidden />
@@ -188,6 +190,12 @@ function StudentCard({ s, data, canPickCfi }: { s: TrainingStudent; data: Traini
               </button>
               {showOld && <ul className="divide-y divide-line">{past.map((e) => <EndorsementRow key={e.id} e={e} today={data.today} pending={pending} onRemove={() => remove(e)} />)}</ul>}
             </>
+          )}
+          {s.lessons.length > 0 && (
+            <details className="mt-2">
+              <summary className="min-h-[40px] cursor-pointer py-2 text-sm font-semibold text-ink-2">Recent lessons ({s.lessons.length})</summary>
+              <div className="space-y-2">{s.lessons.map((d) => <LessonNotes key={d.id} d={d} />)}</div>
+            </details>
           )}
           {s.check.medical.state === "missing" && <p className="mt-2 text-xs text-ink-3">No medical date on file. Add it on the People page.</p>}
           {error && <p role="alert" className="mt-2 rounded-lg bg-red-500/10 p-3 text-sm font-medium text-red-300">{error}</p>}
@@ -222,7 +230,7 @@ export default function TrainingBoard({ data, viewerRole }: { data: TrainingOver
     <main className="mx-auto max-w-2xl space-y-4 p-3">
       <div>
         <h1 className="text-xl font-bold text-ink">Training</h1>
-        <p className="mt-1 text-sm text-ink-2">Endorsements and medicals for your students. FlightLine won&apos;t book a solo flight when either is expired on the day of the flight.</p>
+        <p className="mt-1 text-sm text-ink-2">Endorsements, medicals and lesson notes for your students. FlightLine won&apos;t book a solo flight when either is expired on the day of the flight.</p>
       </div>
 
       {(counts.blocked > 0 || counts.soon > 0) && (

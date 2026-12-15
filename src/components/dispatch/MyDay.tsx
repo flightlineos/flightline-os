@@ -56,6 +56,12 @@ export default function MyDay({ data, personId, onOpen, onCheckIn }: { data: Dis
                     </span>
                     <span className={`mt-0.5 block truncate text-base font-semibold ${done ? "text-ink-3" : "text-ink"}`}>{r.studentName}</span>
                     <span className="block truncate text-sm text-ink-3">{TYPE[r.flightType]}{r.tail ? <> · <span className="font-mono">{r.tail}</span></> : ""}{r.icao ? ` · ${r.icao}` : ""}</span>
+                    {!done && r.lastLesson && (r.lastLesson.nextUp || r.lastLesson.workOn) && (
+                      <span className="mt-1 block text-sm text-sky-200"><span className="font-semibold">Last time: </span>{r.lastLesson.nextUp ? `next was ${r.lastLesson.nextUp}` : `work on ${r.lastLesson.workOn}`}</span>
+                    )}
+                    {done && r.cfiId && (r.debrief
+                      ? <span className="mt-1 block text-xs font-semibold text-emerald-300">Lesson notes sent</span>
+                      : <span className="mt-1 block text-xs font-semibold text-sky-300">Add lesson notes →</span>)}
                   </span>
                   <ChevronRight className="mt-1 h-5 w-5 shrink-0 text-ink-3" aria-hidden />
                 </button>
