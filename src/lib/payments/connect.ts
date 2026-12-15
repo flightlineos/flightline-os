@@ -81,14 +81,15 @@ export const MIN_PAYMENT_CENTS = 500;
 export const MAX_PAYMENT_CENTS = 2_000_000;
 
 /** Stripe Checkout on the school's account for a student paying (or prepaying) their balance. */
-export async function createBalanceCheckout(p: { tenantKey: string; studentId: string; studentEmail: string | null; amountCents: number }): Promise<{ ok: true; url: string } | { ok: false; message: string }> {
+export async function createBalanceCheckout(p: { tenantKey: string; studentId: string; studentEmail: string | null; amountCents: number; returnPath?: string }): Promise<{ ok: true; url: string } | { ok: false; message: string }> {
   const org = await orgForTenant(p.tenantKey);
   if (!org?.stripe_account_id || !org.stripe_charges_enabled) return { ok: false, message: "Your school isn't set up for online payments yet." };
   const meta = { fl_tenant: p.tenantKey, fl_student: p.studentId, fl_kind: "balance" };
   const r = await stripe<{ id: string; url: string }>("POST", "checkout/sessions", {
     mode: "payment",
-    success_url: appUrl("/pay/done?session_id={CHECKOUT_SESSION_ID}"),
-    cancel_url: appUrl("/?pay=canceled#account"),
+    // A parent paying from their link comes back to that page (they have no FlightLine sign-in).
+    success_url: appUrl(p.returnPath ? `${p.returnPath}?session_id={CHECKOUT_SESSION_ID}` : "/pay/done?session_id={CHECKOUT_SESSION_ID}"),
+    cancel_url: appUrl(p.returnPath ? `${p.returnPath}?pay=canceled` : "/?pay=canceled#account"),
     customer_email: p.studentEmail ?? undefined,
     submit_type: "pay",
     line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: p.amountCents, product_data: { name: `${org.name} · flight account payment` } } }],

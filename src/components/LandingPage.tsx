@@ -107,15 +107,15 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_1fr]">
           <div className="text-center lg:text-left">
             <div className="liquid-glass-pill mb-5 inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-sky-400"><Sparkles className="h-3.5 w-3.5" aria-hidden /><span>For flight schools &amp; flying clubs</span></div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">Every flight hour billed, paid, and on the schedule. Without a front desk.</h1>
-            <p className="mx-auto mt-5 max-w-xl text-base text-ink-2 sm:text-lg lg:mx-0">Students book and pay from their phones. Checking in a flight charges their account automatically. Grounded airplanes can&apos;t be dispatched. Reminders and receipts go out on their own.</p>
+            <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">Enter the Hobbs once. Everything else updates itself.</h1>
+            <p className="mx-auto mt-5 max-w-xl text-base text-ink-2 sm:text-lg lg:mx-0">When the instructor checks in a flight, FlightLine bills the student and emails the receipt, updates the airplane&apos;s hours and maintenance countdowns, sends the lesson notes, and moves the student closer to their checkride. Students book and pay from their phones. Grounded airplanes and expired solo endorsements can&apos;t be dispatched.</p>
             <div className="mt-7 flex flex-col items-center gap-3 lg:items-start">
               <Link href="/trial" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400"><span>Start my 30-day free trial</span><ArrowRight className="h-5 w-5" aria-hidden /></Link>
               <Link href="/demo" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl border border-line bg-panel px-8 py-3.5 text-sm font-bold text-ink hover:border-emerald-500">Click around a live demo school first</Link>
               <p className="text-xs text-ink-2"><span className="font-bold text-vfr">$0 today</span> • {founding.available ? <><strong className="text-ink">${INTRO_PRICE_MONTHLY}/mo</strong> for {INTRO_MONTHS} months</> : <><strong className="text-ink">${PRICE_MONTHLY}/mo</strong> flat</>} • unlimited aircraft &amp; people • cancel anytime online</p>
             </div>
             <ul className="mx-auto mt-6 grid max-w-md gap-2 text-left text-sm text-ink-2 sm:grid-cols-2 lg:mx-0">
-              {["Automatic flight billing", "Online card payments", "Dispatch + live weather", "Squawks & grounding locks"].map((t) => (
+              {["Automatic flight billing", "Lesson notes & checkride progress", "Endorsement & squawk locks", "Parents see every lesson & receipt"].map((t) => (
                 <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-vfr" aria-hidden />{t}</li>
               ))}
             </ul>

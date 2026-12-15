@@ -9,6 +9,8 @@ import {
   type CurrencyItem, type EndorsementKind, type EndorsementRecord,
 } from "@/lib/training/endorsements";
 import type { TrainingOverview, TrainingStudent } from "@/lib/training/load";
+import { isStalled, STALLED_DAYS } from "@/lib/training/stalled";
+import GuardianSection from "./GuardianSection";
 import LessonNotes from "./LessonNotes";
 import PriorTimeForm from "./PriorTimeForm";
 import PilotProfile from "./PilotProfile";
@@ -178,6 +180,8 @@ function StudentCard({ s, data, canPickCfi }: { s: TrainingStudent; data: Traini
           <span className="mt-1 flex flex-wrap gap-1.5">
             <Pill item={s.check.solo} name="Solo" />
             <Pill item={s.check.medical} name="Medical" />
+            {isStalled(s) && <span className="inline-flex items-center rounded-md border border-amber-400/50 bg-amber-400/10 px-2 py-0.5 text-xs font-semibold text-amber-200">{s.daysSinceFlown === null ? "No flights yet" : `No lesson in ${s.daysSinceFlown} days`} · nothing booked</span>}
+            {s.guardian?.isMinor && <span className="inline-flex items-center rounded-md border border-line bg-panel-2 px-2 py-0.5 text-xs font-semibold text-ink-2">Under 18</span>}
             {s.progress && s.progress.certificates.length > 0 && <span className="inline-flex items-center rounded-md border border-line bg-panel-2 px-2 py-0.5 text-xs font-semibold text-ink-2">{s.progress.certificates.map(certLabel).join(" · ")}</span>}
             {s.progress && s.progress.goal !== "none" && (s.progress.totals.flights > 0 || s.progress.hasPrior) && <span className="inline-flex items-center rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-200">PPL {s.progress.progress.pct}% · {s.progress.totals.total.toFixed(1)} hr</span>}
             {s.lessons[0] && <span className="inline-flex items-center rounded-md border border-sky-400/30 bg-sky-400/10 px-2 py-0.5 text-xs font-semibold text-sky-200">Last lesson {fmt(s.lessons[0].lessonDate)}</span>}
@@ -198,6 +202,7 @@ function StudentCard({ s, data, canPickCfi }: { s: TrainingStudent; data: Traini
               {showOld && <ul className="divide-y divide-line">{past.map((e) => <EndorsementRow key={e.id} e={e} today={data.today} pending={pending} onRemove={() => remove(e)} />)}</ul>}
             </>
           )}
+          <GuardianSection key={`${s.guardian?.email ?? ""}:${s.guardian?.linkVersion ?? 0}:${s.guardian?.linkSentAt ?? ""}`} studentId={s.id} studentName={s.name} guardian={s.guardian} />
           {s.progress && <PilotProfile key={`${s.progress.goal}:${s.progress.certificates.join(",")}`} studentId={s.id} goal={s.progress.goal} certificates={s.progress.certificates} />}
           {s.progress && (
             <details className="mt-2">
@@ -241,11 +246,12 @@ function StudentCard({ s, data, canPickCfi }: { s: TrainingStudent; data: Traini
 }
 
 export default function TrainingBoard({ data, viewerRole }: { data: TrainingOverview; viewerRole: "admin" | "dispatcher" | "cfi" }) {
-  const [filter, setFilter] = useState<"attention" | "all">("all");
+  const [filter, setFilter] = useState<"attention" | "all" | "stalled">("all");
   const [q, setQ] = useState("");
   const attention = (s: TrainingStudent) => !!s.check.block || s.check.solo.state === "soon" || s.check.medical.state === "soon";
   const counts = useMemo(() => ({ blocked: data.students.filter((s) => s.check.block).length, soon: data.students.filter((s) => !s.check.block && attention(s)).length }), [data]);
-  const shown = data.students.filter((s) => (filter === "all" || attention(s)) && (!q.trim() || s.name.toLowerCase().includes(q.trim().toLowerCase())));
+  const stalledCount = data.students.filter(isStalled).length;
+  const shown = data.students.filter((s) => (filter === "all" || (filter === "stalled" ? isStalled(s) : attention(s))) && (!q.trim() || s.name.toLowerCase().includes(q.trim().toLowerCase())));
 
   return (
     <main className="mx-auto max-w-2xl space-y-4 p-3">
@@ -263,8 +269,8 @@ export default function TrainingBoard({ data, viewerRole }: { data: TrainingOver
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex gap-2" role="group" aria-label="Filter">
-          {(["all", "attention"] as const).map((f) => (
-            <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`min-h-[48px] rounded-lg border px-4 text-sm font-semibold ${filter === f ? "border-emerald-500 bg-emerald-500 text-canvas" : "border-line bg-panel text-ink"}`}>{f === "all" ? "All students" : "Needs attention"}</button>
+          {(["all", "attention", "stalled"] as const).map((f) => (
+            <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`min-h-[48px] rounded-lg border px-4 text-sm font-semibold ${filter === f ? "border-emerald-500 bg-emerald-500 text-canvas" : "border-line bg-panel text-ink"}`}>{f === "all" ? "All students" : f === "attention" ? "Needs attention" : `Stalled (${stalledCount})`}</button>
           ))}
         </div>
         <label htmlFor="tr-search" className="sr-only">Search students</label>
@@ -272,7 +278,7 @@ export default function TrainingBoard({ data, viewerRole }: { data: TrainingOver
       </div>
 
       {data.students.length === 0 && <p className="rounded-lg bg-panel-2 p-4 text-ink-2">No students yet. Add them on the People page.</p>}
-      {data.students.length > 0 && shown.length === 0 && <p className="rounded-lg bg-panel-2 p-4 text-ink-2">{filter === "attention" ? "Nothing needs attention." : "No students match."}</p>}
+      {data.students.length > 0 && shown.length === 0 && <p className="rounded-lg bg-panel-2 p-4 text-ink-2">{filter === "attention" ? "Nothing needs attention." : filter === "stalled" ? `Everyone has flown in the last ${STALLED_DAYS} days or has a lesson booked.` : "No students match."}</p>}
       <ul className="space-y-3">
         {shown.map((s) => <StudentCard key={s.id} s={s} data={data} canPickCfi={viewerRole !== "cfi"} />)}
       </ul>

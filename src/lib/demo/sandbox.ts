@@ -17,7 +17,9 @@ const STAFF = [
   { key: "cfi2", name: "Kevin Nguyen", role: "cfi" as const },
   { key: "cfi3", name: "Sam Miller", role: "cfi" as const },
 ];
-const STUDENTS = ["Jamie Carter", "Avery Brooks", "Riya Patel", "Daniel Kim", "Lena Shaw", "Tomas Reyes", "Emma Walsh", "Ben Okafor"];
+// The last one (Noah) isn't in the schedule rotation: he last flew 23 days ago and has nothing booked ("stalled").
+const STUDENTS = ["Jamie Carter", "Avery Brooks", "Riya Patel", "Daniel Kim", "Lena Shaw", "Tomas Reyes", "Emma Walsh", "Ben Okafor", "Noah Fischer"];
+const ROTATION = STUDENTS.length - 1;
 const FLEET = [
   { tail: "N172FL", model: "Cessna 172S", rate: 16500, hobbs: 4812.4, tach: 3920.1, to100: 42.6, annualDays: 118 },
   { tail: "N28PA", model: "Piper Archer", rate: 17500, hobbs: 3190.8, tach: 2711.5, to100: 8.4, annualDays: 61 },
@@ -93,7 +95,7 @@ export async function createDemoSchool(): Promise<{ tenantKey: string; members: 
           const start = zonedToUtcMs(date, hh, mm, TZ);
           const end = start + hrs * 3600e3;
           const type = r < 0.08 ? "ground" : r < 0.2 && lane !== 0 ? "solo" : "dual";
-          flights.push({ day, start, end, type, ac: type === "ground" ? null : lane, cfi: type === "solo" ? null : lane, stu: (Math.abs(day) * 5 + slot * 3 + lane) % students.length, note: NOTES[Math.floor(r * 1000) % NOTES.length], past: end < now });
+          flights.push({ day, start, end, type, ac: type === "ground" ? null : lane, cfi: type === "solo" ? null : lane, stu: (Math.abs(day) * 5 + slot * 3 + lane) % ROTATION, note: NOTES[Math.floor(r * 1000) % NOTES.length], past: end < now });
         }
       });
     }
@@ -195,6 +197,22 @@ export async function createDemoSchool(): Promise<{ tenantKey: string; members: 
       prior(5, 9.5, 9.5, 0),
     ]);
     if (pErr) console.error("[demo] prior hours not seeded", pErr.message);
+    // Daniel is 16: his mom gets copies and a parent link (demo addresses never receive mail).
+    await svc.from("people").update({ is_minor: true, guardian_name: "Karen Kim", guardian_email: `demo-${id}-parent@demo.flightlineos.invalid` }).eq("id", students[3]);
+    // Noah: one lesson 23 days ago, nothing since.
+    {
+      const start = zonedToUtcMs(addDays(today, -23), 10, 30, TZ);
+      const { data: nr } = await svc.from("reservations").insert({
+        ghl_location_id: tenantKey, flight_type: "dual", status: "booked", student_id: students[8], aircraft_id: fleet[0].id, cfi_id: cfis[0],
+        start_time: new Date(start).toISOString(), end_time: new Date(start + 2 * 3600e3).toISOString(), estimated_tach_hours: 1.5, notes: "Steep turns & slow flight", created_by: admin.id,
+      }).select("id").single();
+      if (nr) {
+        await svc.from("checkins").insert({ ghl_location_id: tenantKey, reservation_id: nr.id, hobbs_start: 1000.0, hobbs_end: 1001.4, tach_start: 800.0, tach_end: 801.2, billed_rate_cents: fleet[0].rate, cfi_minutes: 84, checked_in_by: admin.id, created_at: new Date(start + 2 * 3600e3).toISOString() });
+        await svc.from("reservations").update({ status: "checked_in" }).eq("id", nr.id);
+        await svc.from("ledger_entries").update({ created_at: new Date(start + 2 * 3600e3).toISOString() }).eq("reservation_id", nr.id);
+      }
+      await svc.from("prior_flight_time").insert(prior(8, 12.3, 12.3, 0));
+    }
     // Ben already holds a private certificate and just rents; everyone else is a student pilot.
     await svc.from("people").update({ certificates_held: ["student"] }).in("id", students.filter((_, i) => i !== 7));
     await svc.from("people").update({ training_goal: "none", certificates_held: ["private"] }).eq("id", students[7]);
