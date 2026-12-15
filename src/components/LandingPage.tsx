@@ -5,7 +5,7 @@ import { toLandingWeather, type LandingWeather } from "@/lib/weather/landing";
 import DemoDispatchBoard from "@/components/landing/DemoDispatchBoard";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, Check, CheckCircle2, ChevronDown, ClipboardCheck, Mail, Plane, ShieldCheck, Sparkles, Wallet, Wrench, X } from "lucide-react";
+import { ArrowRight, CalendarCheck, Check, CheckCircle2, ChevronDown, ClipboardCheck, Mail, NotebookPen, Plane, ShieldAlert, ShieldCheck, Sparkles, Wallet, Wrench, X } from "lucide-react";
 import DemoCheckIn from "@/components/landing/DemoCheckIn";
 import { FOUNDING_LIMIT, INTRO_MONTHS, INTRO_PRICE_MONTHLY, PRICE_MONTHLY, type FoundingOffer } from "@/lib/saas/founding-offer";
 
@@ -24,8 +24,8 @@ const STEPS = [
 
 const FEATURE_GROUPS = [
   { title: "Get paid", icon: Wallet, items: ["Automatic charges at check-in (Hobbs or tach, wet or dry)", "Student accounts with live balances", "Online card payments to your own Stripe", "Itemized receipts by email", "Payments, credits and refunds tracked"] },
-  { title: "Run the day", icon: CalendarCheck, items: ["Dispatch board for every airplane and instructor", "Students book their own flights", "Live METAR/TAF weather and radar", "Weather holds in one tap", "Add it to any phone's home screen, no app store"] },
-  { title: "Stay airworthy", icon: Wrench, items: ["Squawks logged from the ramp, with photos", "Grounding squawks block dispatch", "Hobbs and tach update at every check-in", "100-hour and annual countdowns"] },
+  { title: "Run the day", icon: CalendarCheck, items: ["Dispatch board for every airplane and instructor", "Students book their own flights", "Live METAR/TAF weather and radar", "Weather holds in one tap", "Lesson notes sent to the student after every flight", "Add it to any phone's home screen, no app store"] },
+  { title: "Stay safe & legal", icon: Wrench, items: ["Squawks logged from the ramp, with photos", "Grounding squawks block dispatch", "Solo endorsement and medical expirations tracked", "Solo flights blocked when either has expired", "100-hour and annual countdowns"] },
   { title: "Fewer questions", icon: Mail, items: ["Booking, change and cancel emails with calendar invites", "Day-before flight reminders", "Phone notifications for bookings and weather holds", "Self-serve password reset", "Roles for admins, dispatchers, CFIs and students"] },
 ];
 
@@ -37,13 +37,12 @@ const FIT_YES = [
 ];
 const FIT_NO = [
   "Need Part 141 syllabus tracking and stage-check records",
-  "Need electronic training records and endorsements",
   "Need a native app from the App Store (FlightLine runs in the phone's browser)",
 ];
 
 const INCLUDED = [
   "Unlimited aircraft", "Unlimited instructors & students", "Automatic flight billing", "Online card payments",
-  "Dispatch board & live weather", "Squawks & maintenance tracking", "Email confirmations & reminders", "Support from the founder",
+  "Dispatch board & live weather", "Squawks & maintenance tracking", "Lesson notes & endorsement tracking", "Email confirmations & reminders", "Support from the founder",
 ];
 
 const FAQ = [
@@ -51,6 +50,7 @@ const FAQ = [
   { q: "Is there a contract?", a: "No. It's month to month. Admins can update the card, see invoices or cancel online from the Billing page at any time." },
   { q: "Where does the students' money go?", a: "Straight to your own Stripe account, then to your bank. FlightLine never holds your money. Stripe's standard card processing fees apply." },
   { q: "Do my students need to download an app?", a: "No app store needed. FlightLine works in any phone or computer browser, and students can add it to their home screen in one tap to use it like an app, with notifications for bookings, weather holds and reminders." },
+  { q: "Does it keep training records?", a: "Every flight can have lesson notes: what was covered, what to work on, and what's next. They go to the student and show up on their next flight. FlightLine also tracks endorsements and medicals with their expiration dates. The endorsement signed in the student's logbook is still the official one, and FlightLine isn't built for Part 141 stage-check records." },
   { q: "Can students still pay at the front desk?", a: "Yes. Record cash, check or card payments in a couple of taps, and they show on the student's account and balance right away." },
   { q: "What if I have more airplanes later?", a: "Adding airplanes doesn't change your price. Unlimited aircraft, instructors and students are included." },
   { q: "Is our data safe and private?", a: "Every school's data is kept separate and checked by automated tests, connections are encrypted, and passwords are never stored in readable form. Card numbers never touch FlightLine; Stripe handles them." },
@@ -184,6 +184,35 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
             </div>
         </div>
       </div></section>
+
+      <section aria-labelledby="teach" className="border-b border-line py-14 sm:py-20">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
+          <h2 id="teach" className="text-center text-2xl font-extrabold text-ink sm:text-4xl">Built for the way instructors actually teach</h2>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <div className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
+              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-300"><NotebookPen className="h-4 w-4" aria-hidden /> Lesson notes</p>
+              <h3 className="mt-2 text-xl font-extrabold text-ink sm:text-2xl">&ldquo;What did we do last time?&rdquo; Your instructors never have to ask again.</h3>
+              <p className="mt-2 text-sm text-ink-2">After the flight, the instructor taps what was covered and writes one line on what to work on and what&apos;s next. It takes about 30 seconds. The student gets it on their phone and by email, and whoever flies with them next sees it before they walk out to the airplane.</p>
+              <div aria-hidden className="mt-4 rounded-xl border border-sky-400/30 bg-sky-400/[0.06] p-3 text-sm">
+                <p className="text-xs font-bold uppercase tracking-wide text-sky-300">Last time</p>
+                <p className="mt-0.5 text-xs text-ink-3">Tue, Dec 8 · with Maria Ortiz · N172SP</p>
+                <p className="mt-2 flex flex-wrap gap-1">{["Steep turns", "Slow flight", "Power-off stalls"].map((c) => <span key={c} className="rounded-md bg-panel px-1.5 py-0.5 text-xs font-medium text-ink">{c}</span>)}</p>
+                <p className="mt-2"><span className="font-semibold text-amber-200">Work on: </span><span className="text-ink">Holding altitude in steep turns (±100 ft)</span></p>
+                <p className="mt-1"><span className="font-semibold text-emerald-300">Next: </span><span className="text-ink">Power-on stalls, then pattern work</span></p>
+              </div>
+            </div>
+            <div className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
+              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-red-300"><ShieldAlert className="h-4 w-4" aria-hidden /> Endorsements &amp; medicals</p>
+              <h3 className="mt-2 text-xl font-extrabold text-ink sm:text-2xl">FlightLine won&apos;t let a student fly solo on an expired endorsement.</h3>
+              <p className="mt-2 text-sm text-ink-2">Record each student&apos;s solo endorsement and medical once. FlightLine shows what expires in the next two weeks, flags solo flights on the dispatch board, and won&apos;t book a solo flight past the day either one runs out. Renewing takes one tap.</p>
+              <div aria-hidden className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
+                <p className="flex items-start gap-2"><ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" /><span><span className="font-semibold">Can&apos;t book this solo flight.</span> Riya&apos;s solo endorsement expired Dec 10, before this flight. A CFI can renew it on the Training page.</span></p>
+              </div>
+              <p className="mt-3 text-xs text-ink-3">FlightLine tracks the endorsement your CFI signs in the logbook. The logbook is still the official record.</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section aria-labelledby="how" className="border-b border-line py-14 sm:py-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
