@@ -10,6 +10,10 @@ import {
 } from "@/lib/training/endorsements";
 import type { TrainingOverview, TrainingStudent } from "@/lib/training/load";
 import LessonNotes from "./LessonNotes";
+import PriorTimeForm from "./PriorTimeForm";
+import PilotProfile from "./PilotProfile";
+import { certLabel } from "@/lib/training/progress";
+import ProgressCard from "./ProgressCard";
 
 const fmt = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 const field = "h-12 w-full rounded-lg border border-line bg-panel px-3 text-base text-ink";
@@ -146,6 +150,7 @@ function StudentCard({ s, data, canPickCfi }: { s: TrainingStudent; data: Traini
   const [adding, setAdding] = useState<Partial<Draft> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showOld, setShowOld] = useState(false);
+  const [editingPrior, setEditingPrior] = useState(false);
   const [pending, start] = useTransition();
   const active = s.endorsements.filter((e) => !e.revoked);
   const current = active.filter((e) => validOn(e, data.today));
@@ -173,6 +178,8 @@ function StudentCard({ s, data, canPickCfi }: { s: TrainingStudent; data: Traini
           <span className="mt-1 flex flex-wrap gap-1.5">
             <Pill item={s.check.solo} name="Solo" />
             <Pill item={s.check.medical} name="Medical" />
+            {s.progress && s.progress.certificates.length > 0 && <span className="inline-flex items-center rounded-md border border-line bg-panel-2 px-2 py-0.5 text-xs font-semibold text-ink-2">{s.progress.certificates.map(certLabel).join(" · ")}</span>}
+            {s.progress && s.progress.goal !== "none" && (s.progress.totals.flights > 0 || s.progress.hasPrior) && <span className="inline-flex items-center rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-200">PPL {s.progress.progress.pct}% · {s.progress.totals.total.toFixed(1)} hr</span>}
             {s.lessons[0] && <span className="inline-flex items-center rounded-md border border-sky-400/30 bg-sky-400/10 px-2 py-0.5 text-xs font-semibold text-sky-200">Last lesson {fmt(s.lessons[0].lessonDate)}</span>}
           </span>
         </span>
@@ -190,6 +197,20 @@ function StudentCard({ s, data, canPickCfi }: { s: TrainingStudent; data: Traini
               </button>
               {showOld && <ul className="divide-y divide-line">{past.map((e) => <EndorsementRow key={e.id} e={e} today={data.today} pending={pending} onRemove={() => remove(e)} />)}</ul>}
             </>
+          )}
+          {s.progress && <PilotProfile key={`${s.progress.goal}:${s.progress.certificates.join(",")}`} studentId={s.id} goal={s.progress.goal} certificates={s.progress.certificates} />}
+          {s.progress && (
+            <details className="mt-2">
+              <summary className="min-h-[40px] cursor-pointer py-2 text-sm font-semibold text-ink-2">{s.progress.goal === "none" ? `Flight log (${s.progress.totals.total.toFixed(1)} hr)` : `Private Pilot progress (${s.progress.progress.pct}%)`}</summary>
+              <div className="rounded-xl border border-line bg-panel-2 p-3">
+                <ProgressCard p={s.progress} compact csvHref={`/api/training/flight-log?student=${s.id}`} />
+              </div>
+              <div className="mt-2">
+                {editingPrior
+                  ? <PriorTimeForm studentId={s.id} studentName={s.name} initial={s.progress.prior} onDone={() => setEditingPrior(false)} />
+                  : <button type="button" onClick={() => setEditingPrior(true)} className="min-h-[44px] text-sm font-semibold text-ink-2 underline-offset-2 hover:underline">{s.progress.hasPrior ? "Edit hours before FlightLine" : "Add hours from before FlightLine"}</button>}
+              </div>
+            </details>
           )}
           {s.lessons.length > 0 && (
             <details className="mt-2">

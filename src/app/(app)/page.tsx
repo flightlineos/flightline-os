@@ -22,6 +22,8 @@ import { loadMyTraining } from "@/lib/training/load";
 import MyEndorsementsCard from "@/components/training/MyEndorsementsCard";
 import MyLessonsCard from "@/components/training/MyLessonsCard";
 import { loadMyDebriefs } from "@/lib/training/debrief-load";
+import { loadMyProgress } from "@/lib/training/progress-load";
+import ProgressCard from "@/components/training/ProgressCard";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +33,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   if (session.appRole !== "student") redirect("/dispatch");
 
   const { supabase, locationId } = await createTenantSupabaseClient();
-  const [{ data: rows }, flightsData, account, org, training, lessons] = await Promise.all([
+  const [{ data: rows }, flightsData, account, org, training, lessons, myProgress] = await Promise.all([
     supabase
       .from("airports")
       .select("id, icao_airport_code, name, primary_runway_heading, magnetic_variation_deg, is_home_base")
@@ -42,6 +44,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     getOrganizationByTenantKey(locationId).catch(() => null),
     loadMyTraining(locationId, session.userId).catch(() => null),
     loadMyDebriefs(locationId, session.userId).catch(() => []),
+    loadMyProgress(locationId, session.userId).catch(() => null),
   ]);
   const payments = await getPaymentsStatus(locationId).catch(() => null);
   const { pay } = await searchParams;
@@ -101,6 +104,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       )}
 
       <MyLessonsCard lessons={lessons} />
+
+      {myProgress && (myProgress.totals.flights > 0 || myProgress.hasPrior) && <ProgressCard id="progress" p={myProgress} csvHref="/api/training/flight-log" />}
 
       {training && <MyEndorsementsCard t={training} />}
 

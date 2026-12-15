@@ -164,6 +164,41 @@ export async function createDemoSchool(): Promise<{ tenantKey: string; members: 
     ]);
     if (eErr) console.error("[demo] endorsements not seeded", eErr.message);
 
+    // ---- flight time details (cross-country, night, instrument, landings) from each flight's lesson topic,
+    //      plus hours some students logged before, so the progress bars look like a real school
+    const timeRows = flown.flatMap(({ f, id: rid }, i) => {
+      if (f.ac === null) return [];
+      const h = checkinRows[i].hobbs_end !== null && checkinRows[i].hobbs_start !== null ? Math.round((checkinRows[i].hobbs_end! - checkinRows[i].hobbs_start!) * 10) / 10 : 0;
+      const solo = f.type === "solo";
+      const xc = /Cross-country/.test(f.note) ? h : 0;
+      const night = !solo && /Night/.test(f.note) ? h : 0;
+      const inst = !solo && /approaches/i.test(f.note) ? Math.min(h, 1.0) : 0;
+      if (!xc && !night && !inst && !solo) return [];
+      return [{
+        ghl_location_id: tenantKey, reservation_id: rid, student_id: students[f.stu], xc_hours: xc, night_hours: night, instrument_hours: inst,
+        night_landings: night ? 5 : 0, towered_landings: solo && xc ? 2 : 0, night_xc_100nm: false, long_solo_xc: false, updated_by: admin.id,
+      }];
+    });
+    if (timeRows.length) {
+      const { error: tErr } = await svc.from("flight_times").insert(timeRows);
+      if (tErr) console.error("[demo] flight times not seeded", tErr.message);
+    }
+    const prior = (stu: number, total: number, dual: number, solo: number, extra: Record<string, number | boolean> = {}) => ({
+      student_id: students[stu], ghl_location_id: tenantKey, total, dual, solo, updated_by: admin.id,
+      // A multi-row insert sends every column, so give each one a value (missing keys would be null, not the default).
+      xc_dual: 0, night_dual: 0, instrument: 0, solo_xc: 0, night_landings: 0, towered_landings: 0, night_xc_100nm: false, long_solo_xc: false, ...extra,
+    });
+    const { error: pErr } = await svc.from("prior_flight_time").insert([
+      prior(1, 24.6, 17.2, 7.4, { xc_dual: 3.1, night_dual: 1.2, instrument: 2.0, solo_xc: 2.3, night_landings: 4, towered_landings: 3 }),
+      prior(2, 31.8, 20.4, 11.4, { xc_dual: 3.4, night_dual: 3.1, instrument: 3.0, solo_xc: 4.1, night_landings: 10, towered_landings: 3, night_xc_100nm: true }),
+      prior(4, 36.2, 22.0, 14.2, { xc_dual: 4.0, night_dual: 3.2, instrument: 3.2, solo_xc: 5.6, night_landings: 11, towered_landings: 4, night_xc_100nm: true, long_solo_xc: true }),
+      prior(5, 9.5, 9.5, 0),
+    ]);
+    if (pErr) console.error("[demo] prior hours not seeded", pErr.message);
+    // Ben already holds a private certificate and just rents; everyone else is a student pilot.
+    await svc.from("people").update({ certificates_held: ["student"] }).in("id", students.filter((_, i) => i !== 7));
+    await svc.from("people").update({ training_goal: "none", certificates_held: ["private"] }).eq("id", students[7]);
+
     // ---- lesson notes on each student's latest flown lesson, so "Last time" shows on their next flight
     const SAMPLE_NOTES = [
       { covered: ["Steep turns", "Slow flight", "Power-off stalls"], work_on: "Holding altitude in steep turns (±100 ft). Roll out on the heading.", next_up: "Power-on stalls, then pattern work", went_well: "Smooth stall recoveries" },
@@ -221,7 +256,7 @@ export async function findDemoMember(tenantKey: string, role: DemoRole): Promise
 export async function deleteDemoSchool(tenantKey: string): Promise<void> {
   if (!tenantKey.startsWith(DEMO_PREFIX)) throw new Error("not a demo school");
   const svc = createServiceClient();
-  for (const t of ["lesson_debriefs", "endorsements", "ledger_entries", "squawks", "checkins", "flight_checkins", "webhook_outbox", "reservations", "aircraft", "people"]) {
+  for (const t of ["flight_times", "prior_flight_time", "lesson_debriefs", "endorsements", "ledger_entries", "squawks", "checkins", "flight_checkins", "webhook_outbox", "reservations", "aircraft", "people"]) {
     await svc.from(t).delete().eq("ghl_location_id", tenantKey);
   }
   await svc.from("locations").delete().eq("ghl_location_id", tenantKey);

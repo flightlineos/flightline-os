@@ -1,4 +1,5 @@
 import type { Debrief } from "@/lib/training/debrief";
+import type { FlightTimeRecord } from "@/lib/training/progress-load";
 
 // Serializable shapes passed from the server page to client components. No secrets.
 export type ReservationLite = {
@@ -26,6 +27,8 @@ export type ReservationLite = {
   debrief?: Debrief | null;
   /** Booked flights: the student's notes from their previous lesson ("Last time"). */
   lastLesson?: Debrief | null;
+  /** Checked-in airplane flights: cross-country/night/instrument time and landings, if entered. */
+  flightTime?: FlightTimeRecord | null;
 };
 
 export type AircraftLite = {

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Ban, ClipboardCheck, Loader2, NotebookPen, Pause, Pencil, Play, ShieldAlert, X } from "lucide-react";
 import DebriefForm from "@/components/training/DebriefForm";
 import LessonNotes from "@/components/training/LessonNotes";
+import FlightTimeForm from "@/components/training/FlightTimeForm";
 import Link from "next/link";
 import CheckInForm from "@/components/checkin/CheckInForm";
 import type { CheckInTarget } from "@/lib/checkin/types";
@@ -35,6 +36,7 @@ export default function ReservationSheet({ data, reservation: r, onClose, onEdit
   const [note, setNote] = useState<string | null>(null);
   const [checkingIn, setCheckingIn] = useState(startCheckIn && r.status === "booked");
   const [debriefing, setDebriefing] = useState(false);
+  const [loggingTime, setLoggingTime] = useState(false);
   // What was planned last time, kept after check-in (when the flight stops showing "Last time").
   const [planned] = useState(r.lastLesson?.nextUp ?? null);
   const hasCfi = !!r.cfiId;
@@ -108,11 +110,24 @@ export default function ReservationSheet({ data, reservation: r, onClose, onEdit
 
       {isBooked && !checkingIn && r.lastLesson && <LessonNotes d={r.lastLesson} title="Last time" className="mt-3" />}
 
+      {!isBooked && !hasCfi && r.aircraftId && !checkingIn && (
+        <div className="mt-3">
+          {loggingTime ? (
+            <FlightTimeForm reservationId={r.id} solo initial={r.flightTime} onCancel={() => setLoggingTime(false)} onDone={() => { setLoggingTime(false); setNote("Solo time saved."); router.refresh(); }} />
+          ) : (
+            <button type="button" onClick={() => setLoggingTime(true)} className={`${btn} w-full border border-line bg-panel hover:bg-white/5`}>
+              <NotebookPen className="h-4 w-4" aria-hidden /> {r.flightTime ? "Edit solo time" : "Log solo cross-country & landings"}
+            </button>
+          )}
+        </div>
+      )}
+
       {!isBooked && hasCfi && !checkingIn && (
         <div className="mt-3 space-y-2">
           {debriefing ? (
             <DebriefForm
               reservationId={r.id} studentName={r.studentName} initial={r.debrief} planned={r.debrief ? null : planned}
+              flightType={r.flightType} initialTime={r.flightTime}
               onSkip={() => setDebriefing(false)}
               onDone={(sent) => { setDebriefing(false); setNote(sent ? `Lesson notes sent to ${r.studentName.split(/\s+/)[0]}.` : "Lesson notes saved."); router.refresh(); }}
             />

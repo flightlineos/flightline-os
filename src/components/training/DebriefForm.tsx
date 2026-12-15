@@ -4,14 +4,19 @@ import { useEffect, useState, useTransition } from "react";
 import { Loader2, Plus, Send } from "lucide-react";
 import { COMMON_ITEMS, type Debrief } from "@/lib/training/debrief";
 import { saveDebrief } from "@/lib/training/debrief-actions";
+import { saveFlightTime } from "@/lib/training/progress-actions";
+import type { FlightTimeRecord } from "@/lib/training/progress-load";
+import FlightTimeFields, { draftFrom, isBlank, parseDraft } from "./FlightTimeFields";
 
 const MINE_KEY = "flightline:debrief-items";
 const field = "w-full rounded-lg border border-line bg-panel px-3 py-2 text-base text-ink";
 const lbl = "mb-1 block text-sm font-medium text-ink-2";
 
 /** Lesson notes in ~30 seconds: tap what you covered, one line each for "work on" and "next". */
-export default function DebriefForm({ reservationId, studentName, initial, planned, onDone, onSkip }: {
+export default function DebriefForm({ reservationId, studentName, initial, planned, onDone, onSkip, flightType, initialTime }: {
   reservationId: string; studentName: string; initial?: Debrief | null; planned?: string | null;
+  /** Airplane flights also log cross-country/night/instrument time for hours tracking. */
+  flightType?: "dual" | "solo" | "ground" | "sim"; initialTime?: FlightTimeRecord | null;
   onDone: (sent: boolean) => void; onSkip?: () => void;
 }) {
   const [covered, setCovered] = useState<string[]>(initial?.covered ?? []);
@@ -20,6 +25,8 @@ export default function DebriefForm({ reservationId, studentName, initial, plann
   const [wentWell, setWentWell] = useState(initial?.wentWell ?? "");
   const [workOn, setWorkOn] = useState(initial?.workOn ?? "");
   const [nextUp, setNextUp] = useState(initial?.nextUp ?? "");
+  const [time, setTime] = useState(draftFrom(initialTime));
+  const logsTime = flightType === "dual" || flightType === "solo";
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const first = studentName.split(/\s+/)[0];
@@ -44,7 +51,14 @@ export default function DebriefForm({ reservationId, studentName, initial, plann
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    const t = logsTime && (!isBlank(time) || initialTime) ? parseDraft(time) : null;
+    if (t && !t.ok) return setError(t.message);
     start(async () => {
+      // Flight time first: if it's wrong (e.g. more than the Hobbs), nothing is sent yet.
+      if (t?.ok) {
+        const tr = await saveFlightTime({ reservationId, ...t.value });
+        if (!tr.ok) return setError(`Flight time: ${tr.message}`);
+      }
       const res = await saveDebrief({ reservationId, covered, wentWell, workOn, nextUp });
       if (!res.ok) return setError(res.message);
       onDone(res.sent);
@@ -83,6 +97,12 @@ export default function DebriefForm({ reservationId, studentName, initial, plann
         <label htmlFor={`well-${reservationId}`} className={lbl}>Went well <span className="font-normal text-ink-3">(optional)</span></label>
         <input id={`well-${reservationId}`} maxLength={2000} value={wentWell} onChange={(e) => setWentWell(e.target.value)} placeholder="e.g. Great radio calls" className={`${field} h-11`} />
       </div>
+      {logsTime && (
+        <details open={!!initialTime && !isBlank(draftFrom(initialTime))} className="rounded-lg border border-line bg-panel-2 px-3">
+          <summary className="min-h-[44px] cursor-pointer py-3 text-sm font-semibold text-ink">Flight time <span className="font-normal text-ink-3">(cross-country, night, instrument, landings)</span></summary>
+          <div className="pb-3"><FlightTimeFields id={reservationId} solo={flightType === "solo"} d={time} onChange={setTime} /></div>
+        </details>
+      )}
       {error && <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-sm font-medium text-red-300">{error}</p>}
       <div className="flex gap-2">
         <button type="submit" disabled={pending} className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 text-base font-bold text-canvas disabled:opacity-60">

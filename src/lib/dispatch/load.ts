@@ -4,6 +4,7 @@ import { GRID } from "./grid";
 import { gridRange, isDateStr, todayInTz } from "./time";
 import { soloChecksForFlights } from "@/lib/training/load";
 import { debriefsForBoard } from "@/lib/training/debrief-load";
+import { loadFlightTimes } from "@/lib/training/progress-load";
 import type { AircraftLite, AirportLite, DispatchData, PersonLite, ReservationLite } from "./types";
 
 type Row = Record<string, unknown>;
@@ -106,13 +107,16 @@ export async function loadDispatchData(
   });
 
   const solos = reservations.filter((r) => r.flightType === "solo" && r.status === "booked");
-  const [checks, notes] = await Promise.all([
+  const flownIds = reservations.filter((r) => r.status === "checked_in" && r.aircraftId).map((r) => r.id);
+  const [checks, notes, times] = await Promise.all([
     soloChecksForFlights(locationId, timezone, solos),
     debriefsForBoard(locationId, reservations.map((r) => ({ id: r.id, studentId: r.studentId, status: r.status, date: todayInTz(timezone, r.startMs) }))),
+    loadFlightTimes(locationId, flownIds).catch((e) => { console.error("[training] flight times read failed", e); return {} as Record<string, never>; }),
   ]);
   for (const r of reservations) {
     r.debrief = notes.own[r.id] ?? null;
     r.lastLesson = notes.last[r.id] ?? null;
+    r.flightTime = times[r.id] ?? null;
   }
   for (const r of solos) {
     const c = checks[r.id];

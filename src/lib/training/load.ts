@@ -3,6 +3,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { todayInTz } from "@/lib/dispatch/time";
 import type { Debrief } from "./debrief";
 import { loadDebriefs } from "./debrief-load";
+import { loadProgressFor, type StudentProgress } from "./progress-load";
 import { checkSolo, isDate, type EndorsementKind, type EndorsementRecord, type SoloCheck } from "./endorsements";
 
 type Row = Record<string, unknown>;
@@ -93,6 +94,8 @@ export type TrainingStudent = {
   check: SoloCheck;
   /** Most recent lesson notes (up to 5). */
   lessons: Debrief[];
+  /** Hours toward the Private Pilot certificate; null if it couldn't be loaded. */
+  progress: StudentProgress | null;
 };
 
 export type TrainingOverview = { today: string; students: TrainingStudent[]; cfis: { id: string; name: string }[] };
@@ -112,13 +115,14 @@ export async function loadTrainingOverview(locationId: string): Promise<Training
     loadEndorsements(locationId, ids), loadMedicalDates(locationId, ids),
     loadDebriefs(locationId, ids, 2000).catch((e) => { console.error("[training] debriefs read failed", e); return [] as Debrief[]; }),
   ]);
+  const progressOf = await loadProgressFor(locationId, ids).catch((e) => { console.error("[training] progress read failed", e); return new Map<string, StudentProgress>(); });
   const today = todayInTz(tz);
   const rank = (s: TrainingStudent) => (s.check.block ? 0 : s.check.solo.state === "soon" || s.check.medical.state === "soon" ? 1 : s.endorsements.length ? 2 : 3);
   const students = studentRows.map((p): TrainingStudent => {
     const id = String(p.id);
     const mine = endorsements.filter((e) => e.studentId === id);
     const med = medical.get(id) ?? null;
-    return { id, name: String(p.full_name), medicalExpiresAt: med, endorsements: mine, lessons: debriefs.filter((d) => d.studentId === id).slice(0, 5), check: checkSolo({ studentName: String(p.full_name), endorsements: mine, medicalExpiresAt: med, date: today, today }) };
+    return { id, name: String(p.full_name), medicalExpiresAt: med, endorsements: mine, lessons: debriefs.filter((d) => d.studentId === id).slice(0, 5), progress: progressOf.get(id) ?? null, check: checkSolo({ studentName: String(p.full_name), endorsements: mine, medicalExpiresAt: med, date: today, today }) };
   }).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
   const cfis = people.filter((p) => p.role === "cfi").map((p) => ({ id: String(p.id), name: String(p.full_name) })).sort((a, b) => a.name.localeCompare(b.name));
   return { today, students, cfis };
