@@ -115,7 +115,7 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
               <p className="text-xs text-ink-2"><span className="font-bold text-vfr">$0 today</span> • {founding.available ? <><strong className="text-ink">${INTRO_PRICE_MONTHLY}/mo</strong> for {INTRO_MONTHS} months</> : <><strong className="text-ink">${PRICE_MONTHLY}/mo</strong> flat</>} • unlimited aircraft &amp; people • cancel anytime online</p>
             </div>
             <ul className="mx-auto mt-6 grid max-w-md gap-2 text-left text-sm text-ink-2 sm:grid-cols-2 lg:mx-0">
-              {["Automatic flight billing", "Lesson notes & checkride progress", "Endorsement & squawk locks", "Parents see every lesson & receipt"].map((t) => (
+              {["Automatic flight billing", "Lesson notes & checkride progress", "Endorsement & squawk locks", "Online card payments"].map((t) => (
                 <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-vfr" aria-hidden />{t}</li>
               ))}
             </ul>

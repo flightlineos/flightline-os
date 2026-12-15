@@ -10,7 +10,6 @@ import type { AutopayOutcome } from "@/lib/payments/autopay";
 import { isDemoTenant } from "@/lib/demo/tenant";
 import { bookingPush, receiptPush, reminderPush, studentSelfServePush, weatherHoldPush, type FlightFacts, type Viewer } from "@/lib/push/messages";
 import { pushToManagers, pushToPerson } from "@/lib/push/send";
-import { parentLinkFor } from "@/lib/parents/load";
 
 type Row = Record<string, unknown>;
 export type BookingEvent = "BOOKED" | "UPDATED" | "CANCELED";
@@ -23,7 +22,7 @@ const appUrl = (path = "/") => `${env().APP_URL.replace(/\/+$/, "")}${path}`;
 type FlightInfo = {
   id: string; flightType: string; startMs: number; endMs: number; tail: string | null; icao: string | null;
   schoolName: string; timezone: string; schoolEmail: string | null; locationId: string; studentId: string | null; cfiId: string | null;
-  student: { name: string; email: string | null; guardian?: { name: string | null; email: string; url: string } | null } | null; cfi: { name: string; email: string | null } | null;
+  student: { name: string; email: string | null } | null; cfi: { name: string; email: string | null } | null;
 };
 
 async function loadFlights(ids: string[]): Promise<FlightInfo[]> {
@@ -39,16 +38,13 @@ async function loadFlights(ids: string[]): Promise<FlightInfo[]> {
   const [l, o, p, a, ap] = await Promise.all([
     svc.from("locations").select("ghl_location_id, name, timezone").in("ghl_location_id", locs),
     svc.from("organizations").select("tenant_key, name, contact_email").in("tenant_key", locs),
-    personIds.length ? svc.from("people").select("id, full_name, email, role, guardian_name, guardian_email, guardian_link_version").in("id", personIds) : Promise.resolve({ data: [] }),
+    personIds.length ? svc.from("people").select("id, full_name, email").in("id", personIds) : Promise.resolve({ data: [] }),
     aircraftIds.length ? svc.from("aircraft").select("id, tail_number").in("id", aircraftIds) : Promise.resolve({ data: [] }),
     airportIds.length ? svc.from("airports").select("id, icao_airport_code").in("id", airportIds) : Promise.resolve({ data: [] }),
   ]);
   const locOf = new Map(((l.data ?? []) as Row[]).map((x) => [String(x.ghl_location_id), x]));
   const orgOf = new Map(((o.data ?? []) as Row[]).map((x) => [String(x.tenant_key), x]));
-  const personOf = new Map(((p.data ?? []) as Row[]).map((x) => [String(x.id), {
-    name: String(x.full_name), email: (x.email as string | null) ?? null,
-    guardian: x.role === "student" && x.guardian_email ? { name: (x.guardian_name as string | null) ?? null, email: String(x.guardian_email), url: parentLinkFor(String(x.id), Number(x.guardian_link_version ?? 1)) } : null,
-  }]));
+  const personOf = new Map(((p.data ?? []) as Row[]).map((x) => [String(x.id), { name: String(x.full_name), email: (x.email as string | null) ?? null }]));
   const tailOf = new Map(((a.data ?? []) as Row[]).map((x) => [String(x.id), String(x.tail_number)]));
   const icaoOf = new Map(((ap.data ?? []) as Row[]).map((x) => [String(x.id), String(x.icao_airport_code)]));
   return rows.map((r) => {
@@ -71,25 +67,19 @@ async function loadFlights(ids: string[]): Promise<FlightInfo[]> {
   });
 }
 
-type Recipient = "student" | "cfi" | "parent";
-
-function flightRows(f: FlightInfo, viewer: Recipient): [string, string][] {
+function flightRows(f: FlightInfo, viewer: "student" | "cfi"): [string, string][] {
   const rows: [string, string][] = [["When", fmtWhen(f.startMs, f.endMs, f.timezone)], ["Type", cap(TYPE[f.flightType] ?? f.flightType)]];
   if (f.tail) rows.push(["Aircraft", f.tail]);
   if (f.icao) rows.push(["Departing", f.icao]);
-  if (viewer === "parent" && f.student) rows.push(["Student", f.student.name]);
-  if (viewer !== "cfi" && f.cfi) rows.push(["Instructor", f.cfi.name]);
+  if (viewer === "student" && f.cfi) rows.push(["Instructor", f.cfi.name]);
   if (viewer === "cfi" && f.student) rows.push(["Student", f.student.name]);
   return rows;
 }
 
-/** Student and instructor; with parents, also the student's parent/guardian (a copy, linked to their parent page). */
-function recipients(f: FlightInfo, withParents = false) {
-  const out: { name: string; email: string; viewer: Recipient; url?: string }[] = [];
+function recipients(f: FlightInfo) {
+  const out: { name: string; email: string; viewer: "student" | "cfi" }[] = [];
   if (f.student?.email) out.push({ name: f.student.name, email: f.student.email, viewer: "student" });
   if (f.cfi?.email && f.cfi.email.toLowerCase() !== f.student?.email?.toLowerCase()) out.push({ name: f.cfi.name, email: f.cfi.email, viewer: "cfi" });
-  const g = f.student?.guardian;
-  if (withParents && g && !out.some((r) => r.email.toLowerCase() === g.email.toLowerCase())) out.push({ name: g.name ?? "Parent", email: g.email, viewer: "parent", url: g.url });
   return out;
 }
 
@@ -134,22 +124,21 @@ export async function sendBookingEmails(reservationId: string, event: BookingEve
     const what = `${shortWhen}${f.tail ? ` · ${f.tail}` : ""}`;
     const subject = event === "BOOKED" ? `Booked: ${what}` : event === "UPDATED" ? `Changed: ${what}` : `Cancelled: ${what}`;
     const heading = event === "BOOKED" ? "You're on the schedule" : event === "UPDATED" ? "Your flight was changed" : "Your flight was cancelled";
-    await Promise.all(recipients(f, true).map((r) => {
-      const who = r.viewer === "parent" && f.student ? ` for ${f.student.name.split(" ")[0]}` : "";
-      const intro = event === "BOOKED" ? `${f.schoolName} booked a ${label}${who}${r.viewer === "cfi" && f.student ? ` with ${f.student.name}` : ""}.`
-        : event === "UPDATED" ? `${f.schoolName} updated this ${label}${who}. Here are the current details.`
-        : `${f.schoolName} cancelled this ${label}${who}.`;
+    await Promise.all(recipients(f).map((r) => {
+      const intro = event === "BOOKED" ? `${f.schoolName} booked a ${label}${r.viewer === "cfi" && f.student ? ` with ${f.student.name}` : ""}.`
+        : event === "UPDATED" ? `${f.schoolName} updated this ${label}. Here are the current details.`
+        : `${f.schoolName} cancelled this ${label}.`;
       const { html, text } = renderEmail({
         preheader: `${heading} · ${fmtWhen(f.startMs, f.endMs, f.timezone)}`,
         heading, intro, rows: flightRows(f, r.viewer),
-        cta: r.viewer === "parent" && r.url ? { label: "See all lessons", url: r.url } : { label: "Open FlightLine", url: appUrl(r.viewer === "student" ? "/" : "/dispatch") },
+        cta: { label: "Open FlightLine", url: appUrl(r.viewer === "student" ? "/" : "/dispatch") },
         outro: event === "CANCELED" ? "The calendar event attached removes it from your calendar." : "Add it to your calendar with the attached invite.",
         footer: `${f.schoolName} · sent by FlightLine`,
       });
       const ics = buildReservationIcs({
         reservationId: f.id, sequence: Math.floor(Date.now() / 1000), method: event === "CANCELED" ? "CANCEL" : "REQUEST",
         title: `${label[0].toUpperCase()}${label.slice(1)}${f.tail ? ` · ${f.tail}` : ""}`,
-        description: `${f.schoolName}${r.viewer !== "cfi" && f.cfi ? ` · Instructor ${f.cfi.name}` : r.viewer === "cfi" && f.student ? ` · Student ${f.student.name}` : ""}`,
+        description: `${f.schoolName}${r.viewer === "student" && f.cfi ? ` · Instructor ${f.cfi.name}` : r.viewer === "cfi" && f.student ? ` · Student ${f.student.name}` : ""}`,
         locationIcao: f.icao ?? f.schoolName, startIso: new Date(f.startMs).toISOString(), endIso: new Date(f.endMs).toISOString(),
         organizerEmail: "no-reply@flightlineos.com", attendeeEmail: r.email, attendeeName: r.name,
       });
@@ -204,12 +193,11 @@ export async function sendReceiptEmail(locationId: string, reservationId: string
     await pushToPerson(locationId, r.studentId, receiptPush({ reservationId: r.reservationId, total: money(r.totalCents), tail: r.tail, autopay: autopay && "card" in autopay ? { status: autopay.status, card: autopay.card } : autopay ? { status: autopay.status } : undefined }));
     const svc = createServiceClient();
     const [{ data: p }, { data: org }] = await Promise.all([
-      svc.from("people").select("email, guardian_name, guardian_email, guardian_link_version").eq("id", r.studentId).eq("ghl_location_id", locationId).maybeSingle(),
+      svc.from("people").select("email").eq("id", r.studentId).eq("ghl_location_id", locationId).maybeSingle(),
       svc.from("organizations").select("contact_email").eq("tenant_key", locationId).maybeSingle(),
     ]);
     const to = (p?.email as string | null) ?? null;
-    const guardianEmail = (p?.guardian_email as string | null) ?? null;
-    if (!to && !guardianEmail) return;
+    if (!to) return;
     const rows: [string, string][] = [["Flight", fmtWhen(r.startMs, r.endMs, r.timezone)]];
     if (r.tail) rows.push(["Aircraft", r.tail]);
     if (r.cfiName) rows.push(["Instructor", r.cfiName]);
@@ -240,25 +228,7 @@ export async function sendReceiptEmail(locationId: string, reservationId: string
     });
     const tag = autopay?.status === "paid" ? " (paid)" : autopay?.status === "declined" ? " · card declined" : "";
     // "Questions about a charge? Reply to this email": replies go to the school.
-    const subject = `Receipt: ${r.tail ? `${r.tail} · ` : ""}${money(r.totalCents)}${tag}`;
-    const replyTo = (org?.contact_email as string | null) ?? undefined;
-    if (to) await sendEmail({ to, subject, html, text, replyTo });
-    // A copy for the parent/guardian (often the one paying), linking to their page instead of the student's sign-in.
-    if (guardianEmail && guardianEmail.toLowerCase() !== to?.toLowerCase()) {
-      const url = parentLinkFor(r.studentId, Number(p?.guardian_link_version ?? 1));
-      const copy = renderEmail({
-        preheader: `Receipt for ${r.studentName} · ${money(r.totalCents)}`,
-        heading: `Receipt from ${r.schoolName}`,
-        intro: `${first}'s flight was charged to their account.${autopay?.status === "paid" ? ` Paid automatically with ${autopay.card}.` : ""}`,
-        rows: paid ? [...rows, ["Paid", paid]] : rows,
-        lines: r.lines.map((l) => ({ label: l.description, amount: money(l.amountCents), strike: l.voided })),
-        total: { label: "Total", amount: money(r.totalCents) },
-        cta: { label: "See the account", url },
-        outro: "Questions about a charge? Reply to this email.",
-        footer: `${r.schoolName} · sent by FlightLine`,
-      });
-      await sendEmail({ to: guardianEmail, subject: `${first}: ${subject}`, html: copy.html, text: copy.text, replyTo });
-    }
+    await sendEmail({ to, subject: `Receipt: ${r.tail ? `${r.tail} · ` : ""}${money(r.totalCents)}${tag}`, html, text, replyTo: (org?.contact_email as string | null) ?? undefined });
   } catch (e) {
     console.error("[email] receipt failed", e);
   }

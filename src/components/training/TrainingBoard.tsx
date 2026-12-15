@@ -10,7 +10,6 @@ import {
 } from "@/lib/training/endorsements";
 import type { TrainingOverview, TrainingStudent } from "@/lib/training/load";
 import { isStalled, STALLED_DAYS } from "@/lib/training/stalled";
-import GuardianSection from "./GuardianSection";
 import LessonNotes from "./LessonNotes";
 import PriorTimeForm from "./PriorTimeForm";
 import PilotProfile from "./PilotProfile";
@@ -181,7 +180,6 @@ function StudentCard({ s, data, canPickCfi }: { s: TrainingStudent; data: Traini
             <Pill item={s.check.solo} name="Solo" />
             <Pill item={s.check.medical} name="Medical" />
             {isStalled(s) && <span className="inline-flex items-center rounded-md border border-amber-400/50 bg-amber-400/10 px-2 py-0.5 text-xs font-semibold text-amber-200">{s.daysSinceFlown === null ? "No flights yet" : `No lesson in ${s.daysSinceFlown} days`} · nothing booked</span>}
-            {s.guardian?.isMinor && <span className="inline-flex items-center rounded-md border border-line bg-panel-2 px-2 py-0.5 text-xs font-semibold text-ink-2">Under 18</span>}
             {s.progress && s.progress.certificates.length > 0 && <span className="inline-flex items-center rounded-md border border-line bg-panel-2 px-2 py-0.5 text-xs font-semibold text-ink-2">{s.progress.certificates.map(certLabel).join(" · ")}</span>}
             {s.progress && s.progress.goal !== "none" && (s.progress.totals.flights > 0 || s.progress.hasPrior) && <span className="inline-flex items-center rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-200">PPL {s.progress.progress.pct}% · {s.progress.totals.total.toFixed(1)} hr</span>}
             {s.lessons[0] && <span className="inline-flex items-center rounded-md border border-sky-400/30 bg-sky-400/10 px-2 py-0.5 text-xs font-semibold text-sky-200">Last lesson {fmt(s.lessons[0].lessonDate)}</span>}
@@ -202,7 +200,6 @@ function StudentCard({ s, data, canPickCfi }: { s: TrainingStudent; data: Traini
               {showOld && <ul className="divide-y divide-line">{past.map((e) => <EndorsementRow key={e.id} e={e} today={data.today} pending={pending} onRemove={() => remove(e)} />)}</ul>}
             </>
           )}
-          <GuardianSection key={`${s.guardian?.email ?? ""}:${s.guardian?.linkVersion ?? 0}:${s.guardian?.linkSentAt ?? ""}`} studentId={s.id} studentName={s.name} guardian={s.guardian} />
           {s.progress && <PilotProfile key={`${s.progress.goal}:${s.progress.certificates.join(",")}`} studentId={s.id} goal={s.progress.goal} certificates={s.progress.certificates} />}
           {s.progress && (
             <details className="mt-2">

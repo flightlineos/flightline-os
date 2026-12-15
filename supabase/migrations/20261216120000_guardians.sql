@@ -1,3 +1,4 @@
+-- (Unused: the parent feature was removed 2026-12-15. Columns kept, they are empty and harmless.)
 -- Parent / guardian for a student (usually a minor). Parents don't get a login: they get a private,
 -- signed link to a read-only page (and can pay the balance), plus copies of booking, receipt and
 -- lesson-note emails. Bumping guardian_link_version invalidates every link sent before.

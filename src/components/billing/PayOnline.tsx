@@ -3,12 +3,10 @@
 import { useState, useTransition } from "react";
 import { CreditCard, Loader2, Lock } from "lucide-react";
 import { payMyBalance } from "@/lib/payments/actions";
-import { parentPay } from "@/lib/parents/actions";
 import { money, parseDollars } from "@/lib/billing/pricing";
 
 /** Student: pay the balance (or prepay any amount) by card on Stripe's hosted checkout page. */
-/** With parentToken, a parent pays from their private link (no sign-in). */
-export default function PayOnline({ balanceCents, parentToken }: { balanceCents: number; parentToken?: string }) {
+export default function PayOnline({ balanceCents }: { balanceCents: number }) {
   const owes = balanceCents > 0;
   const [amount, setAmount] = useState(owes ? (balanceCents / 100).toFixed(2) : "");
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +18,7 @@ export default function PayOnline({ balanceCents, parentToken }: { balanceCents:
     if (cents === "invalid" || !cents) return setError("Enter an amount like 150 or 150.00");
     setError(null);
     start(async () => {
-      const r = parentToken ? await parentPay({ token: parentToken, amountCents: cents }) : await payMyBalance({ amountCents: cents });
+      const r = await payMyBalance({ amountCents: cents });
       if (r.ok) window.location.assign(r.url);
       else setError(r.fieldErrors?.amountCents?.[0] ?? r.message);
     });

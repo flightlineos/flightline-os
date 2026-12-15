@@ -197,8 +197,6 @@ export async function createDemoSchool(): Promise<{ tenantKey: string; members: 
       prior(5, 9.5, 9.5, 0),
     ]);
     if (pErr) console.error("[demo] prior hours not seeded", pErr.message);
-    // Daniel is 16: his mom gets copies and a parent link (demo addresses never receive mail).
-    await svc.from("people").update({ is_minor: true, guardian_name: "Karen Kim", guardian_email: `demo-${id}-parent@demo.flightlineos.invalid` }).eq("id", students[3]);
     // Noah: one lesson 23 days ago, nothing since.
     {
       const start = zonedToUtcMs(addDays(today, -23), 10, 30, TZ);

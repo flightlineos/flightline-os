@@ -4,7 +4,6 @@ import { todayInTz } from "@/lib/dispatch/time";
 import type { Debrief } from "./debrief";
 import { loadDebriefs } from "./debrief-load";
 import { loadProgressFor, type StudentProgress } from "./progress-load";
-import { loadGuardians, type Guardian } from "@/lib/parents/load";
 import { checkSolo, isDate, type EndorsementKind, type EndorsementRecord, type SoloCheck } from "./endorsements";
 
 type Row = Record<string, unknown>;
@@ -97,15 +96,12 @@ export type TrainingStudent = {
   lessons: Debrief[];
   /** Hours toward the Private Pilot certificate; null if it couldn't be loaded. */
   progress: StudentProgress | null;
-  /** Parent/guardian, if the school added one. */
-  guardian: Guardian | null;
   /** Local date of their most recent checked-in flight or lesson, and of their next booking. */
   lastFlown: string | null;
   nextBooked: string | null;
   /** Days since lastFlown (null if never). */
   daysSinceFlown: number | null;
 };
-
 
 export type TrainingOverview = { today: string; students: TrainingStudent[]; cfis: { id: string; name: string }[] };
 
@@ -125,9 +121,8 @@ export async function loadTrainingOverview(locationId: string): Promise<Training
     loadDebriefs(locationId, ids, 2000).catch((e) => { console.error("[training] debriefs read failed", e); return [] as Debrief[]; }),
   ]);
   const nowIso = new Date().toISOString();
-  const [progressOf, guardians, past, future] = await Promise.all([
+  const [progressOf, past, future] = await Promise.all([
     loadProgressFor(locationId, ids).catch((e) => { console.error("[training] progress read failed", e); return new Map<string, StudentProgress>(); }),
-    loadGuardians(locationId, ids),
     ids.length ? svc.from("reservations").select("student_id, start_time").eq("ghl_location_id", locationId).eq("status", "checked_in").in("student_id", ids).order("start_time", { ascending: false }).limit(10000) : Promise.resolve({ data: [] }),
     ids.length ? svc.from("reservations").select("student_id, start_time").eq("ghl_location_id", locationId).eq("status", "booked").gte("start_time", nowIso).in("student_id", ids).order("start_time").limit(10000) : Promise.resolve({ data: [] }),
   ]);
@@ -142,7 +137,7 @@ export async function loadTrainingOverview(locationId: string): Promise<Training
     const mine = endorsements.filter((e) => e.studentId === id);
     const med = medical.get(id) ?? null;
     return { id, name: String(p.full_name), medicalExpiresAt: med, endorsements: mine, lessons: debriefs.filter((d) => d.studentId === id).slice(0, 5), progress: progressOf.get(id) ?? null,
-      guardian: guardians.get(id) ?? null, lastFlown: lastOf.get(id) ?? null, nextBooked: nextOf.get(id) ?? null,
+      lastFlown: lastOf.get(id) ?? null, nextBooked: nextOf.get(id) ?? null,
       daysSinceFlown: lastOf.has(id) ? Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${lastOf.get(id)}T00:00:00Z`)) / 86_400_000) : null, check: checkSolo({ studentName: String(p.full_name), endorsements: mine, medicalExpiresAt: med, date: today, today }) };
   }).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
   const cfis = people.filter((p) => p.role === "cfi").map((p) => ({ id: String(p.id), name: String(p.full_name) })).sort((a, b) => a.name.localeCompare(b.name));
