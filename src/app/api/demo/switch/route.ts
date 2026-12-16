@@ -22,7 +22,9 @@ export async function POST(req: NextRequest) {
   const m = await findDemoMember(session.locationId, role);
   if (!m) return to("/demo?error=expired");
   const token = await signSession({ userId: m.id, memberId: m.id, locationId: session.locationId, appRole: role, email: m.email, name: m.name });
-  const res = to(HOME[role]);
+  // The guided demo can send the visitor to a specific page after switching (same-site paths only).
+  const next = String(form?.get("next") ?? "");
+  const res = to(/^\/(?![/\\])[\w\-/?=&%.]*$/.test(next) ? next : HOME[role]);
   for (const c of buildSessionCookies(token, { devInsecure: isDevAuthEnabled() })) res.headers.append("Set-Cookie", c);
   res.headers.set("Cache-Control", "no-store");
   return res;

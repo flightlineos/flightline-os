@@ -1,6 +1,7 @@
 import "server-only";
 import { env } from "@/lib/env";
 import { renderEmail } from "./layout";
+import { STEP_LABEL, isGuideStep } from "@/lib/demo/guide";
 import { sendEmail, type EmailMessage } from "./send";
 
 const appUrl = (path = "/") => `${env().APP_URL.replace(/\/+$/, "")}${path}`;
@@ -73,6 +74,22 @@ export async function sendDemoLeadAlert(firstName: string, email: string) {
     footer: "FlightLine demo signups · see all in Supabase → demo_leads",
   });
   return sendEmail({ to, subject: `[FlightLine demo] ${firstName} · ${email}`, html, text, replyTo: email });
+}
+
+/** To the FlightLine team when a demo visitor checks in a flight (they've seen the main thing FlightLine does). */
+export async function sendDemoHotLeadAlert(firstName: string, email: string, steps: string[]) {
+  const to = process.env.FEEDBACK_NOTIFY_EMAIL;
+  if (!to) return;
+  const done = steps.filter(isGuideStep).map((s) => STEP_LABEL[s]);
+  const { html, text } = renderEmail({
+    preheader: `${firstName} checked in a flight in the demo`,
+    heading: `Hot lead: ${firstName} checked in a flight`,
+    intro: `${firstName} saw automatic billing in the live demo. That's the moment FlightLine sells itself, so it's a good time for a short personal note.`,
+    rows: [["First name", firstName], ["Email", email], ["In the demo so far", done.join(", ") || "-"]],
+    cta: { label: "Open FlightLine", url: appUrl("/") },
+    footer: "FlightLine demo signups · see all in Supabase → demo_leads",
+  });
+  return sendEmail({ to, subject: `[FlightLine demo] Hot lead: ${firstName} checked in a flight · ${email}`, html, text, replyTo: email });
 }
 
 export { appUrl };

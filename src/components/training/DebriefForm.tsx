@@ -7,6 +7,7 @@ import { saveDebrief } from "@/lib/training/debrief-actions";
 import { saveFlightTime } from "@/lib/training/progress-actions";
 import type { FlightTimeRecord } from "@/lib/training/progress-load";
 import FlightTimeFields, { draftFrom, isBlank, parseDraft } from "./FlightTimeFields";
+import { demoStep } from "@/lib/demo/guide";
 
 const MINE_KEY = "flightline:debrief-items";
 const field = "w-full rounded-lg border border-line bg-panel px-3 py-2 text-base text-ink";
@@ -61,6 +62,7 @@ export default function DebriefForm({ reservationId, studentName, initial, plann
       }
       const res = await saveDebrief({ reservationId, covered, wentWell, workOn, nextUp });
       if (!res.ok) return setError(res.message);
+      demoStep("notes");
       onDone(res.sent);
     });
   }

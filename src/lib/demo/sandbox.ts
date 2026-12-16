@@ -102,6 +102,9 @@ export async function createDemoSchool(): Promise<{ tenantKey: string; members: 
     // One upcoming solo goes to Riya, whose solo endorsement has expired, so the board shows the red warning.
     const riya = flights.find((f) => f.type === "solo" && !f.past && f.day >= 1 && !flights.some((o) => o !== f && o.stu === 2 && o.start < f.end && f.start < o.end));
     if (riya) riya.stu = 2;
+    // The guided demo starts with checking in a flight: keep the most recent finished lesson waiting for check-in.
+    const waiting = flights.filter((f) => f.past && f.type === "dual" && f.ac !== null && f.cfi !== null).sort((x, y) => y.end - x.end)[0];
+    if (waiting) waiting.past = false;
     const { data: res, error: rErr } = await svc.from("reservations").insert(flights.map((f) => ({
       ghl_location_id: tenantKey, flight_type: f.type, status: "booked", student_id: students[f.stu],
       aircraft_id: f.ac === null ? null : fleet[f.ac].id, cfi_id: f.cfi === null ? null : cfis[f.cfi],

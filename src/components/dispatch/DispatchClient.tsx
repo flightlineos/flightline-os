@@ -39,6 +39,14 @@ export default function DispatchClient({ data, viewerPersonId = null }: { data: 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [checkInId, setCheckInId] = useState<string | null>(null);
   const [modal, setModal] = useState<ModalState | null>(null);
+  // ?checkin=<id> (from the guided demo) opens that flight's check-in right away.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("checkin");
+    const r = id ? data.reservations.find((x) => x.id === id) : undefined;
+    if (r?.status === "booked") { setSelectedId(r.id); setCheckInId(r.id); }
+    else if (r) setSelectedId(r.id); // already checked in: the sheet offers lesson notes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [gridHeight, setGridHeight] = useState<GridHeightMode>("split");
 
   useEffect(() => {

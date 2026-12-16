@@ -13,6 +13,7 @@ import { SquawkInput } from "@/lib/flights/schemas";
 import PhotoPicker from "./PhotoPicker";
 import SquawkFields from "./SquawkFields";
 import { uploadPhotos, type PhotoItem, type SquawkDraft } from "./drafts";
+import { demoStep } from "@/lib/demo/guide";
 
 type Props = {
   target: CheckInTarget;
@@ -104,6 +105,7 @@ export default function CheckInForm({ target, timezone, mode, onFinished, onCanc
         if (res.fieldErrors?.tachEnd) setErrors((p) => ({ ...p, tach: res.fieldErrors!.tachEnd![0] }));
         return;
       }
+      demoStep("checkin");
       // Charges for the aircraft and instructor were written by the database with the check-in.
       // Add any extras (fuel, discount) and fetch the bill. The check-in stands even if this fails.
       let bill: CheckinBill | null = null;

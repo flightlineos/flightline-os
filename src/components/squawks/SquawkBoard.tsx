@@ -8,6 +8,7 @@ import SquawkFields from "@/components/checkin/SquawkFields";
 import { fmtTime } from "@/lib/dispatch/time";
 import type { SquawkBoardData } from "@/lib/squawks/load";
 import { reportSquawk, resolveSquawk } from "@/lib/squawks/actions";
+import { demoStep } from "@/lib/demo/guide";
 
 const fmtDay = (ms: number, tz: string) => new Intl.DateTimeFormat("en-US", { timeZone: tz, month: "short", day: "numeric" }).format(ms);
 
@@ -27,6 +28,7 @@ function ReportForm({ data, onDone }: { data: SquawkBoardData; onDone: () => voi
     start(async () => {
       const res = await reportSquawk({ aircraftId, description: d.description, severity: d.severity });
       if (!res.ok) return setError(res.message);
+      if (res.aircraftStatus === "grounded") demoStep("ground");
       let photosOk = true;
       if (d.photos.length) {
         photosOk = await uploadPhotos(res.squawkId, d.photos, (id, patch) => setDrafts((cur) => cur.map((x, i) => (i === 0 ? { ...x, photos: x.photos.map((p: PhotoItem) => (p.id === id ? { ...p, ...patch } : p)) } : x))));
