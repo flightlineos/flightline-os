@@ -60,4 +60,19 @@ export async function sendFeedbackAlert(f: { category: string; message: string; 
   return sendEmail({ to, subject: `[FlightLine feedback] ${label} from ${f.schoolName ?? "a school"}`, html, text });
 }
 
+/** To the FlightLine team (FEEDBACK_NOTIFY_EMAIL) when someone opens the live demo. */
+export async function sendDemoLeadAlert(firstName: string, email: string) {
+  const to = process.env.FEEDBACK_NOTIFY_EMAIL;
+  if (!to) return;
+  const { html, text } = renderEmail({
+    preheader: `${firstName} (${email}) is trying the demo`,
+    heading: `${firstName} opened the demo`,
+    intro: "Someone just opened the live demo. A short personal note in the next day or two is a good time to reach out.",
+    rows: [["First name", firstName], ["Email", email]],
+    cta: { label: "Open FlightLine", url: appUrl("/") },
+    footer: "FlightLine demo signups · see all in Supabase → demo_leads",
+  });
+  return sendEmail({ to, subject: `[FlightLine demo] ${firstName} · ${email}`, html, text, replyTo: email });
+}
+
 export { appUrl };

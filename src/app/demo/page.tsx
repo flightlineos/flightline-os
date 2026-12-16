@@ -5,7 +5,7 @@ import DemoStartForm from "@/components/demo/DemoStartForm";
 
 export const metadata: Metadata = {
   title: "Try the live demo · FlightLine OS",
-  description: "Click around a busy flight school on FlightLine: dispatch, check-in billing, maintenance and the student app. No sign-up.",
+  description: "Click around a busy flight school on FlightLine: dispatch, check-in billing, maintenance and the student app. No credit card or sales call.",
 };
 
 const ERRORS: Record<string, string> = {
@@ -13,6 +13,7 @@ const ERRORS: Record<string, string> = {
   failed: "We couldn't build your demo school. Please try again.",
   expired: "That demo school has been deleted (they last a day). Open a fresh one below.",
   blocked: "Please open the demo from this page.",
+  details: "Enter your first name and a valid email to open the demo.",
 };
 
 const TOUR = [
@@ -22,8 +23,8 @@ const TOUR = [
   { icon: Smartphone, title: "The student's phone view", text: "Switch to Student at the top to see booking, balances and paying online." },
 ];
 
-export default async function DemoPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function DemoPage({ searchParams }: { searchParams: Promise<{ error?: string; first?: string; email?: string }> }) {
+  const { error, first, email } = await searchParams;
   return (
     <main className="min-h-dvh bg-canvas text-ink">
       <header className="border-b border-line bg-panel/70">
@@ -35,13 +36,13 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
       <div className="mx-auto max-w-3xl px-4 py-12 text-center md:py-16">
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">See FlightLine run a real flight school</h1>
         <p className="mx-auto mt-3 max-w-xl text-ink-2">
-          We&apos;ll build you a private copy of Cedar Ridge Aviation: 4 airplanes, 3 instructors, 8 students, and a week of flights.
+          We&apos;ll build you a private copy of Cedar Ridge Aviation: 4 airplanes, 3 instructors, 9 students, and a week of flights.
           Book, check in, bill, ground an airplane. Nothing is emailed or charged, and it&apos;s deleted after a day.
         </p>
         {error && ERRORS[error] && (
           <p role="alert" className="mx-auto mt-6 flex max-w-md items-start gap-2 rounded-lg bg-amber-500/15 p-3 text-left text-sm text-amber-100"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {ERRORS[error]}</p>
         )}
-        <DemoStartForm />
+        <DemoStartForm firstName={first?.slice(0, 60)} email={email?.slice(0, 254)} />
         <ul className="mt-12 grid gap-3 text-left sm:grid-cols-2">
           {TOUR.map((t) => (
             <li key={t.title} className="rounded-xl border border-line bg-panel p-4">

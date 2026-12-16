@@ -51,6 +51,10 @@ export default function PrivacyPage() {
         <p>
           When a school turns on online payments, students pay through Stripe-hosted pages on the school&apos;s own Stripe account. If a student turns on auto-pay, Stripe stores the card. We keep only Stripe&apos;s reference IDs and a label such as &quot;Visa ••4242&quot; so we can show which card is on file and charge it after a flight.
         </p>
+        <h3>When you try the demo</h3>
+        <ul>
+          <li>Your first name and email address, so we can follow up about FlightLine. The demo school itself holds made-up data and is deleted after a day.</li>
+        </ul>
         <h3>Automatically</h3>
         <ul>
           <li>A sign-in cookie that keeps you signed in (see Cookies below).</li>
@@ -67,6 +71,7 @@ export default function PrivacyPage() {
           <li>To send service emails: booking confirmations and changes, reminders the day before a flight, receipts, payment confirmations, password resets and welcome messages.</li>
           <li>To keep accounts secure, for example by limiting repeated sign-in attempts and signing out other devices after a password change.</li>
           <li>To bill schools for their FlightLine subscription.</li>
+          <li>To follow up with people who try the demo about FlightLine. Reply to any of those emails to tell us to stop.</li>
           <li>To provide support, fix problems and improve FlightLine.</li>
           <li>To meet legal obligations.</li>
         </ul>
