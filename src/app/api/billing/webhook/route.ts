@@ -124,6 +124,17 @@ export async function POST(req: Request) {
     if (error) console.error("[billing/webhook] could not save customer id", error.message);
   }
 
+  // Keep the trial end date (for the "trial ends in a week" email). A changed trial end resets the reminder.
+  if ((event.type === "customer.subscription.created" || event.type === "customer.subscription.updated") && typeof obj?.trial_end === "number") {
+    const trialEndsAt = new Date(obj.trial_end * 1000).toISOString();
+    const svc = createServiceClient();
+    const { data: cur } = await svc.from("organizations").select("trial_ends_at").eq("id", organizationId).maybeSingle();
+    if (cur && (!cur.trial_ends_at || Date.parse(String(cur.trial_ends_at)) !== Date.parse(trialEndsAt))) {
+      const { error } = await svc.from("organizations").update({ trial_ends_at: trialEndsAt, trial_reminder_sent_at: null }).eq("id", organizationId);
+      if (error) console.error("[billing/webhook] could not save trial end", error.message);
+    }
+  }
+
   await updateOrganizationSubscription(organizationId, {
     planTier,
     subscriptionStatus: nextStatus,

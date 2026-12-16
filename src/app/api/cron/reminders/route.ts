@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
 import { sendDayAheadReminders } from "@/lib/email/flights";
+import { sendTrialEndingReminders } from "@/lib/email/trial";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,7 +20,9 @@ function authorized(req: NextRequest): boolean {
 async function run(req: NextRequest) {
   if (!authorized(req)) return new NextResponse(null, { status: 401 });
   const result = await sendDayAheadReminders();
-  return NextResponse.json({ ok: true, ...result }, { headers: { "Cache-Control": "no-store" } });
+  // Also: "your free trial ends in a week" to schools about to be charged.
+  const trials = await sendTrialEndingReminders().catch((e) => { console.error("[cron] trial reminders failed", e); return { schools: 0, emails: 0 }; });
+  return NextResponse.json({ ok: true, ...result, trials }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export const GET = run;

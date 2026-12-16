@@ -11,7 +11,6 @@ import { getOrganizationByTenantKey } from "@/lib/saas/store";
 import WeatherBar, { WeatherBarSkeleton } from "@/components/dispatch/WeatherBar";
 import MyFlightsClient from "@/components/student/MyFlightsClient";
 import LandingPage from "@/components/LandingPage";
-import { getFoundingOffer } from "@/lib/saas/founding";
 import MyAccountCard from "@/components/billing/MyAccountCard";
 import { money } from "@/lib/billing/pricing";
 import NotificationsSetup from "@/components/push/NotificationsSetup";
@@ -28,7 +27,7 @@ import ProgressCard from "@/components/training/ProgressCard";
 export const dynamic = "force-dynamic";
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ pay?: string }> }) {
-  const session = await readSession(); if (!session) return <LandingPage founding={await getFoundingOffer()} />;
+  const session = await readSession(); if (!session) return <LandingPage />;
   if (session.userId === "dev-owner") redirect("/admin/clients");
   if (session.appRole !== "student") redirect("/dispatch");
 

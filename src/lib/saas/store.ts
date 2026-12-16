@@ -1,3 +1,4 @@
+import { PRICE_MONTHLY } from "./founding-offer";
 import "server-only";
 import { revokeSessions } from "@/lib/auth/live";
 import fs from "node:fs";
@@ -97,8 +98,9 @@ function writeState(state: SaasState): void {
   }
 }
 
-function priceCents(tier: PlanTier): number {
-  return tier === "starter" ? 9900 : tier === "fleet" ? 34900 : 19900;
+/** One flat price for every school; plan tiers are legacy labels only. */
+function priceCents(_tier: PlanTier): number {
+  return PRICE_MONTHLY * 100;
 }
 
 function mapOrgRow(r: Record<string, unknown>): SaasOrganization {
@@ -110,7 +112,7 @@ function mapOrgRow(r: Record<string, unknown>): SaasOrganization {
     timezone: String(r.timezone),
     planTier: (r.plan_tier as PlanTier) || "pro",
     subscriptionStatus: (r.subscription_status as SubscriptionStatus) || "trialing",
-    monthlyPriceCents: Number(r.monthly_price_cents ?? 19900),
+    monthlyPriceCents: Number(r.monthly_price_cents ?? PRICE_MONTHLY * 100),
     contactEmail: String(r.contact_email ?? ""),
     createdAt: String(r.created_at ?? new Date().toISOString()),
   };

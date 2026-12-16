@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarCheck, Check, CheckCircle2, ChevronDown, ClipboardCheck, GraduationCap, Mail, NotebookPen, Plane, ShieldAlert, ShieldCheck, Sparkles, Wallet, Wrench, X } from "lucide-react";
 import DemoCheckIn from "@/components/landing/DemoCheckIn";
-import { FOUNDING_LIMIT, INTRO_MONTHS, INTRO_PRICE_MONTHLY, PRICE_MONTHLY, type FoundingOffer } from "@/lib/saas/founding-offer";
+import { PRICE_MONTHLY } from "@/lib/saas/founding-offer";
 
 const LEAKS = [
   { problem: "Flights that never get billed", cost: "A busy day, a missed slip, and a $250 flight is gone for good.", fix: "Checking in a flight charges the student automatically at your aircraft and instructor rates." },
@@ -69,7 +69,7 @@ const CATEGORY_TEXT: Record<LandingWeather["flightCategory"], string> = {
 };
 
 
-export default function LandingPage({ founding = { available: true, spotsLeft: FOUNDING_LIMIT } }: { founding?: FoundingOffer }) {
+export default function LandingPage() {
   const [signInOpen, setSignInOpen] = useState(false);
   const signInRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -112,7 +112,7 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
             <div className="mt-7 flex flex-col items-center gap-3 lg:items-start">
               <Link href="/trial" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400"><span>Start my 30-day free trial</span><ArrowRight className="h-5 w-5" aria-hidden /></Link>
               <Link href="/demo" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl border border-line bg-panel px-8 py-3.5 text-sm font-bold text-ink hover:border-emerald-500">Click around a live demo school first</Link>
-              <p className="text-xs text-ink-2"><span className="font-bold text-vfr">$0 today</span> • {founding.available ? <><strong className="text-ink">${INTRO_PRICE_MONTHLY}/mo</strong> for {INTRO_MONTHS} months</> : <><strong className="text-ink">${PRICE_MONTHLY}/mo</strong> flat</>} • unlimited aircraft &amp; people • cancel anytime online</p>
+              <p className="text-xs text-ink-2"><span className="font-bold text-vfr">Free for 30 days</span> • then <strong className="text-ink">${PRICE_MONTHLY}/mo</strong> flat • unlimited aircraft &amp; people • cancel anytime online</p>
             </div>
             <ul className="mx-auto mt-6 grid max-w-md gap-2 text-left text-sm text-ink-2 sm:grid-cols-2 lg:mx-0">
               {["Automatic flight billing", "Lesson notes & checkride progress", "Endorsement & squawk locks", "Online card payments"].map((t) => (
@@ -306,17 +306,15 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
       <section id="pricing" className="border-b border-line py-14 sm:py-20">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <div className="text-center">
-            {founding.available && <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-vfr">Founding schools • {founding.spotsLeft} of {FOUNDING_LIMIT} spots left</span>}
             <h2 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">One flat price. Unlimited everything.</h2>
             <p className="mx-auto mt-2 max-w-xl text-sm text-ink-2">No per-airplane fees, no per-user fees, no setup fee, no contract.</p>
           </div>
           <div className="liquid-glass mt-8 rounded-3xl p-6 sm:p-8">
             <div className="text-center">
               <div className="flex items-baseline justify-center gap-2">
-                {founding.available && <span className="font-mono text-xl text-ink-3 line-through">${PRICE_MONTHLY}</span>}
-                <span className="text-6xl font-extrabold tracking-tight text-ink">{founding.available ? `$${INTRO_PRICE_MONTHLY}` : `$${PRICE_MONTHLY}`}</span><span className="text-ink-2">/month</span>
+                <span className="text-6xl font-extrabold tracking-tight text-ink">${PRICE_MONTHLY}</span><span className="text-ink-2">/month</span>
               </div>
-              <p className="mt-2 text-sm text-ink-2">{founding.available ? <>Founding-school price for your first <strong className="text-ink">{INTRO_MONTHS} months</strong>, then ${PRICE_MONTHLY}/month. Only for the first {FOUNDING_LIMIT} schools.</> : "Flat rate for your whole school."}</p>
+              <p className="mt-2 text-sm text-ink-2">Flat rate for your whole school, after a 30-day free trial.</p>
               <p className="mt-1 text-sm text-ink-3">If it catches one unbilled flight a month, it has paid for itself.</p>
             </div>
             <ul className="mx-auto mt-6 grid max-w-xl gap-2 text-sm text-ink-2 sm:grid-cols-2">
@@ -355,7 +353,7 @@ export default function LandingPage({ founding = { available: true, spotsLeft: F
           <h2 className="text-2xl font-extrabold text-ink sm:text-4xl">Spend your time flying, not chasing invoices.</h2>
           <p className="mx-auto mt-3 max-w-xl text-ink-2">Set it up this afternoon. Your next flight bills itself.</p>
           <Link href="/trial" className="mt-6 inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400"><span>Start my 30-day free trial</span><ArrowRight className="h-5 w-5" aria-hidden /></Link>
-          <p className="mt-2 text-xs text-ink-3">$0 today • {founding.available ? `$${INTRO_PRICE_MONTHLY}/mo for ${INTRO_MONTHS} months` : `$${PRICE_MONTHLY}/mo`} • cancel anytime online</p>
+          <p className="mt-2 text-xs text-ink-3">Free for 30 days • then ${PRICE_MONTHLY}/mo flat • cancel anytime online</p>
         </div>
       </section>
       <footer className="border-t border-line bg-panel/60 py-8 text-xs text-ink-3">

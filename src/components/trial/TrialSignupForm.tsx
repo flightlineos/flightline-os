@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
-import { INTRO_MONTHS, INTRO_PRICE_MONTHLY, PRICE_MONTHLY } from "@/lib/saas/founding-offer";
+import { PRICE_MONTHLY } from "@/lib/saas/founding-offer";
 
 const TIMEZONES = [
   { value: "America/New_York", label: "Eastern (ET)" },
@@ -15,7 +15,7 @@ const TIMEZONES = [
   { value: "Pacific/Honolulu", label: "Hawaii (HST)" },
 ];
 
-export default function TrialSignupForm({ intro = true }: { intro?: boolean }) {
+export default function TrialSignupForm() {
   const [schoolName, setSchoolName] = useState("");
   const [homeIcao, setHomeIcao] = useState("");
   const [timezone, setTimezone] = useState("America/Chicago");
@@ -57,7 +57,7 @@ export default function TrialSignupForm({ intro = true }: { intro?: boolean }) {
         </span>
         <h2 className="mt-3 text-xl font-bold text-ink">Set up your flight school in 2 minutes</h2>
         <p className="mt-1 text-sm text-ink-3">
-          Free for 30 days, then {intro ? <><span className="font-semibold text-ink">${INTRO_PRICE_MONTHLY}/mo</span> for your first {INTRO_MONTHS} months (${PRICE_MONTHLY}/mo flat rate after)</> : <span className="font-semibold text-ink">${PRICE_MONTHLY}/mo</span>}. Cancel anytime.
+          Free for 30 days, then <span className="font-semibold text-ink">${PRICE_MONTHLY}/mo</span> flat. We&apos;ll email you a week before your trial ends. Cancel anytime.
         </p>
       </div>
 
