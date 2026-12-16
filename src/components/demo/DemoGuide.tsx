@@ -78,7 +78,7 @@ export default function DemoGuide({ role, initial }: { role: Role; initial: Guid
       <div className="fixed bottom-3 left-3 z-40 flex flex-col items-start gap-2 print:hidden">
         {toast && <p role="status" className="flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 text-sm font-bold text-canvas shadow-lg"><CheckCircle2 className="h-4 w-4" aria-hidden /> {toast} · {count} of 5{next ? ` · Next: ${STEPS[next].title}` : ""}</p>}
         <button type="button" onClick={() => toggle(true)} className="flex min-h-[44px] items-center gap-2 rounded-full border border-amber-300/50 bg-canvas/95 px-4 text-sm font-bold text-ink shadow-xl backdrop-blur">
-          <Compass className="h-4 w-4 text-amber-300" aria-hidden /> {count === 5 ? "You've seen it all" : `Demo guide · ${count} of 5`}
+          <Compass className="h-4 w-4 text-amber-300" aria-hidden /> {count === 5 ? "Demo guide · 5 of 5" : `Demo guide · ${count} of 5`}
         </button>
       </div>
     );
@@ -89,7 +89,7 @@ export default function DemoGuide({ role, initial }: { role: Role; initial: Guid
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300"><Compass className="h-3.5 w-3.5" aria-hidden /> Demo guide</p>
-          <p className="mt-0.5 text-base font-extrabold text-ink">{count === 5 ? "You've seen the whole school" : "Try these 5 things"}</p>
+          <p className="mt-0.5 text-base font-extrabold text-ink">{count === 5 ? "That's the core of FlightLine" : "Try these 5 things"}</p>
         </div>
         <button type="button" onClick={() => toggle(false)} aria-label="Minimize the demo guide" className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-3 hover:bg-panel hover:text-ink"><ChevronDown className="h-5 w-5" aria-hidden /></button>
       </div>
@@ -97,7 +97,7 @@ export default function DemoGuide({ role, initial }: { role: Role; initial: Guid
 
       {count === 5 ? (
         <div className="mt-3">
-          <p className="flex items-start gap-2 text-sm text-ink-2"><PartyPopper className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" aria-hidden /> Billing, lesson notes, safety locks, and the student and instructor apps, all from one check-in. Your school can run like this starting today.</p>
+          <p className="flex items-start gap-2 text-sm text-ink-2"><PartyPopper className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" aria-hidden /> Automatic billing, lesson notes, safety locks, and the student and instructor apps. There's plenty more to explore, so keep clicking around, or start your trial and set up your own school.</p>
           <Link href="/trial" className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 text-base font-extrabold text-canvas hover:bg-emerald-400">Start my 30-day free trial <ArrowRight className="h-5 w-5" aria-hidden /></Link>
           <p className="mt-1.5 text-center text-xs text-ink-3">Free for 30 days. Cancel anytime online.</p>
         </div>
