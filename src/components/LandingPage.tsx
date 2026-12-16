@@ -24,7 +24,7 @@ const STEPS = [
 
 const FEATURE_GROUPS = [
   { title: "Get paid", icon: Wallet, items: ["Automatic charges at check-in (Hobbs or tach, wet or dry)", "Student accounts with live balances", "Online card payments to your own Stripe", "Itemized receipts by email", "Payments, credits and refunds tracked"] },
-  { title: "Run the day", icon: CalendarCheck, items: ["Dispatch board for every airplane and instructor", "Students book their own flights", "Live METAR/TAF weather and radar", "Weather holds in one tap", "Flights show up in Google, Apple or Outlook Calendar", "Instructors block time from their other calendars", "Add it to any phone's home screen, no app store"] },
+  { title: "Run the day", icon: CalendarCheck, items: ["Dispatch board for every airplane and instructor", "Students book their own flights", "Live METAR/TAF weather and radar", "Weather holds in one tap", "Flights show up in Google, Apple or Outlook Calendar", "Instructors block time from their other calendars", "Phone app for students and instructors, with notifications"] },
   { title: "Train better", icon: GraduationCap, items: ["Lesson notes sent to the student after every flight", "\"Last time\" notes before every lesson", "Checkride progress on every student's phone", "Prior hours count for transfer students", "Flight log download for the student's logbook", "Stalled students flagged before they quit"] },
   { title: "Stay safe & legal", icon: Wrench, items: ["Squawks logged from the ramp, with photos", "Grounding squawks block dispatch", "Solo endorsement and medical expirations tracked", "Solo flights blocked when either has expired", "100-hour and annual countdowns"] },
   { title: "Fewer questions", icon: Mail, items: ["Booking, change and cancel emails with calendar invites", "Day-before flight reminders", "Phone notifications for bookings and weather holds", "Self-serve password reset", "Roles for admins, dispatchers, CFIs and students"] },
@@ -38,7 +38,6 @@ const FIT_YES = [
 ];
 const FIT_NO = [
   "Need Part 141 syllabus tracking and stage-check records",
-  "Need a native app from the App Store (FlightLine runs in the phone's browser)",
 ];
 
 const INCLUDED = [
@@ -50,9 +49,9 @@ const FAQ = [
   { q: "How long does setup take?", a: "Most schools are running the same afternoon. Import your students and airplanes from a spreadsheet, set an hourly rate for each, and you're ready. Or send us your lists in any format, even an export from your old software, and we'll set it up for you." },
   { q: "Is there a contract?", a: "No. It's month to month. Admins can update the card, see invoices or cancel online from the Billing page at any time." },
   { q: "Where does the students' money go?", a: "Straight to your own Stripe account, then to your bank. FlightLine never holds your money. Stripe's standard card processing fees apply." },
-  { q: "Do my students need to download an app?", a: "No app store needed. FlightLine works in any phone or computer browser, and students can add it to their home screen in one tap to use it like an app, with notifications for bookings, weather holds and reminders." },
+  { q: "Is there a phone app?", a: "Yes. Students and instructors add FlightLine to their phone's home screen in one tap. It opens full screen with its own icon and sends notifications for bookings, weather holds and reminders. It works on computers too." },
   { q: "Does it keep training records?", a: "Every flight can have lesson notes: what was covered, what to work on, and what's next. They go to the student and show up on their next flight. Each student's hours count toward the Private Pilot requirements automatically, and they can download their flight log. FlightLine also tracks endorsements and medicals with their expiration dates. The endorsement signed in the student's logbook is still the official one, and FlightLine isn't built for Part 141 stage-check records." },
-  { q: "Will my instructors and students actually use it?", a: "They don't have to install anything or learn much. Everyone gets a welcome email with their sign-in, and it works in any phone's browser. Students use it because it's where their lesson notes, progress and bill are. Instructors use it because it tells them what happened last time and their notes take 30 seconds." },
+  { q: "Will my instructors and students actually use it?", a: "They don't have to install anything or learn much. Everyone gets a welcome email with their sign-in, and it works on any phone or computer. Students use it because it's where their lesson notes, progress and bill are. Instructors use it because it tells them what happened last time and their notes take 30 seconds." },
   { q: "How is this different from a scheduling app?", a: "Most scheduling apps are built around the calendar. FlightLine is built around what happens after a flight lands: the bill, the receipt, the payment, the maintenance hours and the lesson notes all come from one check-in. No separate billing spreadsheet, maintenance log or training binder to keep in sync." },
   { q: "Can students still pay at the front desk?", a: "Yes. Record cash, check or card payments in a couple of taps, and they show on the student's account and balance right away." },
   { q: "What if I have more airplanes later?", a: "Adding airplanes doesn't change your price. Unlimited aircraft, instructors and students are included." },
