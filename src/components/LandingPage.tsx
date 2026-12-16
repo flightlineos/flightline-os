@@ -24,7 +24,8 @@ const STEPS = [
 
 const FEATURE_GROUPS = [
   { title: "Get paid", icon: Wallet, items: ["Automatic charges at check-in (Hobbs or tach, wet or dry)", "Student accounts with live balances", "Online card payments to your own Stripe", "Itemized receipts by email", "Payments, credits and refunds tracked"] },
-  { title: "Run the day", icon: CalendarCheck, items: ["Dispatch board for every airplane and instructor", "Students book their own flights", "Live METAR/TAF weather and radar", "Weather holds in one tap", "Lesson notes sent to the student after every flight", "Checkride progress on every student's phone", "Add it to any phone's home screen, no app store"] },
+  { title: "Run the day", icon: CalendarCheck, items: ["Dispatch board for every airplane and instructor", "Students book their own flights", "Live METAR/TAF weather and radar", "Weather holds in one tap", "Add it to any phone's home screen, no app store"] },
+  { title: "Train better", icon: GraduationCap, items: ["Lesson notes sent to the student after every flight", "\"Last time\" notes before every lesson", "Checkride progress on every student's phone", "Prior hours count for transfer students", "Flight log download for the student's logbook", "Stalled students flagged before they quit"] },
   { title: "Stay safe & legal", icon: Wrench, items: ["Squawks logged from the ramp, with photos", "Grounding squawks block dispatch", "Solo endorsement and medical expirations tracked", "Solo flights blocked when either has expired", "100-hour and annual countdowns"] },
   { title: "Fewer questions", icon: Mail, items: ["Booking, change and cancel emails with calendar invites", "Day-before flight reminders", "Phone notifications for bookings and weather holds", "Self-serve password reset", "Roles for admins, dispatchers, CFIs and students"] },
 ];
@@ -51,6 +52,8 @@ const FAQ = [
   { q: "Where does the students' money go?", a: "Straight to your own Stripe account, then to your bank. FlightLine never holds your money. Stripe's standard card processing fees apply." },
   { q: "Do my students need to download an app?", a: "No app store needed. FlightLine works in any phone or computer browser, and students can add it to their home screen in one tap to use it like an app, with notifications for bookings, weather holds and reminders." },
   { q: "Does it keep training records?", a: "Every flight can have lesson notes: what was covered, what to work on, and what's next. They go to the student and show up on their next flight. Each student's hours count toward the Private Pilot requirements automatically, and they can download their flight log. FlightLine also tracks endorsements and medicals with their expiration dates. The endorsement signed in the student's logbook is still the official one, and FlightLine isn't built for Part 141 stage-check records." },
+  { q: "Will my instructors and students actually use it?", a: "They don't have to install anything or learn much. Everyone gets a welcome email with their sign-in, and it works in any phone's browser. Students use it because it's where their lesson notes, progress and bill are. Instructors use it because it tells them what happened last time and their notes take 30 seconds." },
+  { q: "How is this different from a scheduling app?", a: "Most scheduling apps are built around the calendar. FlightLine is built around what happens after a flight lands: the bill, the receipt, the payment, the maintenance hours and the lesson notes all come from one check-in. No separate billing spreadsheet, maintenance log or training binder to keep in sync." },
   { q: "Can students still pay at the front desk?", a: "Yes. Record cash, check or card payments in a couple of taps, and they show on the student's account and balance right away." },
   { q: "What if I have more airplanes later?", a: "Adding airplanes doesn't change your price. Unlimited aircraft, instructors and students are included." },
   { q: "Is our data safe and private?", a: "Every school's data is kept separate and checked by automated tests, connections are encrypted, and passwords are never stored in readable form. Card numbers never touch FlightLine; Stripe handles them." },
@@ -187,7 +190,18 @@ export default function LandingPage() {
 
       <section aria-labelledby="teach" className="border-b border-line py-14 sm:py-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <h2 id="teach" className="text-center text-2xl font-extrabold text-ink sm:text-4xl">Built for the way instructors actually teach</h2>
+          <h2 id="teach" className="text-center text-2xl font-extrabold text-ink sm:text-4xl">Your instructors and students will love it too</h2>
+          <div className="mx-auto mt-6 grid max-w-4xl gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-sky-400/30 bg-sky-400/[0.05] p-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-sky-300">Instructors</p>
+              <p className="mt-1 text-sm text-ink-2">Walk into every lesson knowing exactly what happened last time, and finish the lesson notes in 30 seconds from their phone.</p>
+            </div>
+            <div className="rounded-2xl border border-emerald-400/30 bg-emerald-400/[0.05] p-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">Students</p>
+              <p className="mt-1 text-sm text-ink-2">Book, pay, and see their lesson notes and checkride progress from their phone, so they always know what&apos;s next and what they&apos;re paying for.</p>
+            </div>
+          </div>
+          <p className="mx-auto mt-4 max-w-2xl text-center text-base font-semibold text-ink">Happy students keep flying. Happy instructors stay.</p>
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             <div className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
               <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-300"><NotebookPen className="h-4 w-4" aria-hidden /> Lesson notes</p>
@@ -253,7 +267,7 @@ export default function LandingPage() {
       <section aria-labelledby="features" className="border-b border-line py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <h2 id="features" className="text-center text-2xl font-extrabold text-ink sm:text-4xl">Everything in one place, one price</h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {FEATURE_GROUPS.map((g) => (
               <div key={g.title} className="rounded-2xl border border-line bg-panel p-5">
                 <p className="flex items-center gap-2 font-bold text-ink"><g.icon className="h-5 w-5 text-emerald-400" aria-hidden />{g.title}</p>

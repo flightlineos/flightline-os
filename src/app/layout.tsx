@@ -4,7 +4,7 @@ import RegisterServiceWorker from "@/components/push/RegisterServiceWorker";
 
 export const metadata: Metadata = {
   title: "FlightLine OS",
-  description: "Aviation dispatch and flight-line management",
+  description: "Put your flight school on autopilot. Scheduling, billing, payments, maintenance and training records in one app for flight schools and flying clubs.",
   // Home-screen app on iPhone: full screen, its own name (icon: app/apple-icon.png).
   appleWebApp: { capable: true, title: "FlightLine", statusBarStyle: "black" },
 };
