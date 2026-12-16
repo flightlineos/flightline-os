@@ -68,6 +68,7 @@ export async function reportSquawk(input: unknown): Promise<ActionResult<{ squaw
     });
     if (error || !data) {
       const m = mapDbError(error);
+      if (m.code === "DB_ERROR") console.error("[squawk] report failed", error?.message);
       return fail(m.code, m.message);
     }
     const r = data as { squawk_id: string; aircraft_status: string; grounded_reason: string | null };
