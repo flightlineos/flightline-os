@@ -281,17 +281,33 @@ export default function LandingPage() {
 
       <section aria-labelledby="founder" className="border-b border-line py-14 sm:py-20">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
-          <div className="liquid-glass rounded-3xl p-6 sm:p-8">
+          <div className="liquid-glass rounded-3xl p-6 sm:p-10">
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-400">From the founder</p>
-            <h2 id="founder" className="mt-2 text-2xl font-extrabold text-ink sm:text-3xl">Do it on paper. Then type it in again.</h2>
-            <div className="mt-4 space-y-3 text-ink-2">
-              <p>When I started flight training, I noticed a lot of the work at the school got done twice. Flights were scheduled in one place and billed in another. Squawks went on a clipboard and got typed up later. Students texted the front desk to ask what they owed, and someone had to go look it up.</p>
-              <p>The school wasn&apos;t disorganized. It was stuck in the paper-then-computer shuffle, and every time something gets copied from one place to another, a charge gets missed or an airplane gets double-booked.</p>
-              <p>So I built FlightLine around one idea: <strong className="text-ink">enter it once.</strong> Put the Hobbs in, and the bill, the receipt, the 100-hour countdown and the student&apos;s balance take care of themselves. Write up a grounding squawk, and the airplane is grounded on the board until it&apos;s fixed.</p>
-              <p>It isn&apos;t built for 50-airplane academies, and it isn&apos;t priced per airplane. It&apos;s for the school where the owner still answers the phone.</p>
-              <p>If something doesn&apos;t work the way your school works, tell me. I read every message.</p>
+            <h2 id="founder" className="mt-2 text-2xl font-extrabold text-ink sm:text-4xl">I built the software I wished my flight school had</h2>
+            <div className="mt-6 space-y-4 text-base leading-relaxed text-ink-2 sm:text-lg">
+              <p>When I started flight training, I fell for the flying fast. The first time the wheels left the runway, I was hooked.</p>
+              <p>But the more lessons I took, the more I noticed something that had nothing to do with the airplane. As a customer, the experience around the flying felt stuck in another decade.</p>
+              <p>It started at the beginning of every lesson. I&apos;d sit down, and my instructor would ask the same question: <em className="text-ink">&ldquo;So&hellip; what did we do last time?&rdquo;</em></p>
+              <p>And honestly? I wasn&apos;t always sure either. Whatever my instructor told me to work on, I had to carry around in my head until the next lesson. Sometimes that was a week later. You can guess how well that went.</p>
+              <p>I&apos;d look at my logbook and wonder how close I really was to my checkride. I was putting in the hours and writing the checks, but I couldn&apos;t have told you what I&apos;d finished and what was still left. That&apos;s an uneasy feeling when you&apos;re spending this much on something you care about.</p>
+              <p>Then came the end of every flight. Card out. Pay. A receipt that barely told me what I&apos;d paid for. If I wanted to know my balance, someone had to stop what they were doing and look it up.</p>
+              <p>Booking was its own adventure. I&apos;d schedule a lesson with my instructor weeks ahead, forget to add an airplane, and show up to find none available. The software let me do it because it was old and buggy, and it couldn&apos;t keep the pieces together. Other days I&apos;d drive all the way out only to learn the lesson was off for weather or the airplane was down for maintenance. And every time I booked, I had to add the flight to my Google Calendar by hand, then fix it again whenever anything changed.</p>
+              <p>None of this was the school&apos;s fault. The instructors were great. The airplanes were great. The people behind the counter were working hard to hold it all together.</p>
+              <p className="text-xl font-extrabold text-ink sm:text-2xl">That&apos;s when it clicked: the problem wasn&apos;t the people. It was the tools they&apos;d been given.</p>
+              <p>Every one of those frustrations came from the same place. Information lived in too many spots, and nothing talked to anything else. The schedule didn&apos;t know about the airplanes. The bill didn&apos;t know what happened in the lesson. The student didn&apos;t know anything until someone told them.</p>
+              <p>So I asked a simple question: <em className="text-ink">what if one check-in could take care of all of it?</em></p>
+              <p className="font-semibold text-ink">That question became FlightLine.</p>
+              <p>Now, when a flight is checked in, everything else updates on its own. The student is billed automatically, with an itemized receipt showing airplane time and instructor time, line by line. Their balance is on their phone anytime. The instructor&apos;s notes on what was covered, what to work on and what&apos;s next go straight to the student, so there&apos;s nothing to memorize. Their progress toward the checkride updates requirement by requirement after every flight.</p>
+              <p>The next time they fly, whoever is teaching sees exactly where they left off before they even walk out to the airplane. No more &ldquo;what did we do last time?&rdquo;</p>
+              <p>You can&apos;t book a lesson without an airplane, and an airplane can&apos;t be double-booked. If the weather turns or an airplane is grounded, everyone finds out on their phone before they leave home. And every lesson lands in Google Calendar, Apple Calendar or Outlook on its own, and updates itself when anything changes. Nobody types anything in twice.</p>
+              <p>Picture what that does to a flight school.</p>
+              <p>Students show up prepared, knowing exactly what&apos;s next and why they&apos;re paying for it. Instructors spend the first ten minutes of a lesson teaching instead of piecing together the last one. And owners stop staying late to fix what the old software got wrong.</p>
+              <p>Students who feel that kind of progress keep flying. Instructors who feel organized stay. And a school that runs like that grows.</p>
+              <p>That&apos;s the flight school I wanted to train at.</p>
+              <p className="text-xl font-extrabold text-ink sm:text-2xl">Now yours can be that school.</p>
             </div>
-            <p className="mt-4 font-semibold text-ink">Founder, FlightLine</p>
+            <p className="mt-6 font-bold text-ink">Andrew Blexrud</p>
+            <p className="text-sm text-ink-3">Founder, FlightLine</p>
           </div>
         </div>
       </section>
