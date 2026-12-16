@@ -107,8 +107,8 @@ export default function LandingPage() {
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_1fr]">
           <div className="text-center lg:text-left">
             <div className="liquid-glass-pill mb-5 inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-sky-400"><Sparkles className="h-3.5 w-3.5" aria-hidden /><span>For flight schools &amp; flying clubs</span></div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">Enter the Hobbs once. Everything else updates itself.</h1>
-            <p className="mx-auto mt-5 max-w-xl text-base text-ink-2 sm:text-lg lg:mx-0">When the instructor checks in a flight, FlightLine bills the student and emails the receipt, updates the airplane&apos;s hours and maintenance countdowns, sends the lesson notes, and moves the student closer to their checkride. Students book and pay from their phones. Grounded airplanes and expired solo endorsements can&apos;t be dispatched.</p>
+            <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">Put your flight school on autopilot.</h1>
+            <p className="mx-auto mt-5 max-w-xl text-base text-ink-2 sm:text-lg lg:mx-0">Scheduling, billing, payments, maintenance and training records in one app, all kept up to date every time a flight is checked in.</p>
             <div className="mt-7 flex flex-col items-center gap-3 lg:items-start">
               <Link href="/trial" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400"><span>Start my 30-day free trial</span><ArrowRight className="h-5 w-5" aria-hidden /></Link>
               <Link href="/demo" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl border border-line bg-panel px-8 py-3.5 text-sm font-bold text-ink hover:border-emerald-500">Click around a live demo school first</Link>
@@ -350,7 +350,7 @@ export default function LandingPage() {
 
       <section className="py-14 sm:py-20">
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-          <h2 className="text-2xl font-extrabold text-ink sm:text-4xl">Spend your time flying, not chasing invoices.</h2>
+          <h2 className="text-2xl font-extrabold text-ink sm:text-4xl">Spend your time growing your school, not chasing paperwork.</h2>
           <p className="mx-auto mt-3 max-w-xl text-ink-2">Set it up this afternoon. Your next flight bills itself.</p>
           <Link href="/trial" className="mt-6 inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400"><span>Start my 30-day free trial</span><ArrowRight className="h-5 w-5" aria-hidden /></Link>
           <p className="mt-2 text-xs text-ink-3">Free for 30 days • then ${PRICE_MONTHLY}/mo flat • cancel anytime online</p>
