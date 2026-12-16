@@ -13,6 +13,7 @@ import { mapDbError } from "./errors";
 import { DEMO_OFF, isDemoTenant } from "@/lib/demo/tenant";
 import { BookInput, CancelInput, CheckInInput, HoldInput, UpdateInput, WebhookUrlInput } from "./schemas";
 import { soloCheckFor } from "@/lib/training/load";
+import { cfiBusyDuring } from "@/lib/calendar/sync";
 
 export type { ActionResult, Fail } from "@/lib/actions/common";
 
@@ -71,6 +72,10 @@ export async function bookFlight(input: unknown): Promise<ActionResult<{ reserva
       const block = await soloBlock(locationId, studentId, v.startTime);
       if (block) return fail("SOLO_NOT_CURRENT", block);
     }
+    // Students can't book an instructor over time their outside calendar shows as busy (staff still can).
+    if (session.appRole === "student" && v.cfiId && (await cfiBusyDuring(locationId, v.cfiId, v.startTime, v.endTime))) {
+      return fail("CFI_BUSY", "Your instructor isn't available for part of that time. Pick another time or instructor.");
+    }
 
     const { data, error } = await supabase
       .from("reservations")
@@ -128,6 +133,14 @@ export async function updateFlight(input: unknown): Promise<ActionResult<{ reser
       if (r?.flight_type === "solo") {
         const block = await soloBlock(locationId, r.student_id, v.startTime);
         if (block) return fail("SOLO_NOT_CURRENT", block);
+      }
+    }
+    if (session.appRole === "student" && (v.startTime !== undefined || v.endTime !== undefined || v.cfiId)) {
+      const cur = await supabase.from("reservations").select("cfi_id, start_time, end_time").eq("id", v.reservationId).eq("ghl_location_id", locationId).maybeSingle();
+      const r = cur.data as { cfi_id: string | null; start_time: string; end_time: string } | null;
+      const cfi = v.cfiId !== undefined ? v.cfiId : r?.cfi_id;
+      if (r && cfi && (await cfiBusyDuring(locationId, cfi, v.startTime ?? r.start_time, v.endTime ?? r.end_time))) {
+        return fail("CFI_BUSY", "Your instructor isn't available for part of that time. Pick another time or instructor.");
       }
     }
 

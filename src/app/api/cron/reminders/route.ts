@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
 import { sendDayAheadReminders } from "@/lib/email/flights";
 import { sendTrialEndingReminders } from "@/lib/email/trial";
+import { refreshStaleBusy } from "@/lib/calendar/sync";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,7 +23,9 @@ async function run(req: NextRequest) {
   const result = await sendDayAheadReminders();
   // Also: "your free trial ends in a week" to schools about to be charged.
   const trials = await sendTrialEndingReminders().catch((e) => { console.error("[cron] trial reminders failed", e); return { schools: 0, emails: 0 }; });
-  return NextResponse.json({ ok: true, ...result, trials }, { headers: { "Cache-Control": "no-store" } });
+  // And: re-read instructors' linked outside calendars (the board also refreshes them hourly while in use).
+  const calendars = await refreshStaleBusy({ maxAgeMin: 180, limit: 100, deadlineMs: Date.now() + 25_000 });
+  return NextResponse.json({ ok: true, ...result, trials, calendars }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export const GET = run;

@@ -51,6 +51,11 @@ export default function PrivacyPage() {
         <p>
           When a school turns on online payments, students pay through Stripe-hosted pages on the school&apos;s own Stripe account. If a student turns on auto-pay, Stripe stores the card. We keep only Stripe&apos;s reference IDs and a label such as &quot;Visa ••4242&quot; so we can show which card is on file and charge it after a flight.
         </p>
+        <h3>Calendar links</h3>
+        <ul>
+          <li>Each instructor and student can get a private calendar link that shows their flights in Google, Apple or Outlook Calendar. Anyone who has the link can see those flights, so keep it private; you can turn it off and get a new one from your Profile at any time.</li>
+          <li>If an instructor links an outside calendar, we read it regularly and keep only the times they&apos;re busy, so students can&apos;t book them then. We don&apos;t keep event names, locations, attendees or notes. Unlinking it deletes those busy times.</li>
+        </ul>
         <h3>When you try the demo</h3>
         <ul>
           <li>Your first name and email address, so we can follow up about FlightLine. The demo school itself holds made-up data and is deleted after a day.</li>

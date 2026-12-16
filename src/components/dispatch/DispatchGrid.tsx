@@ -140,6 +140,12 @@ export default function DispatchGrid({ data, selectedId, gridHeight = "split", o
                 onSlot({ kind: c.kind, id: c.id, startMs: offsetToMs(e.clientY - rect.top, data.gridStartMs, GRID.pxPerHour) });
               }}
             >
+              {c.busy.map((g, j) => (
+                <div key={`busy:${j}`} aria-hidden title="Busy on their other calendar" style={{ top: g.top, height: g.height }}
+                  className="pointer-events-none absolute inset-x-1 overflow-hidden rounded-lg border border-dashed border-ink-3/50 bg-[repeating-linear-gradient(135deg,rgb(148_163_184/0.14)_0,rgb(148_163_184/0.14)_6px,transparent_6px,transparent_12px)] px-1.5 py-1 text-[11px] font-semibold text-ink-3">
+                  Busy
+                </div>
+              ))}
               {c.blocks.map((b) => (
                 <BlockButton key={`${c.key}:${b.reservation.id}`} block={b} column={c} data={data} selected={selectedId === b.reservation.id} hidden={hiddenIds?.has(b.reservation.id)} onSelect={onSelect} />
               ))}

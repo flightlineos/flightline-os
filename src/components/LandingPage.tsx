@@ -24,7 +24,7 @@ const STEPS = [
 
 const FEATURE_GROUPS = [
   { title: "Get paid", icon: Wallet, items: ["Automatic charges at check-in (Hobbs or tach, wet or dry)", "Student accounts with live balances", "Online card payments to your own Stripe", "Itemized receipts by email", "Payments, credits and refunds tracked"] },
-  { title: "Run the day", icon: CalendarCheck, items: ["Dispatch board for every airplane and instructor", "Students book their own flights", "Live METAR/TAF weather and radar", "Weather holds in one tap", "Add it to any phone's home screen, no app store"] },
+  { title: "Run the day", icon: CalendarCheck, items: ["Dispatch board for every airplane and instructor", "Students book their own flights", "Live METAR/TAF weather and radar", "Weather holds in one tap", "Flights show up in Google, Apple or Outlook Calendar", "Instructors block time from their other calendars", "Add it to any phone's home screen, no app store"] },
   { title: "Train better", icon: GraduationCap, items: ["Lesson notes sent to the student after every flight", "\"Last time\" notes before every lesson", "Checkride progress on every student's phone", "Prior hours count for transfer students", "Flight log download for the student's logbook", "Stalled students flagged before they quit"] },
   { title: "Stay safe & legal", icon: Wrench, items: ["Squawks logged from the ramp, with photos", "Grounding squawks block dispatch", "Solo endorsement and medical expirations tracked", "Solo flights blocked when either has expired", "100-hour and annual countdowns"] },
   { title: "Fewer questions", icon: Mail, items: ["Booking, change and cancel emails with calendar invites", "Day-before flight reminders", "Phone notifications for bookings and weather holds", "Self-serve password reset", "Roles for admins, dispatchers, CFIs and students"] },
@@ -194,7 +194,7 @@ export default function LandingPage() {
           <div className="mx-auto mt-6 grid max-w-4xl gap-3 sm:grid-cols-2">
             <div className="rounded-2xl border border-sky-400/30 bg-sky-400/[0.05] p-4">
               <p className="text-xs font-bold uppercase tracking-wider text-sky-300">Instructors</p>
-              <p className="mt-1 text-sm text-ink-2">Walk into every lesson knowing exactly what happened last time, and finish the lesson notes in 30 seconds from their phone.</p>
+              <p className="mt-1 text-sm text-ink-2">Walk into every lesson knowing exactly what happened last time, finish the lesson notes in 30 seconds from their phone, and see every lesson in the calendar they already use.</p>
             </div>
             <div className="rounded-2xl border border-emerald-400/30 bg-emerald-400/[0.05] p-4">
               <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">Students</p>

@@ -59,6 +59,8 @@ export type Column = {
   unavailable: boolean;
   unavailableReason: string | null;
   blocks: Block[];
+  /** Instructor columns: busy on their outside calendar (drawn behind bookings). */
+  busy: BlockGeometry[];
 };
 
 function maintenanceSummary(a: AircraftLite): string | null {
@@ -83,7 +85,7 @@ function maintenanceSummary(a: AircraftLite): string | null {
  * One column per aircraft, then one per instructor. A dual flight appears in BOTH its aircraft and its
  * instructor column. Inactive instructors only get a column when they still have a reservation in view.
  */
-export function buildColumns(d: Pick<DispatchData, "aircraft" | "cfis" | "reservations" | "gridStartMs" | "gridEndMs">): Column[] {
+export function buildColumns(d: Pick<DispatchData, "aircraft" | "cfis" | "reservations" | "gridStartMs" | "gridEndMs" | "cfiBusy">): Column[] {
   const blocksFor = (match: (r: ReservationLite) => boolean): Block[] =>
     d.reservations
       .filter(match)
@@ -97,7 +99,7 @@ export function buildColumns(d: Pick<DispatchData, "aircraft" | "cfis" | "reserv
       key: `ac:${a.id}`, kind: "aircraft", id: a.id, label: a.tail,
       sublabel: a.status !== "available" ? (a.status === "grounded" ? "Grounded" : "Maintenance") : [a.makeModel, maintenanceSummary(a)].filter(Boolean).join(" · ") || null,
       unavailable: a.status !== "available", unavailableReason: a.status !== "available" ? a.groundedReason ?? a.status : null,
-      blocks: blocksFor((r) => r.aircraftId === a.id),
+      blocks: blocksFor((r) => r.aircraftId === a.id), busy: [],
     }));
 
   const withRes = new Set(d.reservations.map((r) => r.cfiId).filter((x): x is string => !!x));
@@ -107,6 +109,7 @@ export function buildColumns(d: Pick<DispatchData, "aircraft" | "cfis" | "reserv
     .map((c) => ({
       key: `cfi:${c.id}`, kind: "cfi", id: c.id, label: c.name, sublabel: c.active ? null : "Inactive",
       unavailable: false, unavailableReason: null, blocks: blocksFor((r) => r.cfiId === c.id),
+      busy: (d.cfiBusy?.[c.id] ?? []).map((b) => blockGeometry(b.startMs, b.endMs, d.gridStartMs, d.gridEndMs)).filter((g): g is BlockGeometry => g !== null),
     }));
 
   return [...aircraft, ...cfis];

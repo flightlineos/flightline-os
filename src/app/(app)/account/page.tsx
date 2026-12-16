@@ -6,6 +6,8 @@ import { updateMyDetails } from "./actions";
 import { formatPhone } from "@/lib/people/contact";
 import NotificationsSetup from "@/components/push/NotificationsSetup";
 import { isDemoTenant } from "@/lib/demo/tenant";
+import CalendarCard from "@/components/account/CalendarCard";
+import { loadMyCalendar } from "@/lib/calendar/load";
 
 export const dynamic = "force-dynamic";
 
@@ -15,9 +17,10 @@ const ROLE: Record<string, string> = { admin: "Admin", dispatcher: "Dispatcher",
 export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ error?: string; done?: string; saved?: string; detailsError?: string }> }) {
   const session = await requirePageSession("/account");
   const { error, done, saved, detailsError } = await searchParams;
-  const [member, org] = await Promise.all([
+  const [member, org, cal] = await Promise.all([
     session.memberId ? getMemberById(session.memberId).catch(() => null) : null,
     getOrganizationByTenantKey(session.locationId).catch(() => null),
+    loadMyCalendar(session.locationId, session.userId).catch((e) => { console.error("[account] calendar read failed", e); return null; }),
   ]);
   const rows: [string, string | undefined][] = [
     ["Email", member?.email ?? session.email],
@@ -55,6 +58,8 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         </dl>
         <p className="mt-2 text-xs text-ink-3">{session.appRole === "admin" ? "Change anyone's email, including your own, on the People page." : "Need a different email? Ask your school to update it."}</p>
       </section>
+
+      {cal && <CalendarCard cal={cal} />}
 
       {!isDemoTenant(session.locationId) && (
         <section id="notifications" aria-label="Notifications" className="scroll-mt-16 rounded-2xl border border-line bg-panel p-4">

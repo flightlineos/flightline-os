@@ -80,4 +80,6 @@ export type DispatchData = {
   cfis: PersonLite[];
   students: PersonLite[];
   reservations: ReservationLite[];
+  /** Instructor id → busy times from their linked outside calendar (no details). */
+  cfiBusy?: Record<string, { startMs: number; endMs: number }[]>;
 };

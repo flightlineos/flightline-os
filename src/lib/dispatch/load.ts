@@ -6,6 +6,8 @@ import { soloChecksForFlights } from "@/lib/training/load";
 import { debriefsForBoard } from "@/lib/training/debrief-load";
 import { loadFlightTimes } from "@/lib/training/progress-load";
 import type { AircraftLite, AirportLite, DispatchData, PersonLite, ReservationLite } from "./types";
+import { after } from "next/server";
+import { loadBusy, refreshStaleBusy } from "@/lib/calendar/sync";
 
 type Row = Record<string, unknown>;
 
@@ -108,11 +110,15 @@ export async function loadDispatchData(
 
   const solos = reservations.filter((r) => r.flightType === "solo" && r.status === "booked");
   const flownIds = reservations.filter((r) => r.status === "checked_in" && r.aircraftId).map((r) => r.id);
-  const [checks, notes, times] = await Promise.all([
+  const cfiIds = people.filter((p) => p.role === "cfi").map((p) => String(p.id));
+  const [checks, notes, times, cfiBusy] = await Promise.all([
     soloChecksForFlights(locationId, timezone, solos),
     debriefsForBoard(locationId, reservations.map((r) => ({ id: r.id, studentId: r.studentId, status: r.status, date: todayInTz(timezone, r.startMs) }))),
     loadFlightTimes(locationId, flownIds).catch((e) => { console.error("[training] flight times read failed", e); return {} as Record<string, never>; }),
+    loadBusy(locationId, cfiIds, startMs, endMs),
   ]);
+  // Re-read instructors' outside calendars that are over an hour old, after this page is sent.
+  try { after(() => refreshStaleBusy({ locationId, maxAgeMin: 60, limit: 5 })); } catch {}
   for (const r of reservations) {
     r.debrief = notes.own[r.id] ?? null;
     r.lastLesson = notes.last[r.id] ?? null;
@@ -129,5 +135,6 @@ export async function loadDispatchData(
     cfis: people.filter((p) => p.role === "cfi").map(toInstructor),
     students: people.filter((p) => p.role === "student").map(toPerson),
     reservations,
+    cfiBusy,
   };
 }
