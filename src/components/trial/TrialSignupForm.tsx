@@ -55,8 +55,9 @@ export default function TrialSignupForm() {
         <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
           <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> 30-Day Free Trial - No Per-Aircraft Fees
         </span>
-        <h2 className="mt-3 text-xl font-bold text-ink">Set up your flight school in 2 minutes</h2>
-        <p className="mt-1 text-sm text-ink-3">
+        <h2 className="mt-3 text-xl font-bold text-ink">Create your school account</h2>
+        <p className="mt-1 text-sm text-ink-3">Then add your airplanes, people and rates. Or send us your lists in any format and we&apos;ll set it up for you.</p>
+        <p className="mt-2 text-sm text-ink-3">
           Free for 30 days, then <span className="font-semibold text-ink">${PRICE_MONTHLY}/mo</span> flat. We&apos;ll email you a week before your trial ends. Cancel anytime.
         </p>
       </div>

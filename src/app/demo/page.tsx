@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, CalendarCheck, CreditCard, Plane, Smartphone, Wrench } from "lucide-react";
+import { AlertTriangle, CreditCard, NotebookPen, Plane, Smartphone, Wrench } from "lucide-react";
 import DemoStartForm from "@/components/demo/DemoStartForm";
 import VisitTracker from "@/components/VisitTracker";
 
@@ -19,10 +19,10 @@ const ERRORS: Record<string, string> = {
 };
 
 const TOUR = [
-  { icon: CalendarCheck, title: "Today's dispatch board", text: "Every airplane and instructor, with live weather for the field." },
   { icon: CreditCard, title: "Check-in that bills itself", text: "Enter Hobbs, and the student's bill is done: airplane, instructor and balance." },
-  { icon: Wrench, title: "Maintenance that warns you", text: "100-hour and annual countdowns, squawks, and grounding." },
-  { icon: Smartphone, title: "The student's phone view", text: "Switch to Student at the top to see booking, balances and paying online." },
+  { icon: NotebookPen, title: "Lesson notes in 30 seconds", text: "Tap what was covered, add what to work on next, and the student has it right away." },
+  { icon: Wrench, title: "Ground an airplane", text: "Report a grounding squawk and watch the airplane lock on the dispatch board." },
+  { icon: Smartphone, title: "The student's phone", text: "See booking, lesson notes, checkride progress and paying by card, the way students do." },
 ];
 
 export default async function DemoPage({ searchParams }: { searchParams: Promise<{ error?: string; first?: string; email?: string }> }) {
@@ -37,10 +37,10 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
         </div>
       </header>
       <div className="mx-auto max-w-3xl px-4 py-12 text-center md:py-16">
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">See FlightLine run a real flight school</h1>
+        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">See FlightLine run a busy Part 61 flight school</h1>
         <p className="mx-auto mt-3 max-w-xl text-ink-2">
           We&apos;ll build you a private copy of Cedar Ridge Aviation: 4 airplanes, 3 instructors, 9 students, and a week of flights.
-          Book, check in, bill, ground an airplane. Nothing is emailed or charged, and it&apos;s deleted after a day.
+          A short guide walks you through the 5 things worth trying. Nothing is emailed or charged, and it&apos;s deleted after a day.
         </p>
         {error && ERRORS[error] && (
           <p role="alert" className="mx-auto mt-6 flex max-w-md items-start gap-2 rounded-lg bg-amber-500/15 p-3 text-left text-sm text-amber-100"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {ERRORS[error]}</p>

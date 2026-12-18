@@ -25,7 +25,7 @@ export const TOPICS: Topic[] = [
     nav: "Scheduling",
     eyebrow: "Flight school scheduling software",
     h1: "Scheduling that keeps your airplanes flying and your phone quiet.",
-    intro: "FlightLine puts every airplane and instructor on one dispatch board, lets students book their own flights, and sends the confirmations and reminders for you. And when a flight lands, the same check-in bills it, logs the maintenance hours and starts the lesson notes.",
+    intro: "FlightLine puts every airplane and instructor at your Part 61 school on one dispatch board, lets students book their own flights, and sends the confirmations and reminders for you. And when a flight lands, the same check-in bills it, logs the maintenance hours and starts the lesson notes.",
     sections: [
       {
         h2: "One board for the whole day",
@@ -60,7 +60,7 @@ export const TOPICS: Topic[] = [
     nav: "Billing & payments",
     eyebrow: "Flight school billing software",
     h1: "Every flight billed. Every student able to pay from their phone.",
-    intro: "Missed flight slips and growing balances quietly cost flight schools thousands. With FlightLine, checking in a flight is the bill: the student is charged at your aircraft and instructor rates, the receipt is emailed, and they can pay by card right away.",
+    intro: "Missed flight slips and growing balances quietly cost Part 61 flight schools thousands. With FlightLine, checking in a flight is the bill: the student is charged at your aircraft and instructor rates, the receipt is emailed, and they can pay by card right away.",
     sections: [
       {
         h2: "Billing happens at check-in",
@@ -90,7 +90,7 @@ export const TOPICS: Topic[] = [
     nav: "Maintenance & squawks",
     eyebrow: "Aircraft maintenance tracking",
     h1: "No grounded airplane goes out because a note was on a clipboard.",
-    intro: "FlightLine keeps maintenance where dispatch can see it. Squawks are logged from the ramp, a grounding squawk locks the airplane on the board, and 100-hour and annual countdowns update every time a flight is checked in.",
+    intro: "At a busy Part 61 school or flying club, FlightLine keeps maintenance where dispatch can see it. Squawks are logged from the ramp, a grounding squawk locks the airplane on the board, and 100-hour and annual countdowns update every time a flight is checked in.",
     sections: [
       {
         h2: "Squawks from the ramp, with photos",
@@ -120,7 +120,7 @@ export const TOPICS: Topic[] = [
     nav: "Training records",
     eyebrow: "Flight training records",
     h1: "No more \"So… what did we do last time?\"",
-    intro: "Every flight in FlightLine can have lesson notes: what was covered, what went well, what to work on and what's next. They go to the student right away and show up at the start of the next lesson, so nobody has to remember.",
+    intro: "Built for Part 61 training, every flight in FlightLine can have lesson notes: what was covered, what went well, what to work on and what's next. They go to the student right away and show up at the start of the next lesson, so nobody has to remember.",
     sections: [
       {
         h2: "Lesson notes in 30 seconds",
