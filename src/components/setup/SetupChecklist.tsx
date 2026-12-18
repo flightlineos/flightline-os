@@ -59,11 +59,6 @@ export default function SetupChecklist({ steps, schoolKey }: { steps: SetupStep[
           })}
         </ol>
       )}
-      {!collapsed && (
-        <p className="mt-2 border-t border-line/70 pt-3 text-xs text-ink-3">
-          Rather we did it? <Link href="/setup-help" className="font-semibold text-emerald-300 hover:underline">Send us your student and fleet lists</Link> in any format and we&apos;ll set them up for you.
-        </p>
-      )}
     </section>
   );
 }

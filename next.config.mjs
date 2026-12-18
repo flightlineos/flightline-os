@@ -2,6 +2,10 @@
 const nextConfig = {
   // Squawk photos are downsized in the browser (~0.3-0.8 MB) and sent one per request; allow headroom up to the 5 MB cap.
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  // The old "we'll set it up for you" page was retired; keep old links and search results working.
+  async redirects() {
+    return [{ source: "/setup-help", destination: "/trial", permanent: true }];
+  },
   async headers() {
     return [
       {

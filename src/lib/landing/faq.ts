@@ -1,6 +1,6 @@
 // Landing page FAQ. Also published to search engines as FAQ data (see the home page), so keep answers plain text.
 export const FAQ: { q: string; a: string }[] = [
-  { q: "How long does setup take?", a: "Most schools are running the same afternoon. Import your students and airplanes from a spreadsheet, set an hourly rate for each, and you're ready. Or send us your lists in any format, even an export from your old software, and we'll set it up for you." },
+  { q: "How long does setup take?", a: "Most schools are running the same afternoon. Import your students and airplanes from a spreadsheet, set an hourly rate for each, and you're ready." },
   { q: "Is there a contract?", a: "No. It's month to month. Admins can update the card, see invoices or cancel online from the Billing page at any time." },
   { q: "Where does the students' money go?", a: "Straight to your own Stripe account, then to your bank. FlightLine never holds your money. Stripe's standard card processing fees apply." },
   { q: "Is there a phone app?", a: "Yes. Students and instructors add FlightLine to their phone's home screen in one tap. It opens full screen with its own icon and sends notifications for bookings, weather holds and reminders. It works on computers too." },
