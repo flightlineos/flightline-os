@@ -1,9 +1,11 @@
 // Where a visitor came from, worked out from the landing URL and the referring site. Pure (used in the browser
 // and on the server). Stored first-touch in a cookie so the demo and trial signups can be credited to it.
+import { TOPICS } from "@/lib/landing/topics";
 
 export const SRC_COOKIE = "fl_src";
 export const SRC_MAX_AGE = 90 * 86_400; // seconds
-export const TRACKED_PATHS = ["/", "/demo", "/trial"] as const;
+
+export const TRACKED_PATHS: readonly string[] = ["/", "/demo", "/trial", ...TOPICS.map((t) => `/${t.slug}`)];
 
 export type LeadSource = { source: string; campaign: string | null };
 

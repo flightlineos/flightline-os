@@ -10,6 +10,7 @@ import DemoCheckIn from "@/components/landing/DemoCheckIn";
 import { PRICE_MONTHLY } from "@/lib/saas/founding-offer";
 import VisitTracker from "@/components/VisitTracker";
 import { FAQ } from "@/lib/landing/faq";
+import { TOPICS } from "@/lib/landing/topics";
 
 const LEAKS = [
   { problem: "Flights that never get billed", cost: "A busy day, a missed slip, and a $250 flight is gone for good.", fix: "Checking in a flight charges the student automatically at your aircraft and instructor rates." },
@@ -381,6 +382,7 @@ export default function LandingPage() {
           <div className="flex items-center gap-2 font-semibold text-ink-2"><Plane className="h-4 w-4 text-emerald-400" aria-hidden /><span>FlightLine OS</span></div>
           <div className="flex flex-wrap items-center gap-5"><Link href="/trial" className="hover:text-ink">30-Day Free Trial</Link><Link href="/demo" className="hover:text-ink">Live Demo</Link><Link href="/setup-help" className="hover:text-ink">We&apos;ll Set It Up</Link><Link href="/connect" className="hover:text-ink">School Sign In</Link><Link href="/terms" className="hover:text-ink">Terms</Link><Link href="/privacy" className="hover:text-ink">Privacy</Link><a href="mailto:support@flightlineos.com" className="hover:text-ink">support@flightlineos.com</a></div>
         </div>
+        <nav aria-label="More about FlightLine" className="mx-auto mt-4 flex max-w-6xl flex-wrap justify-center gap-x-5 gap-y-2 px-4 sm:justify-start sm:px-6">{TOPICS.map((t) => <Link key={t.slug} href={`/${t.slug}`} className="hover:text-ink">{t.nav}</Link>)}</nav>
       </footer>
       </div>
     

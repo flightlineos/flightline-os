@@ -4,10 +4,10 @@ import { useEffect } from "react";
 import { SRC_COOKIE, SRC_MAX_AGE, decodeSource, detectSource, encodeSource } from "@/lib/founder/source";
 
 /**
- * Public pages only (landing, demo, trial). Remembers where this visitor first came from (first-party cookie,
+ * Public pages only (landing, demo, trial, topic pages). Remembers where this visitor first came from (first-party cookie,
  * so a later demo or trial signup can be credited to it) and counts one visit per page per day. No personal data.
  */
-export default function VisitTracker({ path }: { path: "/" | "/demo" | "/trial" }) {
+export default function VisitTracker({ path }: { path: string }) {
   useEffect(() => {
     try {
       const host = window.location.hostname;

@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
   const done = new NextResponse(null, { status: 204 });
   if (BOT.test(req.headers.get("user-agent") ?? "")) return done;
   const body = (await req.json().catch(() => null)) as { path?: unknown; source?: unknown } | null;
-  const path = typeof body?.path === "string" && (TRACKED_PATHS as readonly string[]).includes(body.path) ? body.path : null;
+  const path = typeof body?.path === "string" && TRACKED_PATHS.includes(body.path) ? body.path : null;
   const source = typeof body?.source === "string" ? decodeSource(encodeURIComponent(body.source))?.source ?? null : null;
   if (!path || !source) return done;
   const { error } = await createServiceClient().rpc("count_site_visit", { p_day: todayInTz(HQ_TZ), p_path: path, p_source: source });
