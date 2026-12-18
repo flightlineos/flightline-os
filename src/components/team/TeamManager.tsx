@@ -2,7 +2,7 @@
 
 import { useCallback, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AtSign, Bell, Calendar, CheckCircle2, FileText, IdCard, KeyRound, Pencil, Phone, ShieldCheck, Trash2, Upload, UserPlus } from "lucide-react";
+import { AtSign, Bell, Calendar, CheckCircle2, FileText, IdCard, KeyRound, Pencil, Phone, Search, ShieldCheck, Trash2, Upload, UserPlus, X } from "lucide-react";
 import type { AppRole } from "@/lib/session";
 import type { UserProfileRecord } from "@/lib/saas/store";
 import { formatPhone } from "@/lib/people/contact";
@@ -75,7 +75,8 @@ export default function TeamManager({
   const [filter, setFilter] = useState<"all" | AppRole>("all");
 
   const isPilot = role === "student" || role === "cfi";
-  const shown = filter === "all" ? initialMembers : initialMembers.filter((m) => m.role === filter);
+  const [query, setQuery] = useState("");
+  const shown = searchMembers(filter === "all" ? initialMembers : initialMembers.filter((m) => m.role === filter), query);
 
   return (
     <div className="space-y-4">
@@ -244,13 +245,39 @@ export default function TeamManager({
         </div>
       </form>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="relative max-w-sm">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" aria-hidden />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Escape") setQuery(""); }}
+          placeholder="Search by name, email, username or phone"
+          aria-label="Search people"
+          autoComplete="off"
+          className="h-10 w-full rounded-xl border border-line bg-panel pl-9 pr-9 text-sm text-ink placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden"
+        />
+        {query && (
+          <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1 text-ink-3 hover:text-ink">
+            <X className="h-4 w-4" aria-hidden />
+          </button>
+        )}
+      </div>
+
+      <div className="-mt-3 flex flex-wrap gap-2">
         {(["all", "student", "cfi", "dispatcher", "admin"] as const).map((f) => (
           <button key={f} type="button" onClick={() => setFilter(f)} className={filter === f ? "rounded-xl border border-emerald-500 bg-emerald-500 px-3 py-1.5 text-xs font-semibold capitalize text-canvas" : "rounded-xl border border-line bg-panel px-3 py-1.5 text-xs font-semibold capitalize text-ink-2"}>
             {f === "all" ? `All (${initialMembers.length})` : f === "cfi" ? "CFIs" : `${f}s`}
           </button>
         ))}
       </div>
+
+      {shown.length === 0 && query.trim() && (
+        <p className="rounded-2xl border border-line bg-panel p-4 text-sm text-ink-2">
+          No one matches &ldquo;{query.trim()}&rdquo;{filter !== "all" ? " in this group" : ""}.{" "}
+          {filter !== "all" && <button type="button" onClick={() => setFilter("all")} className="font-semibold text-emerald-400 hover:text-emerald-300">Search everyone</button>}
+        </p>
+      )}
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
         {shown.map((m) => (
@@ -357,4 +384,17 @@ export default function TeamManager({
       </div>
     </div>
   );
+}
+
+/** Case-insensitive match on name, email or username; phone matches on digits, so "(608) 555" finds +16085551234. */
+function searchMembers(members: UserProfileRecord[], query: string): UserProfileRecord[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return members;
+  const words = q.split(/\s+/);
+  const digits = q.replace(/\D/g, "");
+  return members.filter((m) => {
+    const text = `${m.fullName} ${m.email} ${m.username ?? ""}`.toLowerCase();
+    if (words.every((w) => text.includes(w))) return true;
+    return digits.length >= 3 && m.phoneE164.replace(/\D/g, "").includes(digits);
+  });
 }
