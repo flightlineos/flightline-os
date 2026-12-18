@@ -167,7 +167,7 @@ export default function ReservationSheet({ data, reservation: r, onClose, onEdit
           )}
           {confirm === "hold" && (
             <div className="rounded-lg border border-amber-400/30 bg-amber-400/10 p-3">
-              <p className="text-sm text-amber-200">This notifies the student{r.cfiName ? " and instructor" : ""} through GoHighLevel. It does not cancel the flight.</p>
+              <p className="text-sm text-amber-200">This sends the student{r.cfiName ? " and instructor" : ""} an email, plus a phone notification if they turned notifications on. It does not cancel the flight.</p>
               <div className="mt-2 flex gap-2">
                 <button type="button" disabled={pending} onClick={() => run(() => triggerWeatherHold({ reservationId: r.id }), (res) => { if (res.queued === false) setNote("A weather warning for this evaluation was already sent."); })} className={`${btn} flex-1 bg-amber-500 text-canvas`}>
                   {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />} Send weather hold

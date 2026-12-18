@@ -3,7 +3,7 @@ import Link from "next/link";
 import LegalPage, { LEGAL } from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/privacy" }, title: "Privacy Policy · FlightLine OS" };
+  alternates: { canonical: "/privacy" }, title: "Privacy Policy · FlightLine" };
 
 export default function PrivacyPage() {
   const mail = <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>;

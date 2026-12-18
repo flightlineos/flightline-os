@@ -105,7 +105,7 @@ export default function LandingPage() {
             <p className="mx-auto mt-5 max-w-xl text-base text-ink-2 sm:text-lg lg:mx-0">Scheduling, billing, payments, maintenance and training records in one app, all kept up to date every time a flight is checked in.</p>
             <div className="mt-7 flex flex-col items-center gap-3 lg:items-start">
               <Link href="/trial" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400"><span>Start my 30-day free trial</span><ArrowRight className="h-5 w-5" aria-hidden /></Link>
-              <Link href="/demo" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl border border-line bg-panel px-8 py-3.5 text-sm font-bold text-ink hover:border-emerald-500">Click around a live demo school first</Link>
+              <Link href="/demo" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl border border-line bg-panel px-8 py-3.5 text-sm font-bold text-ink hover:border-emerald-500">Or try the live demo first. No sales call, ready in 5 seconds.</Link>
               <p className="text-xs text-ink-2"><span className="font-bold text-vfr">Free for 30 days</span> • then <strong className="text-ink">${PRICE_MONTHLY}/mo</strong> flat • unlimited aircraft &amp; people • cancel anytime online</p>
             </div>
             <ul className="mx-auto mt-6 grid max-w-md gap-2 text-left text-sm text-ink-2 sm:grid-cols-2 lg:mx-0">
@@ -124,7 +124,7 @@ export default function LandingPage() {
       <section aria-labelledby="leaks" className="border-b border-line py-14 sm:py-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <h2 id="leaks" className="text-center text-2xl font-extrabold text-ink sm:text-4xl">Where flight schools quietly lose money</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-ink-2 sm:text-base">None of these show up on a P&amp;L. All of them cost you every month.</p>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-ink-2 sm:text-base">Most of these never show up on a report. All of them cost you every month.</p>
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {LEAKS.map((l) => (
               <div key={l.problem} className="rounded-2xl border border-line bg-panel p-5">
@@ -141,7 +141,7 @@ export default function LandingPage() {
           <div className="text-center">
             <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-vfr">The real app, live</span>
             <h2 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">Run the whole day from one screen</h2>
-            <p className="mx-auto mt-2 max-w-2xl text-sm text-ink-2">Live weather for the field and the board your CFIs and dispatchers use, running on its own. This is the same screen you get on day one of your trial.</p>
+            <p className="mx-auto mt-2 max-w-2xl text-sm text-ink-2">Live weather for your field, next to the dispatch board your instructors and dispatchers use. This is the same screen you get on day one of your trial.</p>
             <Link href="/demo" className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-vfr hover:underline">Open the full demo school: book, check in, bill <ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </div>
           <div className="liquid-glass mt-8 rounded-3xl p-4 sm:p-6">
@@ -220,7 +220,7 @@ export default function LandingPage() {
                 <div>
                   <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300"><GraduationCap className="h-4 w-4" aria-hidden /> Checkride progress</p>
                   <h3 className="mt-2 text-xl font-extrabold text-ink sm:text-2xl">Your students always know how close they are to their checkride.</h3>
-                  <p className="mt-2 text-sm text-ink-2">Every flight they check in counts toward the Private Pilot requirements on its own: total, dual, solo, cross-country, night, instrument and landings. Students see their progress on their phone, you see who&apos;s close and who has stalled, and transfer students start with the hours they already have.</p>
+                  <p className="mt-2 text-sm text-ink-2">Every flight that&apos;s checked in counts toward the Private Pilot requirements on its own: total, dual, solo, cross-country, night, instrument and landings. Students see their progress on their phone, you see who&apos;s close and who has stalled, and transfer students start with the hours they already have.</p>
                 </div>
                 <div aria-hidden className="rounded-xl border border-line bg-canvas/60 p-4">
                   <div className="flex items-baseline justify-between"><p className="text-sm font-bold text-ink">Private Pilot progress</p><p className="font-mono text-xl font-bold text-ink">68%</p></div>
@@ -278,20 +278,20 @@ export default function LandingPage() {
             <h2 id="founder" className="mt-2 text-2xl font-extrabold text-ink sm:text-4xl">I built the software I wished my flight school had</h2>
             <div className="mt-6 space-y-4 text-base leading-relaxed text-ink-2 sm:text-lg">
               <p>When I started flight training, I fell for the flying fast. The first time the wheels left the runway, I was hooked.</p>
-              <p>But the more lessons I took, the more I noticed something that had nothing to do with the airplane. As a customer, the experience around the flying felt stuck in another decade.</p>
+              <p>But the more lessons I took, the more I noticed something that had nothing to do with the airplane. As a customer, though, everything around the flying felt stuck in another decade.</p>
               <p>It started at the beginning of every lesson. I&apos;d sit down, and my instructor would ask the same question: <em className="text-ink">&ldquo;So&hellip; what did we do last time?&rdquo;</em></p>
               <p>And honestly? I wasn&apos;t always sure either. Whatever my instructor told me to work on, I had to carry around in my head until the next lesson. Sometimes that was a week later. You can guess how well that went.</p>
               <p>I knew what I&apos;d flown, but seeing how it all added up toward my checkride meant sitting down with my logbook and doing the math myself. I knew there had to be an easier way to keep track of it all.</p>
               <p>Then came the end of every flight. Card out. Pay. A receipt that barely told me what I&apos;d paid for. If I wanted to know my balance, someone had to stop what they were doing and look it up.</p>
-              <p>Booking was its own adventure. I&apos;d schedule a lesson with my instructor weeks ahead, forget to add an airplane, and show up to find none available. The software let me do it because it was old and buggy, and it couldn&apos;t keep the pieces together. Other days I&apos;d drive all the way out only to learn the lesson was off for weather or the airplane was down for maintenance. And every time I booked, I had to add the flight to my Google Calendar by hand, then fix it again whenever anything changed.</p>
+              <p>Booking was its own adventure. I&apos;d schedule a lesson with my instructor weeks ahead, forget to add an airplane, and show up to find none available. The old software let me book it anyway. It never tied the instructor, the airplane and the time together. Other days I&apos;d drive all the way out only to learn the lesson was off for weather or the airplane was down for maintenance. And every time I booked, I had to add the flight to my Google Calendar by hand, then fix it again whenever anything changed.</p>
               <p>None of this was the school&apos;s fault. The instructors were great. The airplanes were great. The people behind the counter were working hard to hold it all together.</p>
               <p className="text-xl font-extrabold text-ink sm:text-2xl">That&apos;s when it clicked: the problem wasn&apos;t the people. It was the tools they&apos;d been given.</p>
-              <p>Every one of those frustrations came from the same place. Information lived in too many spots, and nothing talked to anything else. The schedule didn&apos;t know about the airplanes. The bill didn&apos;t know what happened in the lesson. The student didn&apos;t know anything until someone told them.</p>
+              <p>Every one of those frustrations came from the same place. Information lived in too many spots, and nothing talked to anything else. The schedule didn&apos;t know about the airplanes. The bill didn&apos;t know what happened in the lesson. The student only knew what someone remembered to tell them.</p>
               <p>So I asked a simple question: <em className="text-ink">what if one check-in could take care of all of it?</em></p>
               <p className="font-semibold text-ink">That question became FlightLine.</p>
               <p>Now, when a flight is checked in, everything else updates on its own. The student is billed automatically, with an itemized receipt showing airplane time and instructor time, line by line. Their balance is on their phone anytime. The instructor&apos;s notes on what was covered, what to work on and what&apos;s next go straight to the student, so there&apos;s nothing to memorize. Their progress toward the checkride updates requirement by requirement after every flight.</p>
               <p>The next time they fly, whoever is teaching sees exactly where they left off before they even walk out to the airplane. No more &ldquo;what did we do last time?&rdquo;</p>
-              <p>You can&apos;t book a lesson without an airplane, and an airplane can&apos;t be double-booked. If the weather turns or an airplane is grounded, everyone finds out on their phone before they leave home. And every lesson lands in Google Calendar, Apple Calendar or Outlook on its own, and updates itself when anything changes. Nobody types anything in twice.</p>
+              <p>You can&apos;t book a lesson without an airplane, and an airplane can&apos;t be double-booked. If the weather turns, one tap puts the flight on hold, and the student and instructor get an email and a phone notification. If an airplane is grounded, it comes off the schedule right away. And every lesson lands in Google Calendar, Apple Calendar or Outlook on its own, and updates itself when anything changes. Nobody types anything in twice.</p>
               <p>Picture what that does to a flight school.</p>
               <p>Students show up prepared, knowing exactly what&apos;s next and why they&apos;re paying for it. Instructors spend the first ten minutes of a lesson teaching instead of piecing together the last one. And owners stop staying late to fix what the old software got wrong.</p>
               <p>Students who feel that kind of progress keep flying. Instructors who feel organized stay. And a school that runs like that grows.</p>
@@ -379,7 +379,7 @@ export default function LandingPage() {
       </section>
       <footer className="border-t border-line bg-panel/60 py-8 text-xs text-ink-3">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
-          <div className="flex items-center gap-2 font-semibold text-ink-2"><Plane className="h-4 w-4 text-emerald-400" aria-hidden /><span>FlightLine OS</span></div>
+          <div className="flex items-center gap-2 font-semibold text-ink-2"><Plane className="h-4 w-4 text-emerald-400" aria-hidden /><span>FlightLine</span></div>
           <div className="flex flex-wrap items-center gap-5"><Link href="/trial" className="hover:text-ink">30-Day Free Trial</Link><Link href="/demo" className="hover:text-ink">Live Demo</Link><Link href="/setup-help" className="hover:text-ink">We&apos;ll Set It Up</Link><Link href="/connect" className="hover:text-ink">School Sign In</Link><Link href="/terms" className="hover:text-ink">Terms</Link><Link href="/privacy" className="hover:text-ink">Privacy</Link><a href="mailto:support@flightlineos.com" className="hover:text-ink">support@flightlineos.com</a></div>
         </div>
         <nav aria-label="More about FlightLine" className="mx-auto mt-4 flex max-w-6xl flex-wrap justify-center gap-x-5 gap-y-2 px-4 sm:justify-start sm:px-6">{TOPICS.map((t) => <Link key={t.slug} href={`/${t.slug}`} className="hover:text-ink">{t.nav}</Link>)}</nav>

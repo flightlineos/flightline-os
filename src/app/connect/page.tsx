@@ -97,7 +97,7 @@ export default async function ConnectPage({
 
         {!isStudent && (
           <div className="space-y-2 border-t border-line pt-5">
-            <p className="text-xs text-ink-3">New to FlightLine OS?</p>
+            <p className="text-xs text-ink-3">New to FlightLine?</p>
             <Link
               href="/trial"
               className="flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-emerald-500/50 bg-emerald-500/10 px-4 font-semibold text-emerald-300 hover:bg-emerald-500/20"

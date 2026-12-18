@@ -17,7 +17,7 @@ export function trialReminderEmail(p: { schoolName: string; trialEndsMs: number;
     rows: [["Trial ends", date], ["Then", `${price}, flat`], ["To cancel", "Billing → FlightLine subscription, or reply to this email"]],
     cta: { label: "Open Billing", url: appUrl("/billing") },
     outro: "Not for you? Cancel before then and you won't be charged. Questions? Just reply.",
-    footer: "FlightLine OS",
+    footer: "FlightLine",
   });
   return { subject, html, text };
 }

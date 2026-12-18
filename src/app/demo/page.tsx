@@ -6,7 +6,7 @@ import VisitTracker from "@/components/VisitTracker";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/demo" },
-  title: "Try the live demo · FlightLine OS",
+  title: "Try the live demo · FlightLine",
   description: "Click around a busy flight school on FlightLine: dispatch, check-in billing, maintenance and the student app. No credit card or sales call.",
 };
 

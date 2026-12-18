@@ -108,9 +108,26 @@ export async function notifyStaffOfStudentChange(reservationId: string, event: "
 export async function notifyWeatherHold(reservationId: string): Promise<void> {
   try {
     const [f] = await loadFlights([reservationId]);
-    if (f) await pushBoth(f, weatherHoldPush);
+    if (!f) return;
+    // Email as well as the phone notification, so people who never turned notifications on still hear about it.
+    const label = TYPE[f.flightType] ?? "flight";
+    const shortWhen = new Intl.DateTimeFormat("en-US", { timeZone: f.timezone, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(f.startMs);
+    await Promise.all([
+      ...recipients(f).map((r) => {
+        const { html, text } = renderEmail({
+          preheader: `Weather hold · ${fmtWhen(f.startMs, f.endMs, f.timezone)}`,
+          heading: "Your flight is on weather hold",
+          intro: `${f.schoolName} put this ${label} on hold for weather. It isn't cancelled yet. Check with your school before heading out.`,
+          rows: flightRows(f, r.viewer),
+          cta: { label: "Open FlightLine", url: appUrl(r.viewer === "student" ? "/" : "/dispatch") },
+          footer: `${f.schoolName} · sent by FlightLine`,
+        });
+        return sendEmail({ to: r.email, subject: `Weather hold: ${shortWhen}${f.tail ? ` · ${f.tail}` : ""}`, html, text, replyTo: f.schoolEmail ?? undefined });
+      }),
+      pushBoth(f, weatherHoldPush),
+    ]);
   } catch (e) {
-    console.error("[push] weather hold failed", e);
+    console.error("[email] weather hold notice failed", e);
   }
 }
 
