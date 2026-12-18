@@ -264,7 +264,7 @@ export default function TeamManager({
         )}
       </div>
 
-      <div className="-mt-3 flex flex-wrap gap-2">
+      <div className="-mt-1 flex flex-wrap gap-2">
         {(["all", "student", "cfi", "dispatcher", "admin"] as const).map((f) => (
           <button key={f} type="button" onClick={() => setFilter(f)} className={filter === f ? "rounded-xl border border-emerald-500 bg-emerald-500 px-3 py-1.5 text-xs font-semibold capitalize text-canvas" : "rounded-xl border border-line bg-panel px-3 py-1.5 text-xs font-semibold capitalize text-ink-2"}>
             {f === "all" ? `All (${initialMembers.length})` : f === "cfi" ? "CFIs" : `${f}s`}
