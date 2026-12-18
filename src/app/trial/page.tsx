@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarCheck, CheckCircle2, ClipboardCheck, CloudSun, Plane, Wrench } from "lucide-react";
 import TrialSignupForm from "@/components/trial/TrialSignupForm";
@@ -5,6 +6,11 @@ import { PRICE_MONTHLY } from "@/lib/saas/founding-offer";
 import VisitTracker from "@/components/VisitTracker";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Start your free 30-day trial · FlightLine",
+  description: "Set up your flight school on FlightLine free for 30 days, then $249/mo flat. Month to month, cancel online anytime.",
+  alternates: { canonical: "/trial" },
+};
 
 export default async function TrialPage({
   searchParams,

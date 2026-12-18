@@ -9,6 +9,7 @@ import { ArrowRight, CalendarCheck, Check, CheckCircle2, ChevronDown, ClipboardC
 import DemoCheckIn from "@/components/landing/DemoCheckIn";
 import { PRICE_MONTHLY } from "@/lib/saas/founding-offer";
 import VisitTracker from "@/components/VisitTracker";
+import { FAQ } from "@/lib/landing/faq";
 
 const LEAKS = [
   { problem: "Flights that never get billed", cost: "A busy day, a missed slip, and a $250 flight is gone for good.", fix: "Checking in a flight charges the student automatically at your aircraft and instructor rates." },
@@ -46,19 +47,7 @@ const INCLUDED = [
   "Dispatch board & live weather", "Squawks & maintenance tracking", "Lesson notes & endorsement tracking", "Checkride progress for every student", "Email confirmations & reminders", "Support from the founder",
 ];
 
-const FAQ = [
-  { q: "How long does setup take?", a: "Most schools are running the same afternoon. Import your students and airplanes from a spreadsheet, set an hourly rate for each, and you're ready. Or send us your lists in any format, even an export from your old software, and we'll set it up for you." },
-  { q: "Is there a contract?", a: "No. It's month to month. Admins can update the card, see invoices or cancel online from the Billing page at any time." },
-  { q: "Where does the students' money go?", a: "Straight to your own Stripe account, then to your bank. FlightLine never holds your money. Stripe's standard card processing fees apply." },
-  { q: "Is there a phone app?", a: "Yes. Students and instructors add FlightLine to their phone's home screen in one tap. It opens full screen with its own icon and sends notifications for bookings, weather holds and reminders. It works on computers too." },
-  { q: "Does it keep training records?", a: "Every flight can have lesson notes: what was covered, what to work on, and what's next. They go to the student and show up on their next flight. Each student's hours count toward the Private Pilot requirements automatically, and they can download their flight log. FlightLine also tracks endorsements and medicals with their expiration dates. The endorsement signed in the student's logbook is still the official one, and FlightLine isn't built for Part 141 stage-check records." },
-  { q: "Will my instructors and students actually use it?", a: "They don't have to install anything or learn much. Everyone gets a welcome email with their sign-in, and it works on any phone or computer. Students use it because it's where their lesson notes, progress and bill are. Instructors use it because it tells them what happened last time and their notes take 30 seconds." },
-  { q: "How is this different from a scheduling app?", a: "Most scheduling apps are built around the calendar. FlightLine is built around what happens after a flight lands: the bill, the receipt, the payment, the maintenance hours and the lesson notes all come from one check-in. No separate billing spreadsheet, maintenance log or training binder to keep in sync." },
-  { q: "Can students still pay at the front desk?", a: "Yes. Record cash, check or card payments in a couple of taps, and they show on the student's account and balance right away." },
-  { q: "What if I have more airplanes later?", a: "Adding airplanes doesn't change your price. Unlimited aircraft, instructors and students are included." },
-  { q: "Is our data safe and private?", a: "Every school's data is kept separate and checked by automated tests, connections are encrypted, and passwords are never stored in readable form. Card numbers never touch FlightLine; Stripe handles them." },
-  { q: "What happens after the 30-day trial?", a: "If you stay, your card is charged the monthly price on day 31. If you cancel before then, you pay nothing." },
-];
+
 
 /** The landing board shows one field's live weather (La Crosse, WI). */
 const ICAO = "KLSE";

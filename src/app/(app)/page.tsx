@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import HomeStructuredData from "@/components/HomeStructuredData";
 import { Suspense } from "react";
 import { ChevronRight, ExternalLink, Wallet } from "lucide-react";
 import { redirect } from "next/navigation";
@@ -25,9 +27,10 @@ import { loadMyProgress } from "@/lib/training/progress-load";
 import ProgressCard from "@/components/training/ProgressCard";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ pay?: string }> }) {
-  const session = await readSession(); if (!session) return <LandingPage />;
+  const session = await readSession(); if (!session) return <><HomeStructuredData /><LandingPage /></>;
   if (session.userId === "dev-owner") redirect("/admin/clients");
   if (session.appRole !== "student") redirect("/dispatch");
 

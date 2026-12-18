@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage, { LEGAL } from "@/components/legal/LegalPage";
 
-export const metadata: Metadata = { title: "Terms of Service · FlightLine OS" };
+export const metadata: Metadata = {
+  alternates: { canonical: "/terms" }, title: "Terms of Service · FlightLine OS" };
 
 export default function TermsPage() {
   const mail = <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>;

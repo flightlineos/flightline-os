@@ -8,6 +8,7 @@ import { readSession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
+  alternates: { canonical: "/setup-help" },
   title: "We'll set it up for you · FlightLine OS",
   description: "Send us your student list and fleet in any format. We'll put them into FlightLine for you.",
 };
