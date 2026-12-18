@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
 import { deliverPending, type DeliverSummary } from "@/lib/outbox/deliver";
+import { recordEvent } from "@/lib/founder/events";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,6 +33,7 @@ async function run(req: NextRequest) {
     total.failed += s.failed;
     if (s.claimed < 50) break;
   }
+  await recordEvent("cron", "outbox", JSON.stringify(total));
   return NextResponse.json({ ok: true, ...total }, { headers: { "Cache-Control": "no-store" } });
 }
 

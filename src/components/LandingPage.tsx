@@ -8,6 +8,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarCheck, Check, CheckCircle2, ChevronDown, ClipboardCheck, GraduationCap, Mail, NotebookPen, Plane, ShieldAlert, ShieldCheck, Sparkles, Wallet, Wrench, X } from "lucide-react";
 import DemoCheckIn from "@/components/landing/DemoCheckIn";
 import { PRICE_MONTHLY } from "@/lib/saas/founding-offer";
+import VisitTracker from "@/components/VisitTracker";
 
 const LEAKS = [
   { problem: "Flights that never get billed", cost: "A busy day, a missed slip, and a $250 flight is gone for good.", fix: "Checking in a flight charges the student automatically at your aircraft and instructor rates." },
@@ -93,6 +94,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen text-ink">
+      <VisitTracker path="/" />
       <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5 font-bold tracking-tight text-ink">

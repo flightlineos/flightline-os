@@ -4,6 +4,7 @@ import type { z } from "zod";
 import { AuthError } from "@/lib/auth/errors";
 import { deliverPending } from "@/lib/outbox/deliver";
 import type { Session } from "@/lib/session";
+import { errorText, recordEvent } from "@/lib/founder/events";
 
 export type Fail = { ok: false; code: string; message: string; fieldErrors?: Record<string, string[]> };
 export type ActionResult<T extends object = object> = ({ ok: true } & T) | Fail;
@@ -31,6 +32,7 @@ export async function guard<T extends object>(fn: () => Promise<ActionResult<T>>
       return fail(e.code, e.code === "FORBIDDEN" ? "You don't have permission to do that." : "Please sign in again.");
     }
     console.error("[action] failed", e);
+    await recordEvent("error", "server action", errorText(e));
     return fail("INTERNAL", "Something went wrong. Please try again.");
   }
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { errorText, recordEvent } from "@/lib/founder/events";
 
 /** `content` is text (e.g. a calendar file); binary files (uploads) pass `contentBase64` instead. */
 export type EmailAttachment = { filename: string; content?: string; contentBase64?: string; contentType?: string };
@@ -40,11 +41,13 @@ export async function sendEmail(msg: EmailMessage): Promise<SendResult> {
     if (!res.ok) {
       const body = (await res.text()).slice(0, 300);
       console.error(`[email] Resend ${res.status}: ${body}`);
+      await recordEvent("email_failed", "email", `Resend ${res.status} · "${msg.subject}" · ${body}`);
       return { ok: false, error: `Resend ${res.status}` };
     }
     return { ok: true };
   } catch (e) {
     console.error("[email] send failed", e);
+    await recordEvent("email_failed", "email", `"${msg.subject}" · ${errorText(e)}`);
     return { ok: false, error: e instanceof Error ? e.message : "send failed" };
   }
 }
@@ -76,9 +79,14 @@ export async function sendEmailBatch(msgs: EmailMessage[]): Promise<number> {
         signal: AbortSignal.timeout(20_000),
       });
       if (res.ok) sent += chunk.length;
-      else console.error(`[email] Resend batch ${res.status}: ${(await res.text()).slice(0, 300)}`);
+      else {
+        const body = (await res.text()).slice(0, 300);
+        console.error(`[email] Resend batch ${res.status}: ${body}`);
+        await recordEvent("email_failed", "email batch", `Resend ${res.status} · ${chunk.length} emails · ${body}`);
+      }
     } catch (e) {
       console.error("[email] batch send failed", e);
+      await recordEvent("email_failed", "email batch", `${chunk.length} emails · ${errorText(e)}`);
     }
     if (i + 100 < valid.length) await new Promise((r) => setTimeout(r, 600)); // stay under 2 requests/second
   }

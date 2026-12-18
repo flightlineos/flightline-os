@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertTriangle, CalendarCheck, CreditCard, Plane, Smartphone, Wrench } from "lucide-react";
 import DemoStartForm from "@/components/demo/DemoStartForm";
+import VisitTracker from "@/components/VisitTracker";
 
 export const metadata: Metadata = {
   title: "Try the live demo · FlightLine OS",
@@ -27,6 +28,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
   const { error, first, email } = await searchParams;
   return (
     <main className="min-h-dvh bg-canvas text-ink">
+      <VisitTracker path="/demo" />
       <header className="border-b border-line bg-panel/70">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
           <Link href="/" className="flex items-center gap-2 font-bold tracking-tight"><Plane className="h-5 w-5 text-emerald-400" aria-hidden /> FlightLine OS</Link>

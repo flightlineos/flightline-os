@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
 import { deleteExpiredDemos } from "@/lib/demo/sandbox";
+import { recordEvent } from "@/lib/founder/events";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,6 +25,7 @@ async function run(req: NextRequest) {
     deleted += n;
     if (n < 25) break;
   }
+  await recordEvent("cron", "demo-cleanup", `deleted ${deleted} expired demos`);
   return NextResponse.json({ ok: true, deleted }, { headers: { "Cache-Control": "no-store" } });
 }
 

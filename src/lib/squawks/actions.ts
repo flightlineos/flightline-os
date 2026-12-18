@@ -10,6 +10,7 @@ import { createTenantSupabaseClient } from "@/lib/supabase/tenant";
 import { buildSquawkPath, MAX_PHOTO_BYTES, SQUAWK_BUCKET, sniffImageType } from "./photos";
 import { ReportSquawkInput, ResolveSquawkInput, UploadMeta } from "./schemas";
 import { isDemoTenant } from "@/lib/demo/tenant";
+import { recordEvent } from "@/lib/founder/events";
 
 // ---------------------------------------------------------------------------------------------
 /**
@@ -68,7 +69,10 @@ export async function reportSquawk(input: unknown): Promise<ActionResult<{ squaw
     });
     if (error || !data) {
       const m = mapDbError(error);
-      if (m.code === "DB_ERROR") console.error("[squawk] report failed", error?.message);
+      if (m.code === "DB_ERROR") {
+        console.error("[squawk] report failed", error?.message);
+        await recordEvent("error", "report squawk", error?.message ?? "unknown database error");
+      }
       return fail(m.code, m.message);
     }
     const r = data as { squawk_id: string; aircraft_status: string; grounded_reason: string | null };

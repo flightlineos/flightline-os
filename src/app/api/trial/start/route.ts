@@ -7,6 +7,8 @@ import { PasswordSchema, UsernameSchema, hashPassword } from "@/lib/auth/passwor
 import { ensureSchoolLocation } from "@/lib/saas/location";
 import { after } from "next/server";
 import { sendWelcomeEmail } from "@/lib/email/account";
+import { createServiceClient } from "@/lib/supabase/service";
+import { SRC_COOKIE, decodeSource } from "@/lib/founder/source";
 
 const StartTrialSchema = z.object({
   schoolName: z.string().min(2, "Enter your flight school name").max(120),
@@ -44,6 +46,13 @@ export async function POST(req: Request) {
       subscriptionStatus: "trialing",
       contactEmail: email,
     });
+    // Where this school first found us (fails open: never blocks the signup).
+    const rawSrc = (req.headers.get("cookie") ?? "").split(/;\s*/).find((c) => c.startsWith(`${SRC_COOKIE}=`))?.slice(SRC_COOKIE.length + 1);
+    const src = decodeSource(rawSrc);
+    if (src) {
+      const { error: srcErr } = await createServiceClient().from("organizations").update({ source: src.source, campaign: src.campaign }).eq("id", org.id);
+      if (srcErr) console.error("[trial] source not saved", srcErr.message);
+    }
 
     let owner: Awaited<ReturnType<typeof createTeamMember>>;
     try {

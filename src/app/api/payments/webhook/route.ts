@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { recordCheckoutPayment, recordLostDispute, recordRefunds, syncAccount } from "@/lib/payments/connect";
 import { verifyStripeSignature } from "@/lib/payments/stripe";
 import { recordAutopayIntent, recordAutopaySetup } from "@/lib/payments/autopay";
+import { errorText, recordEvent } from "@/lib/founder/events";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,6 +49,7 @@ export async function POST(req: Request) {
     }
   } catch (e) {
     console.error("[payments/webhook]", event.type, e);
+    await recordEvent("error", `card payments webhook ${event.type}`, errorText(e));
     return NextResponse.json({ error: "retry" }, { status: 500 });
   }
   return NextResponse.json({ ok: true });

@@ -7,6 +7,7 @@ import { isLockedOut, recordFailure } from "@/lib/auth/rate-limit";
 import { createDemoSchool, deleteExpiredDemos, recentDemoCount } from "@/lib/demo/sandbox";
 import { isDevAuthEnabled } from "@/lib/env";
 import { buildSessionCookies, signSession } from "@/lib/session";
+import { SRC_COOKIE, decodeSource } from "@/lib/founder/source";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -42,8 +43,9 @@ export async function POST(req: NextRequest) {
 
   try {
     const demo = await createDemoSchool();
+    const src = decodeSource(req.cookies.get(SRC_COOKIE)?.value);
     // Never block the demo on this: a failed save is logged, and the visitor still gets in.
-    const { error: leadErr } = await createServiceClient().from("demo_leads").insert({ first_name: lead.data.firstName, email: lead.data.email, demo_tenant: demo.tenantKey });
+    const { error: leadErr } = await createServiceClient().from("demo_leads").insert({ first_name: lead.data.firstName, email: lead.data.email, demo_tenant: demo.tenantKey, source: src?.source ?? null, campaign: src?.campaign ?? null });
     if (leadErr) console.error("[demo] lead not saved", leadErr.message);
     try { after(() => sendDemoLeadAlert(lead.data.firstName, lead.data.email).catch((e) => console.error("[demo] lead alert failed", e))); } catch {}
     const a = demo.members.admin;

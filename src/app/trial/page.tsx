@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CalendarCheck, CheckCircle2, ClipboardCheck, CloudSun, Plane, Wrench } from "lucide-react";
 import TrialSignupForm from "@/components/trial/TrialSignupForm";
 import { PRICE_MONTHLY } from "@/lib/saas/founding-offer";
+import VisitTracker from "@/components/VisitTracker";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ export default async function TrialPage({
 
   return (
     <main className="min-h-screen bg-canvas text-ink">
+      <VisitTracker path="/trial" />
       <header className="border-b border-line bg-panel/70 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <div className="flex items-center gap-2 font-bold tracking-tight">

@@ -64,6 +64,7 @@ export default function PrivacyPage() {
         <ul>
           <li>A sign-in cookie that keeps you signed in (see Cookies below).</li>
           <li>Basic technical logs kept by our hosting provider, such as IP address, browser type and the pages requested, used for security and troubleshooting.</li>
+          <li>On our public pages (home, demo and trial), how you found us: the website or tagged link that brought you (for example a search engine, a social site, or a link with a campaign tag). We keep it in a cookie on your device for 90 days, and save it with your demo or trial signup so we know which links bring flight schools to FlightLine. We also count visits per day by page and source. Those counts contain no name, email or IP address.</li>
           <li>Feedback you choose to send us from inside the app.</li>
           <li>If you turn on notifications, a notification address for that device, issued by your browser&apos;s or phone&apos;s push service (Apple, Google, Mozilla or Microsoft), so we can send you flight notifications. Turning notifications off, or removing your account, deletes it.</li>
         </ul>
@@ -106,7 +107,7 @@ export default function PrivacyPage() {
       <section>
         <h2>5. Cookies</h2>
         <p>
-          We use one essential cookie to keep you signed in. Your browser also remembers a couple of display preferences on your device, such as the size of the schedule grid. We don&apos;t use advertising or cross-site tracking cookies in the app. If we add analytics or advertising tools to our marketing website, we&apos;ll update this policy first.
+          We use one essential cookie to keep you signed in. Your browser also remembers a couple of display preferences on your device, such as the size of the schedule grid. On our public pages, one more cookie remembers how you first found us (a source such as a search engine or a tagged link, for up to 90 days), as described above. We don&apos;t use advertising or cross-site tracking cookies, and we don&apos;t use third-party analytics or advertising tools. If we ever add them, we&apos;ll update this policy first.
         </p>
       </section>
 
