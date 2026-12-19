@@ -277,8 +277,8 @@ export default function LandingPage() {
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-400">From the founder</p>
             <h2 id="founder" className="mt-2 text-2xl font-extrabold text-ink sm:text-4xl">I built the software I wished my flight school had</h2>
             <div className="mt-6 space-y-4 text-base leading-relaxed text-ink-2 sm:text-lg">
-              <p>When I started flight training, I fell for the flying fast. The first time the wheels left the runway, I was hooked.</p>
-              <p>But the more lessons I took, the more I noticed something that had nothing to do with the airplane. As a customer, though, everything around the flying felt stuck in another decade.</p>
+              <p>I fell for flying fast. The first time the wheels left the runway, I was hooked.</p>
+              <p>But the more I flew, the more I noticed something that had nothing to do with the airplane: as a customer, everything around the flying felt stuck in another decade.</p>
               <p>It started at the beginning of every lesson. I&apos;d sit down, and my instructor would ask the same question: <em className="text-ink">&ldquo;So&hellip; what did we do last time?&rdquo;</em></p>
               <p>And honestly? I wasn&apos;t always sure either. Whatever my instructor told me to work on, I had to carry around in my head until the next lesson. Sometimes that was a week later. You can guess how well that went.</p>
               <p>I knew what I&apos;d flown, but seeing how it all added up toward my checkride meant sitting down with my logbook and doing the math myself. I knew there had to be an easier way to keep track of it all.</p>
