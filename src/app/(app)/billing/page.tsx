@@ -5,6 +5,7 @@ import { loadBillingOverview } from "@/lib/billing/load";
 import { getPaymentsStatus, syncAccount } from "@/lib/payments/connect";
 import BillingBoard from "@/components/billing/BillingBoard";
 import { getOrganizationByTenantKey } from "@/lib/saas/store";
+import { loadSchoolPlan } from "@/lib/saas/plan";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
     await syncAccount(payments.accountId);
     payments = await getPaymentsStatus(session.locationId);
   }
-  const [data, org] = await Promise.all([loadBillingOverview(session.locationId), getOrganizationByTenantKey(session.locationId)]);
+  const [data, org, plan] = await Promise.all([loadBillingOverview(session.locationId), getOrganizationByTenantKey(session.locationId), session.appRole === "admin" ? loadSchoolPlan(session.locationId) : null]);
   const flash = stripe === "return" || stripe === "refresh" ? stripe : undefined;
-  return <BillingBoard data={data} payments={payments} isAdmin={session.appRole === "admin"} flash={flash} replyTo={org?.contactEmail ?? ""} />;
+  return <BillingBoard data={data} payments={payments} isAdmin={session.appRole === "admin"} flash={flash} replyTo={org?.contactEmail ?? ""} plan={plan ? { plan: plan.plan, aircraftCount: plan.aircraftCount } : null} />;
 }

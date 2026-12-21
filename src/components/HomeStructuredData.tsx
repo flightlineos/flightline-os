@@ -1,5 +1,5 @@
 import { FAQ } from "@/lib/landing/faq";
-import { PRICE_MONTHLY } from "@/lib/saas/founding-offer";
+import { PLANS } from "@/lib/saas/plans";
 
 const BASE = (process.env.APP_URL || "https://flightlineos.com").replace(/\/+$/, "");
 
@@ -17,12 +17,13 @@ export default function HomeStructuredData() {
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web, iOS, Android",
       description: "Scheduling, automatic billing, online payments, maintenance tracking and training records for Part 61 flight schools and flying clubs.",
-      offers: {
+      offers: [PLANS.starter, PLANS.pro].map((p) => ({
         "@type": "Offer",
-        price: String(PRICE_MONTHLY),
+        name: p.name,
+        price: String(p.priceMonthly),
         priceCurrency: "USD",
-        priceSpecification: { "@type": "UnitPriceSpecification", price: String(PRICE_MONTHLY), priceCurrency: "USD", unitText: "MONTH" },
-      },
+        priceSpecification: { "@type": "UnitPriceSpecification", price: String(p.priceMonthly), priceCurrency: "USD", unitText: "MONTH" },
+      })),
     },
     {
       "@context": "https://schema.org",

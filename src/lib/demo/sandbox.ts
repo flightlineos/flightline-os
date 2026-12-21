@@ -43,7 +43,7 @@ export async function createDemoSchool(): Promise<{ tenantKey: string; members: 
   const tenantKey = `${DEMO_PREFIX}${id}`;
   const { data: org, error } = await svc.from("organizations").insert({
     tenant_key: tenantKey, name: "Cedar Ridge Aviation (demo)", home_icao: "KMSN", timezone: TZ,
-    plan_tier: "starter", subscription_status: "active", monthly_price_cents: 0, contact_email: null,
+    plan_tier: "pro", subscription_status: "active", monthly_price_cents: 0, contact_email: null,
   }).select("id").single();
   if (error || !org) throw new Error(`demo org: ${error?.message}`);
   const orgId = String(org.id);

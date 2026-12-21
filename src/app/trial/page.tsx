@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarCheck, CheckCircle2, CreditCard, NotebookPen, Plane, ShieldAlert } from "lucide-react";
 import TrialSignupForm from "@/components/trial/TrialSignupForm";
-import { PRICE_MONTHLY } from "@/lib/saas/founding-offer";
+import { PRICE_BASE, PRICE_PRO } from "@/lib/saas/plans";
 import VisitTracker from "@/components/VisitTracker";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Start your free 30-day trial · FlightLine",
-  description: "Set up your flight school on FlightLine free for 30 days, then $249/mo flat. Month to month, cancel online anytime.",
+  description: "Set up your flight school on FlightLine free for 30 days, then from $99/mo. Month to month, cancel online anytime.",
   alternates: { canonical: "/trial" },
 };
 
@@ -43,7 +43,7 @@ export default async function TrialPage({
               Your 30-day free trial is active{params.school ? ` for ${params.school}` : ""}!
             </h1>
             <p className="mt-2 text-sm text-ink-2">
-              Home field <span className="font-mono font-semibold text-ink">{params.icao || "configured"}</span> is provisioned on our flat-rate plan (${PRICE_MONTHLY}/mo after the trial).
+              Home field <span className="font-mono font-semibold text-ink">{params.icao || "configured"}</span> is set up. Nothing is charged for 30 days.
             </p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <Link
@@ -101,14 +101,14 @@ export default async function TrialPage({
               <div className="rounded-2xl border border-line bg-panel-2 p-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-ink-3">Flat-Rate School Pricing</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-ink-3">Free trial</p>
                     <p className="mt-1 text-2xl font-extrabold text-ink">
                       $0 today <span className="text-sm font-normal text-ink-3">for 30 days</span>
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-bold text-emerald-300">{`$${PRICE_MONTHLY}/mo flat rate`}</p>
-                    <p className="text-xs text-ink-3">Unlimited aircraft</p>
+                    <p className="text-sm font-bold text-emerald-300">{`From $${PRICE_BASE}/mo`}</p>
+                    <p className="text-xs text-ink-3">{`$${PRICE_PRO}/mo for 5+ airplanes`}</p>
                   </div>
                 </div>
               </div>

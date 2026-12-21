@@ -4,7 +4,7 @@ import { isDemoTenant } from "@/lib/demo/tenant";
 import { isGuideStep, type GuideStep } from "@/lib/demo/guide";
 import { loadSetupSteps } from "@/lib/setup/checklist";
 import { addDays, todayInTz } from "@/lib/dispatch/time";
-import { PRICE_MONTHLY, TRIAL_DAYS } from "@/lib/saas/founding-offer";
+import { PRICE_PRO, TRIAL_DAYS } from "@/lib/saas/plans";
 import { schoolHealth, type Health } from "./health";
 
 export const HQ_TZ = "America/Chicago";
@@ -145,7 +145,7 @@ export async function loadHq(opts: { nowMs?: number; showHidden?: boolean } = {}
     revenue: {
       mrr, arr: mrr * 12, paying: paying.length, pastDue: paying.filter((s) => s.status === "past_due").length,
       trialing: trialing.length, trialPipeline: trialing.reduce((n, s) => n + price(s), 0), canceled: lost.length,
-      goalYearly: GOAL_YEARLY, schoolsToGoal: Math.max(0, Math.ceil((GOAL_YEARLY / 12 - mrr) / PRICE_MONTHLY)),
+      goalYearly: GOAL_YEARLY, schoolsToGoal: Math.max(0, Math.ceil((GOAL_YEARLY / 12 - mrr) / PRICE_PRO)),
       cardCents30: counted.reduce((n, s) => n + s.cardCents30, 0),
     },
     funnel30: {
@@ -176,7 +176,7 @@ async function schoolRow(o: Org, nowMs: number, since30: string, hidden: boolean
   const count = { count: "exact" as const, head: true };
   const base = {
     name: o.name, tenantKey: key, email: o.contact_email, status: o.subscription_status,
-    priceCents: Number(o.monthly_price_cents ?? PRICE_MONTHLY * 100), createdAt: o.created_at,
+    priceCents: Number(o.monthly_price_cents ?? PRICE_PRO * 100), createdAt: o.created_at,
     source: o.source ?? null, canceledAt: o.canceled_at ?? null, cancelReason: o.cancel_reason ?? null, cancelComment: o.cancel_comment ?? null,
     paymentsOn: !!o.stripe_charges_enabled, hidden,
   };

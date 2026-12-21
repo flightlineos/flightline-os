@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { updateOrganizationSubscription, type PlanTier, type SubscriptionStatus } from "@/lib/saas/store";
 import { createServiceClient } from "@/lib/supabase/service";
 import { recordEvent } from "@/lib/founder/events";
+import { stripePriceFor } from "@/lib/saas/plan";
 
 const VALID_TIERS: PlanTier[] = ["starter", "pro", "fleet"];
 
@@ -31,9 +32,15 @@ function verifyStripeSignature(rawBody: string, signatureHeader: string | null, 
   });
 }
 
+function tierForPrice(priceId: string): PlanTier | undefined {
+  if (priceId === stripePriceFor("starter")) return "starter";
+  if (priceId === stripePriceFor("pro")) return "pro";
+  return undefined;
+}
+
 function parsePlanTier(raw: unknown): PlanTier | undefined {
   if (typeof raw !== "string") return undefined;
-  if (raw === "flat") return "starter";
+  if (raw === "flat") return "pro"; // the old single $249 plan
   return (VALID_TIERS as string[]).includes(raw) ? (raw as PlanTier) : undefined;
 }
 
@@ -80,6 +87,7 @@ export async function POST(req: Request) {
         cancellation_details?: { comment?: string | null; feedback?: string | null; reason?: string | null } | null;
         customer?: string;
         metadata?: Record<string, string | undefined>;
+        items?: { data?: { price?: { id?: string } }[] };
         subscription_details?: { metadata?: Record<string, string | undefined> };
       };
     };
@@ -94,7 +102,9 @@ export async function POST(req: Request) {
   const obj = event.data?.object;
   const metadata = obj?.metadata ?? obj?.subscription_details?.metadata ?? {};
   const organizationId = metadata.organizationId;
-  const planTier = parsePlanTier(metadata.planTier);
+  // The subscription's own price wins over metadata, so the plan stays right however the price was changed.
+  const priceId = obj?.items?.data?.[0]?.price?.id;
+  const planTier = (priceId ? tierForPrice(priceId) : undefined) ?? parsePlanTier(metadata.planTier);
 
   if (!organizationId) {
     return NextResponse.json({ ok: true, ignored: true, reason: "Missing organizationId metadata" });

@@ -91,7 +91,7 @@ function Dashboard({ d, showHidden }: { d: HqData; showHidden: boolean }) {
           <div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.min(100, (r.mrr / goalMonthly) * 100)}%` }} />
         </div>
         <p className="mt-2 text-sm font-semibold text-ink">
-          {r.schoolsToGoal === 0 ? "Goal reached." : `${r.schoolsToGoal} more paying school${r.schoolsToGoal === 1 ? "" : "s"} at $249/mo to reach the goal.`}
+          {r.schoolsToGoal === 0 ? "Goal reached." : `${r.schoolsToGoal} more Pro school${r.schoolsToGoal === 1 ? "" : "s"} at $249/mo to reach the goal (or 2.5 times as many at $99).`}
         </p>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
           <Tile label="Paying schools" value={String(r.paying)} />

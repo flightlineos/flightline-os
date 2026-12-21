@@ -7,6 +7,7 @@ import { mapDbError } from "@/lib/flights/errors";
 import { ensureSchoolLocation } from "@/lib/saas/location";
 import { requireRole } from "@/lib/session";
 import { createTenantSupabaseClient } from "@/lib/supabase/tenant";
+import { loadSchoolPlan, planLimitMessage } from "@/lib/saas/plan";
 
 const DATE_OPT = z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD").nullable();
 
@@ -35,6 +36,13 @@ export async function addAircraft(input: unknown): Promise<ActionResult<{ id: st
 
     const dupe = await supabase.from("aircraft").select("id").eq("ghl_location_id", locationId).ilike("tail_number", d.tailNumber).maybeSingle();
     if (dupe.data) return fail("ALREADY_EXISTS", `${d.tailNumber} is already in your fleet.`);
+
+    // FlightLine covers up to 4 airplanes; the 5th needs the school on Pro first (the form asks admins to confirm).
+    const plan = await loadSchoolPlan(locationId);
+    if (plan && plan.room < 1) {
+      const isAdmin = session.appRole === "admin";
+      return fail(isAdmin ? "PLAN_LIMIT" : "PLAN_LIMIT_ASK_ADMIN", planLimitMessage(isAdmin));
+    }
 
     const r1 = (n: number) => Math.round(n * 10) / 10;
     const { data, error } = await supabase
@@ -80,15 +88,19 @@ export async function importAircraft(input: unknown): Promise<AircraftImportResu
   const { supabase, locationId } = await createTenantSupabaseClient();
   const { data: existing } = await supabase.from("aircraft").select("tail_number").eq("ghl_location_id", locationId);
   const have = new Set((existing ?? []).map((a) => String(a.tail_number).toUpperCase()));
+  const plan = await loadSchoolPlan(locationId);
+  let room = plan ? plan.room : Infinity;
   const results: AircraftImportResult[] = [];
   for (const a of parsed.data) {
     if (have.has(a.tailNumber)) { results.push({ line: a.line, status: "skipped", message: "Already in your fleet" }); continue; }
+    if (room < 1) { results.push({ line: a.line, status: "error", message: "Over the 4 airplanes FlightLine covers. Move to FlightLine Pro on the Billing page, then import again." }); continue; }
     const { error } = await supabase.from("aircraft").insert({
       ghl_location_id: locationId, tail_number: a.tailNumber, make_model: a.makeModel, is_for_hire: true,
       current_hobbs: a.hobbs, current_tach: a.tach, hourly_rate_cents: a.hourlyRateCents,
     });
     if (error) { const m = mapDbError(error); results.push({ line: a.line, status: "error", message: m.message }); continue; }
     have.add(a.tailNumber);
+    room -= 1;
     results.push({ line: a.line, status: "created", message: a.hourlyRateCents === null ? "Added (no rate yet)" : "Added" });
   }
   if (results.some((r) => r.status === "created")) { revalidatePath("/maintenance"); revalidatePath("/dispatch"); revalidatePath("/billing"); }

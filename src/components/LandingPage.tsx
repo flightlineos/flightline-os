@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarCheck, Check, CheckCircle2, ChevronDown, ClipboardCheck, GraduationCap, Mail, NotebookPen, Plane, ShieldAlert, ShieldCheck, Sparkles, Wallet, Wrench, X } from "lucide-react";
 import DemoCheckIn from "@/components/landing/DemoCheckIn";
-import { PRICE_MONTHLY } from "@/lib/saas/founding-offer";
+import { BASE_MAX_AIRCRAFT, PLANS, PRICE_BASE } from "@/lib/saas/plans";
 import VisitTracker from "@/components/VisitTracker";
 import { FAQ } from "@/lib/landing/faq";
 import { TOPICS } from "@/lib/landing/topics";
@@ -44,7 +44,7 @@ const FIT_NO = [
 ];
 
 const INCLUDED = [
-  "Unlimited aircraft", "Unlimited instructors & students", "Automatic flight billing", "Online card payments",
+  "Unlimited instructors & students", "Automatic flight billing", "Online card payments",
   "Dispatch board & live weather", "Squawks & maintenance tracking", "Lesson notes & endorsement tracking", "Checkride progress for every student", "Email confirmations & reminders", "Support from the founder",
 ];
 
@@ -106,7 +106,7 @@ export default function LandingPage() {
             <div className="mt-7 flex flex-col items-center gap-3 lg:items-start">
               <Link href="/trial" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400"><span>Start my 30-day free trial</span><ArrowRight className="h-5 w-5" aria-hidden /></Link>
               <Link href="/demo" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl border border-line bg-panel px-8 py-3.5 text-sm font-bold text-ink hover:border-emerald-500">Or try the live demo first. No sales call, ready in seconds.</Link>
-              <p className="text-xs text-ink-2"><span className="font-bold text-vfr">Free for 30 days</span> • then <strong className="text-ink">${PRICE_MONTHLY}/mo</strong> flat • unlimited aircraft &amp; people • cancel anytime online</p>
+              <p className="text-xs text-ink-2"><span className="font-bold text-vfr">Free for 30 days</span> • then from <strong className="text-ink">${PRICE_BASE}/mo</strong> • unlimited instructors &amp; students • cancel anytime online</p>
             </div>
             <ul className="mx-auto mt-6 grid max-w-md gap-2 text-left text-sm text-ink-2 sm:grid-cols-2 lg:mx-0">
               {["Automatic flight billing", "Lesson notes & checkride progress", "Endorsement & squawk locks", "Online card payments"].map((t) => (
@@ -327,15 +327,28 @@ export default function LandingPage() {
       <section id="pricing" className="border-b border-line py-14 sm:py-20">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <div className="text-center">
-            <h2 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">One flat price. Unlimited everything.</h2>
-            <p className="mx-auto mt-2 max-w-xl text-sm text-ink-2">No per-airplane fees, no per-user fees, no setup fee, no contract.</p>
+            <h2 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">Simple pricing. Every feature on both plans.</h2>
+            <p className="mx-auto mt-2 max-w-xl text-sm text-ink-2">Pick the plan that fits your fleet. No per-user fees, no setup fee, no contract.</p>
           </div>
           <div className="liquid-glass mt-8 rounded-3xl p-6 sm:p-8">
-            <div className="text-center">
-              <div className="flex items-baseline justify-center gap-2">
-                <span className="text-6xl font-extrabold tracking-tight text-ink">${PRICE_MONTHLY}</span><span className="text-ink-2">/month</span>
-              </div>
-              <p className="mt-2 text-sm text-ink-2">Flat rate for your whole school, after a 30-day free trial.</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {[
+                { plan: PLANS.starter, fits: `For schools and clubs with up to ${BASE_MAX_AIRCRAFT} airplanes`, people: "Unlimited instructors and students" },
+                { plan: PLANS.pro, fits: `For ${BASE_MAX_AIRCRAFT + 1} or more airplanes`, people: "Unlimited airplanes, instructors and students" },
+              ].map(({ plan, fits, people }) => (
+                <div key={plan.name} className="rounded-2xl border border-line bg-panel p-5 text-center">
+                  <h3 className="text-base font-bold text-ink">{plan.name}</h3>
+                  <div className="mt-2 flex items-baseline justify-center gap-1">
+                    <span className="text-5xl font-extrabold tracking-tight text-ink">${plan.priceMonthly}</span><span className="text-ink-2">/month</span>
+                  </div>
+                  <p className="mt-3 text-sm text-ink-2">{fits}</p>
+                  <p className="mt-1 text-sm text-ink-2">{people}</p>
+                  <p className="mt-1 text-sm text-ink-2">Every feature included</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-5 text-center">
+              <p className="text-sm text-ink-2">After a 30-day free trial.</p>
               <p className="mt-1 text-sm text-ink-3">If it catches one unbilled flight a month, it has paid for itself.</p>
             </div>
             <ul className="mx-auto mt-6 grid max-w-xl gap-2 text-sm text-ink-2 sm:grid-cols-2">
@@ -374,7 +387,7 @@ export default function LandingPage() {
           <h2 className="text-2xl font-extrabold text-ink sm:text-4xl">Spend your time growing your school, not chasing paperwork.</h2>
           <p className="mx-auto mt-3 max-w-xl text-ink-2">Set it up this afternoon. Your next flight bills itself.</p>
           <Link href="/trial" className="mt-6 inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400"><span>Start my 30-day free trial</span><ArrowRight className="h-5 w-5" aria-hidden /></Link>
-          <p className="mt-2 text-xs text-ink-3">Free for 30 days • then ${PRICE_MONTHLY}/mo flat • cancel anytime online</p>
+          <p className="mt-2 text-xs text-ink-3">Free for 30 days • then from ${PRICE_BASE}/mo • cancel anytime online</p>
         </div>
       </section>
       <footer className="border-t border-line bg-panel/60 py-8 text-xs text-ink-3">

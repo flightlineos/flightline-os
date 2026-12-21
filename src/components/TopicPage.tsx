@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, Plane } from "lucide-react";
 import VisitTracker from "@/components/VisitTracker";
-import { PRICE_MONTHLY, TRIAL_DAYS } from "@/lib/saas/founding-offer";
+import { PRICE_BASE, PRICE_PRO, TRIAL_DAYS } from "@/lib/saas/plans";
 import { TOPICS, type Topic } from "@/lib/landing/topics";
 
 const BASE = (process.env.APP_URL || "https://flightlineos.com").replace(/\/+$/, "");
@@ -71,8 +71,8 @@ export default function TopicPage({ t }: { t: Topic }) {
           ))}
 
           <section className="liquid-glass rounded-3xl p-6 sm:p-8">
-            <h2 className="text-2xl font-extrabold tracking-tight">All of FlightLine, one flat price</h2>
-            <p className="mt-3 text-ink-2">Scheduling, automatic billing, online payments, maintenance tracking and training records, all kept up to date by one check-in. <strong className="text-ink">${PRICE_MONTHLY}/mo</strong> with unlimited aircraft, instructors and students. Free for {TRIAL_DAYS} days, month to month.</p>
+            <h2 className="text-2xl font-extrabold tracking-tight">All of FlightLine, priced by fleet size</h2>
+            <p className="mt-3 text-ink-2">Scheduling, automatic billing, online payments, maintenance tracking and training records, all kept up to date by one check-in. <strong className="text-ink">${PRICE_BASE}/mo</strong> for up to 4 airplanes, or <strong className="text-ink">${PRICE_PRO}/mo</strong> for 5 or more, with unlimited instructors and students. Free for {TRIAL_DAYS} days, month to month.</p>
           </section>
 
           <section aria-labelledby="topic-faq">
@@ -117,7 +117,7 @@ function Ctas() {
     <div className="mt-7 flex flex-col items-center gap-3">
       <Link href="/demo" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400">Try the live demo <ArrowRight className="h-5 w-5" aria-hidden /></Link>
       <Link href="/trial" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl border border-line bg-panel px-8 py-3.5 text-sm font-bold text-ink hover:border-emerald-500">Or start your {TRIAL_DAYS}-day free trial</Link>
-      <p className="text-xs text-ink-2"><span className="font-bold text-vfr">Free for {TRIAL_DAYS} days</span> • then <strong className="text-ink">${PRICE_MONTHLY}/mo</strong> flat • cancel anytime online</p>
+      <p className="text-xs text-ink-2"><span className="font-bold text-vfr">Free for {TRIAL_DAYS} days</span> • then from <strong className="text-ink">${PRICE_BASE}/mo</strong> • cancel anytime online</p>
     </div>
   );
 }

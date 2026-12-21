@@ -3,7 +3,7 @@ import "./globals.css";
 import RegisterServiceWorker from "@/components/push/RegisterServiceWorker";
 
 const SITE_TITLE = "Flight School Scheduling & Billing Software | FlightLine";
-const SITE_DESCRIPTION = "Scheduling, automatic billing, online payments, maintenance tracking and training records for Part 61 flight schools and flying clubs. Try the live demo free — no sales call. $249/mo flat.";
+const SITE_DESCRIPTION = "Scheduling, automatic billing, online payments, maintenance tracking and training records for Part 61 flight schools and flying clubs. Try the live demo free — no sales call. From $99/mo.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL || "https://flightlineos.com"),

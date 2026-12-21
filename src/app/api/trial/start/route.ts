@@ -9,6 +9,9 @@ import { after } from "next/server";
 import { sendWelcomeEmail } from "@/lib/email/account";
 import { createServiceClient } from "@/lib/supabase/service";
 import { SRC_COOKIE, decodeSource } from "@/lib/founder/source";
+import { stripePriceFor } from "@/lib/saas/plan";
+import { recordEvent } from "@/lib/founder/events";
+import { stripe } from "@/lib/payments/stripe";
 
 const StartTrialSchema = z.object({
   schoolName: z.string().min(2, "Enter your flight school name").max(120),
@@ -18,6 +21,7 @@ const StartTrialSchema = z.object({
   email: z.string().email("Enter a valid email address"),
   username: UsernameSchema,
   password: PasswordSchema,
+  fleet: z.enum(["small", "large"], { message: "Choose how many airplanes you fly" }),
 });
 
 export async function POST(req: Request) {
@@ -29,7 +33,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: msg }, { status: 400 });
     }
 
-    const { schoolName, homeIcao, timezone, ownerName, email, username, password } = parsed.data;
+    const { schoolName, homeIcao, timezone, ownerName, email, username, password, fleet } = parsed.data;
+    const planTier = fleet === "large" ? "pro" : "starter";
+    if (process.env.STRIPE_SECRET_KEY && !stripePriceFor(planTier)) {
+      // Stripe is live but this plan has no price set up: never start a school without billing.
+      await recordEvent("error", "trial signup", `No Stripe price configured for plan ${planTier}`);
+      return NextResponse.json({ ok: false, error: "We couldn't start your trial just now. Email support@flightlineos.com and we'll get you set up." }, { status: 503 });
+    }
     // Check before creating the organization so a taken username doesn't leave an orphaned school.
     if (await isUsernameTaken(username)) {
       return NextResponse.json({ ok: false, error: "That username is taken. Try another." }, { status: 409 });
@@ -42,7 +52,7 @@ export async function POST(req: Request) {
       name: schoolName,
       homeIcao,
       timezone,
-      planTier: "starter",
+      planTier,
       subscriptionStatus: "trialing",
       contactEmail: email,
     });
@@ -92,7 +102,7 @@ export async function POST(req: Request) {
     );
 
     const secretKey = process.env.STRIPE_SECRET_KEY;
-    const priceId = process.env.STRIPE_PRICE_FLAT || process.env.STRIPE_PRICE_STARTER;
+    const priceId = stripePriceFor(planTier);
     const baseUrl = env().APP_URL.replace(/\/+$/, "");
 
     if (!secretKey || !priceId) {
@@ -107,31 +117,19 @@ export async function POST(req: Request) {
       return preview;
     }
 
-    const params = new URLSearchParams({
+    const checkout = await stripe<{ url?: string }>("POST", "checkout/sessions", {
       mode: "subscription",
       success_url: `${baseUrl}/trial?activated=1&school=${encodeURIComponent(org.name)}&icao=${encodeURIComponent(org.homeIcao)}`,
       cancel_url: `${baseUrl}/trial?canceled=1`,
       customer_email: email,
-      "line_items[0][price]": priceId,
-      "line_items[0][quantity]": "1",
-      "subscription_data[trial_period_days]": "30",
-      "subscription_data[metadata][organizationId]": org.id,
-      "metadata[organizationId]": org.id,
+      line_items: [{ price: priceId, quantity: 1 }],
+      subscription_data: { trial_period_days: 30, metadata: { organizationId: org.id, planTier } },
+      metadata: { organizationId: org.id, planTier },
     });
-
-    const stripeRes = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${secretKey}`,
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: params.toString(),
-    });
-
-    const session = (await stripeRes.json()) as { url?: string; error?: { message?: string } };
-    if (!stripeRes.ok || !session.url) {
+    const session = checkout.ok ? checkout.data : null;
+    if (!session?.url) {
       return NextResponse.json(
-        { ok: false, error: session.error?.message || "Unable to start trial checkout" },
+        { ok: false, error: (!checkout.ok && checkout.message) || "Unable to start trial checkout" },
         { status: 502 }
       );
     }

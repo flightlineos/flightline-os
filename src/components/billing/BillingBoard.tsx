@@ -11,6 +11,8 @@ import type { PaymentsStatus } from "@/lib/payments/connect";
 import OnlinePaymentsCard from "./OnlinePaymentsCard";
 import ReplyToCard from "./ReplyToCard";
 import ManageSubscriptionButton from "./ManageSubscriptionButton";
+import PlanCard from "./PlanCard";
+import type { PlanKey } from "@/lib/saas/plans";
 
 const field = "h-10 w-full rounded-lg border border-line bg-panel-2 px-2.5 font-mono text-sm tabular-nums text-ink focus:border-emerald-500 focus:outline-none";
 const lbl = "mb-1 block text-[11px] font-semibold uppercase tracking-wide text-ink-3";
@@ -81,7 +83,7 @@ function InstructorRateForm({ p }: { p: InstructorRateRow }) {
   );
 }
 
-export default function BillingBoard({ data, payments, isAdmin, flash, replyTo = "" }: { data: BillingOverview; payments: PaymentsStatus; isAdmin: boolean; flash?: "return" | "refresh"; replyTo?: string }) {
+export default function BillingBoard({ data, payments, isAdmin, flash, replyTo = "", plan = null }: { data: BillingOverview; payments: PaymentsStatus; isAdmin: boolean; flash?: "return" | "refresh"; replyTo?: string; plan?: { plan: PlanKey; aircraftCount: number } | null }) {
   const owing = data.students.filter((s) => s.balanceCents > 0).length;
   const noRates = data.aircraft.every((a) => !a.hourlyRateCents) && data.instructors.every((p) => !p.flightRateCents);
   return (
@@ -100,6 +102,7 @@ export default function BillingBoard({ data, payments, isAdmin, flash, replyTo =
           </div>
         )}
       </header>
+      {isAdmin && plan && <PlanCard plan={plan.plan} aircraftCount={plan.aircraftCount} />}
 
       {!data.ready && <p role="alert" className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-4 text-sm text-amber-200">Billing isn&apos;t switched on for this database yet. Run the billing SQL migration in Supabase, then reload this page.</p>}
       {data.ready && noRates && <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-sm text-ink-2"><strong className="text-ink">Start here:</strong> set an hourly rate for each aircraft and instructor below. From then on, every check-in creates the charges for you.</p>}

@@ -21,7 +21,7 @@ export const TOPICS: Topic[] = [
   {
     slug: "flight-school-scheduling-software",
     title: "Flight School Scheduling Software | FlightLine",
-    description: "Schedule every airplane and instructor on one dispatch board. Students book their own flights, get reminders, and see lessons in their calendar. $249/mo flat.",
+    description: "Schedule every airplane and instructor on one dispatch board. Students book their own flights, get reminders, and see lessons in their calendar. From $99/mo.",
     nav: "Scheduling",
     eyebrow: "Flight school scheduling software",
     h1: "Scheduling that keeps your airplanes flying and your phone quiet.",
@@ -50,13 +50,13 @@ export const TOPICS: Topic[] = [
     faq: [
       { q: "Can students book their own flights?", a: "Yes. Students book open times with an instructor and an airplane from their phone or computer, and the booking emails and calendar invites go out automatically." },
       { q: "Does it work on phones?", a: "Yes. Students and instructors add FlightLine to their phone's home screen in one tap. It opens full screen and sends notifications for bookings, weather holds and reminders." },
-      { q: "How much does it cost?", a: "$249 a month flat, with unlimited aircraft, instructors and students. The first 30 days are free, and it's month to month." },
+      { q: "How much does it cost?", a: "$99 a month for up to 4 airplanes, or $249 a month for 5 or more, with unlimited instructors and students on both. The first 30 days are free, and it's month to month." },
     ],
   },
   {
     slug: "flight-school-billing-software",
     title: "Flight School Billing Software | Automatic Flight Billing | FlightLine",
-    description: "Every flight billed at check-in, at your aircraft and instructor rates. Students pay by card from their phone, straight to your Stripe account. $249/mo flat.",
+    description: "Every flight billed at check-in, at your aircraft and instructor rates. Students pay by card from their phone, straight to your Stripe account. From $99/mo.",
     nav: "Billing & payments",
     eyebrow: "Flight school billing software",
     h1: "Every flight billed. Every student able to pay from their phone.",
@@ -86,7 +86,7 @@ export const TOPICS: Topic[] = [
   {
     slug: "aircraft-maintenance-tracking",
     title: "Aircraft Maintenance & Squawk Tracking for Flight Schools | FlightLine",
-    description: "Squawks from the ramp with photos, grounding squawks that block dispatch, and 100-hour and annual countdowns kept up to date by every check-in. $249/mo flat.",
+    description: "Squawks from the ramp with photos, grounding squawks that block dispatch, and 100-hour and annual countdowns kept up to date by every check-in. From $99/mo.",
     nav: "Maintenance & squawks",
     eyebrow: "Aircraft maintenance tracking",
     h1: "No grounded airplane goes out because a note was on a clipboard.",
@@ -116,7 +116,7 @@ export const TOPICS: Topic[] = [
   {
     slug: "flight-training-records-software",
     title: "Flight Training Records & Lesson Notes Software | FlightLine",
-    description: "Lesson notes after every flight, \"last time\" notes before the next one, checkride progress on every student's phone, and endorsement tracking. $249/mo flat.",
+    description: "Lesson notes after every flight, \"last time\" notes before the next one, checkride progress on every student's phone, and endorsement tracking. From $99/mo.",
     nav: "Training records",
     eyebrow: "Flight training records",
     h1: "No more \"So… what did we do last time?\"",
@@ -147,7 +147,7 @@ export const TOPICS: Topic[] = [
   {
     slug: "flying-club-software",
     title: "Flying Club Scheduling & Billing Software | FlightLine",
-    description: "Members book the airplanes themselves, every flight is billed at check-in, and members pay by card. Squawks and maintenance countdowns included. $249/mo flat.",
+    description: "Members book the airplanes themselves, every flight is billed at check-in, and members pay by card. Squawks and maintenance countdowns included. From $99/mo.",
     nav: "Flying clubs",
     eyebrow: "Software for flying clubs",
     h1: "Run your flying club without a volunteer treasurer chasing members.",
@@ -169,7 +169,7 @@ export const TOPICS: Topic[] = [
       },
     ],
     faq: [
-      { q: "Is the price per member?", a: "No. It's $249 a month flat with unlimited aircraft, instructors and members." },
+      { q: "Is the price per member?", a: "No. It's $99 a month for up to 4 airplanes, or $249 for 5 or more, with unlimited members and instructors." },
       { q: "Where do member payments go?", a: "Straight to the club's own Stripe account, then to the club's bank. FlightLine never holds the money." },
       { q: "Can we try it first?", a: "Yes. Click around a live demo school with no signup beyond your first name and email, or start a 30-day free trial with your own airplanes and members." },
     ],
