@@ -8,8 +8,12 @@ import { updateOrganizationSubscription } from "./store";
 
 /** The Stripe price for a plan. Pro falls back to the older single-price variables. */
 export function stripePriceFor(plan: PlanKey): string | null {
-  if (plan === "starter") return process.env.STRIPE_PRICE_BASE || null;
-  return process.env.STRIPE_PRICE_PRO || process.env.STRIPE_PRICE_FLAT || process.env.STRIPE_PRICE_STARTER || null;
+  const raw = plan === "starter"
+    ? process.env.STRIPE_PRICE_BASE
+    : process.env.STRIPE_PRICE_PRO || process.env.STRIPE_PRICE_FLAT || process.env.STRIPE_PRICE_STARTER;
+  const id = raw?.trim();
+  // Only a real Stripe price ID counts (an amount like "99" pasted by mistake would fail at checkout).
+  return id && id.startsWith("price_") ? id : null;
 }
 
 export type SchoolPlan = {
