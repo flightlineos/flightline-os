@@ -10,6 +10,7 @@ import SpreadsheetImport from "@/components/import/SpreadsheetImport";
 import { AIRCRAFT_TEMPLATE, parseAircraft, type AircraftImportRow } from "@/lib/import/table";
 import type { MaintenanceAircraft, MaintenanceData } from "@/lib/maintenance/load";
 import AddAircraftForm from "./AddAircraftForm";
+import RemoveAircraft, { type Removed } from "./RemoveAircraft";
 
 const field = "h-11 w-full rounded-lg border border-line bg-panel-2 px-3 font-mono text-sm tabular-nums text-ink focus:border-emerald-500 focus:outline-none disabled:opacity-60";
 const lbl = "mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-3";
@@ -24,7 +25,7 @@ function CountdownPill({ label, valueText, warn, overdue }: { label: string; val
   );
 }
 
-function AircraftCard({ ac, canEdit }: { ac: MaintenanceAircraft; canEdit: boolean }) {
+function AircraftCard({ ac, canEdit, onRemoved }: { ac: MaintenanceAircraft; canEdit: boolean; onRemoved: (r: Removed) => void }) {
   const router = useRouter();
   const [makeModel, setMakeModel] = useState(ac.makeModel ?? "");
   const [status, setStatus] = useState<MaintenanceAircraft["status"]>(ac.status);
@@ -156,13 +157,21 @@ function AircraftCard({ ac, canEdit }: { ac: MaintenanceAircraft; canEdit: boole
 
       {error && <p role="alert" className="mt-3 rounded-lg border border-red-500/40 bg-red-500/15 px-3 py-2 text-xs font-semibold text-red-300">{error}</p>}
       {savedMsg && !error && <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-emerald-300"><CheckCircle2 className="h-4 w-4" aria-hidden />{savedMsg} — dispatch and student availability updated.</p>}
+      {canEdit && <RemoveAircraft aircraftId={ac.id} tail={ac.tail} onRemoved={onRemoved} />}
     </form>
   );
 }
 
 export default function MaintenanceBoard({ data }: { data: MaintenanceData }) {
+  const [removed, setRemoved] = useState<Removed | null>(null);
   return (
     <main className="mx-auto max-w-6xl space-y-4 p-3 md:p-6">
+      {removed && (
+        <p role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+          {removed.tail} was removed from your fleet.
+          {removed.canSwitchDown && <> You&apos;re down to 4 airplanes or fewer, so you can <Link href="/billing" className="font-semibold underline">switch to FlightLine at $99/mo</Link> on the Billing page.</>}
+        </p>
+      )}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-bold text-ink"><Wrench className="h-5 w-5 text-emerald-400" aria-hidden />Fleet &amp; Maintenance</h1>
@@ -190,7 +199,7 @@ export default function MaintenanceBoard({ data }: { data: MaintenanceData }) {
       {data.aircraft.length === 0 ? (
         <div className="rounded-xl border border-dashed border-line bg-panel p-6 text-center text-sm text-ink-2">{data.canEdit ? "No aircraft yet. Add your first one above and it will appear on the Dispatch board." : "No aircraft yet. An admin or dispatcher can add them here."}</div>
       ) : (
-        <div className="space-y-4">{data.aircraft.map((ac) => <AircraftCard key={ac.id} ac={ac} canEdit={data.canEdit} />)}</div>
+        <div className="space-y-4">{data.aircraft.map((ac) => <AircraftCard key={ac.id} ac={ac} canEdit={data.canEdit} onRemoved={setRemoved} />)}</div>
       )}
     </main>
   );

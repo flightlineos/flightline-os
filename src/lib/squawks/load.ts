@@ -13,15 +13,16 @@ export type SquawkBoardData = { timezone: string; viewerRole: "admin" | "dispatc
 export async function loadSquawks(supabase: SupabaseClient, locationId: string, viewerRole: SquawkBoardData["viewerRole"]): Promise<SquawkBoardData> {
   const [loc, ac, pe, sq] = await Promise.all([
     supabase.from("locations").select("timezone").eq("ghl_location_id", locationId).maybeSingle(),
-    supabase.from("aircraft").select("id, tail_number, status").eq("ghl_location_id", locationId).order("tail_number"),
+    supabase.from("aircraft").select("id, tail_number, status, retired_at").eq("ghl_location_id", locationId).order("tail_number"),
     supabase.from("people").select("ghl_user_id, full_name").eq("ghl_location_id", locationId),
     supabase.from("squawks").select("*").eq("ghl_location_id", locationId).order("created_at", { ascending: false }).limit(200),
   ]);
   for (const [n, r] of [["location", loc], ["aircraft", ac], ["people", pe], ["squawks", sq]] as const) if (r.error) throw new Error(`${n} read failed: ${r.error.message}`);
 
   const timezone = (loc.data as Row | null)?.timezone ? String((loc.data as Row).timezone) : "America/Chicago";
-  const aircraft = ((ac.data ?? []) as Row[]).map((a) => ({ id: String(a.id), tail: String(a.tail_number), status: String(a.status) }));
-  const tailOf = new Map(aircraft.map((a) => [a.id, a.tail]));
+  const acRows = (ac.data ?? []) as Row[];
+  const tailOf = new Map(acRows.map((a) => [String(a.id), String(a.tail_number)])); // removed airplanes too, for old squawks
+  const aircraft = acRows.filter((a) => !a.retired_at).map((a) => ({ id: String(a.id), tail: String(a.tail_number), status: String(a.status) }));
   const nameOf = new Map(((pe.data ?? []) as Row[]).map((p) => [String(p.ghl_user_id), String(p.full_name)]));
 
   const rows = (sq.data ?? []) as Row[];

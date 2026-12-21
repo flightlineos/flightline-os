@@ -28,7 +28,7 @@ export async function loadSchoolPlan(tenantKey: string): Promise<SchoolPlan | nu
   const svc = createServiceClient();
   const { data: org } = await svc.from("organizations").select("id, plan_tier, stripe_customer_id, subscription_status").eq("tenant_key", tenantKey).maybeSingle();
   if (!org) return null;
-  const { count } = await svc.from("aircraft").select("id", { count: "exact", head: true }).eq("ghl_location_id", tenantKey);
+  const { count } = await svc.from("aircraft").select("id", { count: "exact", head: true }).eq("ghl_location_id", tenantKey).is("retired_at", null);
   const plan = planKey(org.plan_tier as string | null);
   const aircraftCount = count ?? 0;
   return {

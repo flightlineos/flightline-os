@@ -37,7 +37,7 @@ export async function loadMyFlights(supabase: SupabaseClient, locationId: string
     supabase.from("locations").select("timezone").eq("ghl_location_id", locationId).maybeSingle(),
     supabase.from("reservations").select("*").eq("ghl_location_id", locationId).eq("student_id", meId).eq("status", "booked").order("start_time").limit(50),
     supabase.from("reservations").select("*").eq("ghl_location_id", locationId).eq("student_id", meId).eq("status", "checked_in").order("start_time", { ascending: false }).limit(5),
-    supabase.from("aircraft").select("id, tail_number, make_model, status, current_hobbs, current_tach").eq("ghl_location_id", locationId).order("tail_number"),
+    supabase.from("aircraft").select("id, tail_number, make_model, status, current_hobbs, current_tach, retired_at").eq("ghl_location_id", locationId).order("tail_number"),
     supabase.from("people").select("id, full_name, role, active").eq("ghl_location_id", locationId),
     supabase.rpc("student_availability", { p_from: new Date(now).toISOString(), p_to: new Date(now + 90 * 86_400_000).toISOString() }),
   ]);
@@ -72,7 +72,7 @@ export async function loadMyFlights(supabase: SupabaseClient, locationId: string
   return {
     timezone, nowMs: now, name: String((me.data as Row).full_name),
     upcoming: ((rs.data ?? []) as Row[]).map(map), recent: ((done.data ?? []) as Row[]).map(map),
-    aircraft: aircraftRows.map((a) => ({ id: String(a.id), tail: String(a.tail_number), makeModel: (a.make_model as string | null) ?? null, available: a.status === "available" })),
+    aircraft: aircraftRows.filter((a) => !a.retired_at).map((a) => ({ id: String(a.id), tail: String(a.tail_number), makeModel: (a.make_model as string | null) ?? null, available: a.status === "available" })),
     cfis: people.filter((p) => p.role === "cfi").map((p) => ({ id: String(p.id), name: String(p.full_name), active: !!p.active })),
     busy: ((busy.data ?? []) as Row[]).map((b) => ({
       aircraftId: (b.aircraft_id as string | null) ?? null, cfiId: (b.cfi_id as string | null) ?? null,

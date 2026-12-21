@@ -3,6 +3,7 @@
 import { env } from "@/lib/env";
 import { requireRole, requireSession, type Session } from "@/lib/session";
 import { createTenantSupabaseClient } from "@/lib/supabase/tenant";
+import { createServiceClient } from "@/lib/supabase/service";
 import { after } from "next/server";
 import { fail, guard, invalid, isStaff, scheduleDelivery, STAFF, type ActionResult } from "@/lib/actions/common";
 import { notifyStaffOfStudentChange, notifyWeatherHold, sendBookingEmails, sendReceiptEmail, type BookingEvent } from "@/lib/email/flights";
@@ -49,6 +50,13 @@ async function myPersonId(session: Session): Promise<string | null> {
 }
 
 // ---------------------------------------------------------------------------------------------
+const REMOVED_MSG = "That airplane was removed from the fleet. Pick another one.";
+/** Removed (retired) airplanes keep their history but can't be booked. */
+async function aircraftRemoved(locationId: string, aircraftId: string): Promise<boolean> {
+  const { data } = await createServiceClient().from("aircraft").select("retired_at").eq("id", aircraftId).eq("ghl_location_id", locationId).maybeSingle();
+  return !!data?.retired_at;
+}
+
 export async function bookFlight(input: unknown): Promise<ActionResult<{ reservationId: string }>> {
   return guard<{ reservationId: string }>(async () => {
     const parsed = BookInput.safeParse(input);
@@ -68,6 +76,7 @@ export async function bookFlight(input: unknown): Promise<ActionResult<{ reserva
       return { ok: false, code: "INVALID_INPUT", message: "Choose a student.", fieldErrors: { studentId: ["Choose a student"] } };
     }
 
+    if (v.aircraftId && (await aircraftRemoved(locationId, v.aircraftId))) return fail("AIRCRAFT_REMOVED", REMOVED_MSG);
     if (v.flightType === "solo") {
       const block = await soloBlock(locationId, studentId, v.startTime);
       if (block) return fail("SOLO_NOT_CURRENT", block);
@@ -120,6 +129,7 @@ export async function updateFlight(input: unknown): Promise<ActionResult<{ reser
     if (v.startTime !== undefined) patch.start_time = v.startTime;
     if (v.endTime !== undefined) patch.end_time = v.endTime;
     if (v.aircraftId !== undefined) patch.aircraft_id = v.aircraftId;
+    if (v.aircraftId && (await aircraftRemoved(locationId, v.aircraftId))) return fail("AIRCRAFT_REMOVED", REMOVED_MSG);
     if (v.cfiId !== undefined) patch.cfi_id = v.cfiId;
     if (v.departureAirportId !== undefined) patch.departure_airport_id = v.departureAirportId;
     if (v.estimatedTachHours !== undefined) patch.estimated_tach_hours = v.estimatedTachHours;

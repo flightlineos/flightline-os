@@ -67,7 +67,8 @@ export async function loadDispatchData(
   const icaoOf = new Map(airports.map((a) => [a.id, a.icao]));
 
   const aircraftRows = (ac.data ?? []) as Row[];
-  const aircraft: AircraftLite[] = aircraftRows.map((a) => {
+  // Removed airplanes are off the board, but past flights still show their tail number.
+  const aircraft: AircraftLite[] = aircraftRows.filter((a) => !a.retired_at).map((a) => {
     const next = num(a.next_100hr_tach);
     return {
       id: String(a.id), tail: String(a.tail_number), makeModel: (a.make_model as string | null) ?? null,
@@ -84,7 +85,7 @@ export async function loadDispatchData(
       fuelPriceCentsPerGal: num(a.fuel_price_cents_per_gal),
     };
   });
-  const tailOf = new Map(aircraft.map((a) => [a.id, a.tail]));
+  const tailOf = new Map(aircraftRows.map((a) => [String(a.id), String(a.tail_number)]));
 
   const reservations: ReservationLite[] = ((rs.data ?? []) as Row[]).map((r) => {
     return {

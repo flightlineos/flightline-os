@@ -77,7 +77,7 @@ export async function loadBillingOverview(locationId: string): Promise<BillingOv
 
   const peopleRows = (people.data ?? []) as Row[];
   const aircraftRows = (aircraft.data ?? []) as Row[];
-  const aircraftOut: AircraftRateRow[] = aircraftRows.map((a) => ({
+  const aircraftOut: AircraftRateRow[] = aircraftRows.filter((a) => !a.retired_at).map((a) => ({
     id: String(a.id), tail: String(a.tail_number), hourlyRateCents: num(a.hourly_rate_cents),
     billingBasis: a.billing_basis === "tach" ? "tach" : "hobbs", fuelBilling: a.fuel_billing === "dry" ? "dry" : "wet",
     fuelPriceCentsPerGal: num(a.fuel_price_cents_per_gal),
@@ -116,7 +116,7 @@ export async function loadBillingOverview(locationId: string): Promise<BillingOv
     const rs = await svc.from("reservations").select("id, student_id, aircraft_id, cfi_id, flight_type").eq("ghl_location_id", locationId).in("id", unbilledRows.map((c) => String(c.reservation_id)));
     const byId = new Map(((rs.data ?? []) as Row[]).map((r) => [String(r.id), r]));
     const nameOf = new Map(peopleRows.map((p) => [String(p.id), String(p.full_name)]));
-    const tailOf = new Map(aircraftOut.map((a) => [a.id, a.tail]));
+    const tailOf = new Map(aircraftRows.map((a) => [String(a.id), String(a.tail_number)])); // removed airplanes too
     unbilled = unbilledRows.flatMap((c) => {
       const r = byId.get(String(c.reservation_id));
       if (!r) return [];

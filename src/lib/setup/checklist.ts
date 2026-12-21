@@ -7,8 +7,8 @@ export async function loadSetupSteps(tenantKey: string): Promise<SetupStep[]> {
   const svc = createServiceClient();
   const count = { count: "exact" as const, head: true };
   const [aircraft, aircraftNoRate, cfiNoRate, students, instructors, org, reservations] = await Promise.all([
-    svc.from("aircraft").select("id", count).eq("ghl_location_id", tenantKey),
-    svc.from("aircraft").select("id", count).eq("ghl_location_id", tenantKey).eq("is_for_hire", true).is("hourly_rate_cents", null),
+    svc.from("aircraft").select("id", count).eq("ghl_location_id", tenantKey).is("retired_at", null),
+    svc.from("aircraft").select("id", count).eq("ghl_location_id", tenantKey).is("retired_at", null).eq("is_for_hire", true).is("hourly_rate_cents", null),
     svc.from("people").select("id", count).eq("ghl_location_id", tenantKey).eq("role", "cfi").eq("active", true).is("flight_rate_cents", null),
     svc.from("people").select("id", count).eq("ghl_location_id", tenantKey).eq("role", "student").eq("active", true),
     svc.from("people").select("id", count).eq("ghl_location_id", tenantKey).eq("role", "cfi").eq("active", true),

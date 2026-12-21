@@ -186,7 +186,7 @@ async function schoolRow(o: Org, nowMs: number, since30: string, hidden: boolean
       svc.from("checkins").select("created_at").eq("ghl_location_id", key).order("created_at", { ascending: false }).limit(1).maybeSingle(),
       svc.from("people").select("id", count).eq("ghl_location_id", key).eq("role", "student").eq("active", true),
       svc.from("people").select("id", count).eq("ghl_location_id", key).eq("role", "cfi").eq("active", true),
-      svc.from("aircraft").select("id", count).eq("ghl_location_id", key),
+      svc.from("aircraft").select("id", count).eq("ghl_location_id", key).is("retired_at", null),
       svc.from("lesson_debriefs").select("id", count).eq("ghl_location_id", key).gte("created_at", since30),
       svc.from("ledger_entries").select("amount_cents").eq("ghl_location_id", key).eq("kind", "payment").eq("method", "card").gte("created_at", since30).limit(5000),
       svc.from("reservations").select("student_id").eq("ghl_location_id", key).eq("status", "checked_in").gte("end_time", since30).limit(5000),

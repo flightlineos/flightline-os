@@ -9,7 +9,7 @@ export default async function WhoAmI() {
   const { supabase, session, locationId } = await createTenantSupabaseClient();
 
   const [aircraft, people] = await Promise.all([
-    supabase.from("aircraft").select("tail_number, status").eq("ghl_location_id", locationId),
+    supabase.from("aircraft").select("tail_number, status").eq("ghl_location_id", locationId).is("retired_at", null),
     supabase.from("people").select("full_name, role").eq("ghl_location_id", locationId),
   ]);
 

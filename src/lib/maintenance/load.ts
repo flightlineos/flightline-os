@@ -29,7 +29,7 @@ export type MaintenanceData = { timezone: string; today: string; canEdit: boolea
 export async function loadMaintenanceData(supabase: SupabaseClient, locationId: string, role: AppRole): Promise<MaintenanceData> {
   const [loc, ac, sq] = await Promise.all([
     supabase.from("locations").select("timezone").eq("ghl_location_id", locationId).maybeSingle(),
-    supabase.from("aircraft").select("*").eq("ghl_location_id", locationId).order("tail_number"),
+    supabase.from("aircraft").select("*").eq("ghl_location_id", locationId).is("retired_at", null).order("tail_number"),
     supabase.from("squawks").select("aircraft_id").eq("ghl_location_id", locationId).eq("status", "open"),
   ]);
   for (const [name, r] of [["location", loc], ["aircraft", ac], ["squawks", sq]] as const) {
