@@ -81,6 +81,7 @@ export async function POST(req: Request) {
         id?: string;
         status?: string;
         payment_status?: string;
+        amount_paid?: number;
         trial_end?: number | null;
         canceled_at?: number | null;
         cancel_at_period_end?: boolean;
@@ -125,7 +126,9 @@ export async function POST(req: Request) {
       nextStatus = mapStripeSubStatus(obj?.status) ?? (obj?.trial_end ? "trialing" : "active");
       break;
     case "invoice.paid":
-      nextStatus = "active";
+      // A trial starts with a $0 invoice that is "paid" at once: that is not a paying school. Only real money
+      // makes it active; the subscription events carry the trialing status.
+      nextStatus = (obj?.amount_paid ?? 0) > 0 ? "active" : undefined;
       break;
     case "invoice.payment_failed":
       nextStatus = "past_due";
