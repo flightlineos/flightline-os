@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PasswordInput from "@/components/ui/PasswordInput";
 import { redirect } from "next/navigation";
 import { KeyRound, ShieldAlert } from "lucide-react";
 import { PasswordSchema } from "@/lib/auth/password";
@@ -51,9 +52,9 @@ export default async function ResetPage({ searchParams }: { searchParams: Promis
             {error && ERRORS[error] && <p role="alert" className="flex items-start gap-2 rounded-lg bg-red-950/60 p-3 text-sm text-red-200"><ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {ERRORS[error]}</p>}
             <input type="hidden" name="token" value={token} />
             <label className="block text-xs font-semibold text-ink-2" htmlFor="password">New password</label>
-            <input id="password" name="password" type="password" required minLength={8} autoFocus autoComplete="new-password" className={inputClass} />
+            <PasswordInput id="password" name="password" required minLength={8} autoFocus autoComplete="new-password" className={inputClass} />
             <label className="block text-xs font-semibold text-ink-2" htmlFor="confirm">Type it again</label>
-            <input id="confirm" name="confirm" type="password" required minLength={8} autoComplete="new-password" className={inputClass} />
+            <PasswordInput id="confirm" name="confirm" required minLength={8} autoComplete="new-password" className={inputClass} />
             <PendingSubmit className="flex min-h-[48px] w-full items-center justify-center rounded-lg bg-emerald-500 px-4 font-semibold text-canvas">Save password</PendingSubmit>
           </form>
         )}

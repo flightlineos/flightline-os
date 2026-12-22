@@ -1,4 +1,5 @@
 import { ShieldAlert } from "lucide-react";
+import PasswordInput from "@/components/ui/PasswordInput";
 import { changePassword } from "@/app/(app)/account/actions";
 
 const ERRORS: Record<string, string> = {
@@ -25,15 +26,15 @@ export default function PasswordForm({ first = false, next, error, done }: { fir
       {done && <p role="status" className="rounded-lg bg-emerald-500/15 p-3 text-sm text-emerald-200">Password updated. Your other devices were signed out.</p>}
       <label className="block space-y-1.5">
         <span className="text-xs font-semibold text-ink-2">{first ? "Temporary password" : "Current password"}</span>
-        <input name="current" type="password" required autoComplete="current-password" className={inputClass} />
+        <PasswordInput name="current" required autoComplete="current-password" className={inputClass} />
       </label>
       <label className="block space-y-1.5">
         <span className="text-xs font-semibold text-ink-2">New password (8+ characters)</span>
-        <input name="password" type="password" required minLength={8} autoComplete="new-password" className={inputClass} />
+        <PasswordInput name="password" required minLength={8} autoComplete="new-password" className={inputClass} />
       </label>
       <label className="block space-y-1.5">
         <span className="text-xs font-semibold text-ink-2">Confirm new password</span>
-        <input name="confirm" type="password" required minLength={8} autoComplete="new-password" className={inputClass} />
+        <PasswordInput name="confirm" required minLength={8} autoComplete="new-password" className={inputClass} />
       </label>
       <button type="submit" className="min-h-[48px] w-full rounded-lg bg-emerald-500 px-4 font-semibold text-canvas hover:bg-emerald-400">
         {first ? "Save password" : "Change password"}

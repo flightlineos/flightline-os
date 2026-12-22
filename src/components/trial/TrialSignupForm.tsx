@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import PasswordInput from "@/components/ui/PasswordInput";
 import { useState } from "react";
 import { ArrowRight, CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
 import { BASE_MAX_AIRCRAFT, PLANS } from "@/lib/saas/plans";
@@ -171,9 +172,9 @@ export default function TrialSignupForm() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-3">Password</label>
-            <input
-              type="password"
+            <label htmlFor="trial-password" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-3">Password</label>
+            <PasswordInput
+              id="trial-password"
               required
               minLength={8}
               autoComplete="new-password"
