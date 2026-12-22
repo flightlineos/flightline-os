@@ -89,6 +89,7 @@ export async function POST(req: Request) {
         metadata?: Record<string, string | undefined>;
         items?: { data?: { price?: { id?: string } }[] };
         subscription_details?: { metadata?: Record<string, string | undefined> };
+        parent?: { subscription_details?: { metadata?: Record<string, string | undefined> } | null } | null;
       };
     };
   };
@@ -100,7 +101,11 @@ export async function POST(req: Request) {
   }
 
   const obj = event.data?.object;
-  const metadata = obj?.metadata ?? obj?.subscription_details?.metadata ?? {};
+  // Subscriptions and checkout sessions carry our metadata directly. Invoices have their own (usually empty)
+  // metadata, with the subscription's under subscription_details (older API versions) or
+  // parent.subscription_details (2025-03-31 and later), so use the first one that names the school.
+  const metadata = [obj?.metadata, obj?.parent?.subscription_details?.metadata, obj?.subscription_details?.metadata]
+    .find((m) => m && typeof m.organizationId === "string") ?? obj?.metadata ?? {};
   const organizationId = metadata.organizationId;
   // The subscription's own price wins over metadata, so the plan stays right however the price was changed.
   const priceId = obj?.items?.data?.[0]?.price?.id;
