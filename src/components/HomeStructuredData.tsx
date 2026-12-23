@@ -4,7 +4,7 @@ import { PLANS } from "@/lib/saas/plans";
 const BASE = (process.env.APP_URL || "https://flightlineos.com").replace(/\/+$/, "");
 
 /**
- * Structured data for search engines on the home page: what FlightLine is and costs, who makes it,
+ * Structured data for search engines on the home page: what Flightline is and costs, who makes it,
  * and the FAQ (same text as the page). Only facts already on the page.
  */
 export default function HomeStructuredData() {
@@ -12,7 +12,7 @@ export default function HomeStructuredData() {
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      name: "FlightLine",
+      name: "Flightline",
       url: BASE,
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web, iOS, Android",
@@ -28,7 +28,7 @@ export default function HomeStructuredData() {
     {
       "@context": "https://schema.org",
       "@type": "Organization",
-      name: "FlightLine",
+      name: "Flightline",
       url: BASE,
       logo: `${BASE}/apple-icon.png`,
       email: "support@flightlineos.com",

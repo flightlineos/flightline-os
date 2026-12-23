@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 
-/** Makes FlightLine installable ("Add to Home Screen"): its own icon, full screen, no browser bar. */
+/** Makes Flightline installable ("Add to Home Screen"): its own icon, full screen, no browser bar. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "FlightLine OS",
-    short_name: "FlightLine",
+    name: "Flightline OS",
+    short_name: "Flightline",
     description: "Flight school scheduling, billing and maintenance.",
     start_url: "/",
     scope: "/",

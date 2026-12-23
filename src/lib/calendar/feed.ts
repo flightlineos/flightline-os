@@ -41,7 +41,7 @@ export function eventTitle(f: FeedFlight): string {
 export function buildFeed(p: { calendarName: string; schoolName: string; location: string | null; appUrl: string; flights: FeedFlight[]; nowMs?: number }): string {
   const stamp = utc(p.nowMs ?? Date.now());
   const lines = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FlightLine OS//Calendar feed//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Flightline OS//Calendar feed//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     `X-WR-CALNAME:${esc(p.calendarName)}`, "X-PUBLISHED-TTL:PT1H", "REFRESH-INTERVAL;VALUE=DURATION:PT1H",
   ];
   for (const f of p.flights) {
@@ -52,7 +52,7 @@ export function buildFeed(p: { calendarName: string; schoolName: string; locatio
       `DTSTART:${utc(f.startMs)}`,
       `DTEND:${utc(f.endMs)}`,
       `SUMMARY:${esc(eventTitle(f))}`,
-      `DESCRIPTION:${esc(`${p.schoolName}${f.status === "checked_in" ? " · flown" : ""}\nOpen FlightLine: ${p.appUrl}`)}`,
+      `DESCRIPTION:${esc(`${p.schoolName}${f.status === "checked_in" ? " · flown" : ""}\nOpen Flightline: ${p.appUrl}`)}`,
       ...(p.location ? [`LOCATION:${esc(p.location)}`] : []),
       "STATUS:CONFIRMED",
       "TRANSP:OPAQUE",

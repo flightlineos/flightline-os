@@ -1,9 +1,9 @@
 /**
  * The two plans, shown everywhere (landing, trial page, sign-up form, billing, admin MRR). Plans differ only by
  * fleet size: every feature is on both. Changing a price here changes the copy only: the amount actually billed
- * is the Stripe price (STRIPE_PRICE_BASE for FlightLine, STRIPE_PRICE_PRO for Pro). Keep them in step.
+ * is the Stripe price (STRIPE_PRICE_BASE for Flightline, STRIPE_PRICE_PRO for Pro). Keep them in step.
  *
- * Stored in organizations.plan_tier: "starter" = FlightLine, "pro" = FlightLine Pro ("fleet" is legacy = Pro).
+ * Stored in organizations.plan_tier: "starter" = Flightline, "pro" = Flightline Pro ("fleet" is legacy = Pro).
  */
 export type PlanKey = "starter" | "pro";
 
@@ -13,8 +13,8 @@ export const PRICE_PRO = 249;
 export const TRIAL_DAYS = 30;
 
 export const PLANS: Record<PlanKey, { name: string; priceMonthly: number; maxAircraft: number | null }> = {
-  starter: { name: "FlightLine", priceMonthly: PRICE_BASE, maxAircraft: BASE_MAX_AIRCRAFT },
-  pro: { name: "FlightLine Pro", priceMonthly: PRICE_PRO, maxAircraft: null },
+  starter: { name: "Flightline", priceMonthly: PRICE_BASE, maxAircraft: BASE_MAX_AIRCRAFT },
+  pro: { name: "Flightline Pro", priceMonthly: PRICE_PRO, maxAircraft: null },
 };
 
 /** Any stored plan_tier to one of the two plans. Unknown or legacy tiers count as Pro (never blocks a school). */

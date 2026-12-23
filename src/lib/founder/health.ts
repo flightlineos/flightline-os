@@ -1,5 +1,5 @@
 // School health score (0–100) for the founder dashboard. Pure.
-// Schools that use more of FlightLine stay; one that only schedules is likely to leave.
+// Schools that use more of Flightline stay; one that only schedules is likely to leave.
 // Four equal parts (25 each), all over the last 30 days:
 //   flying    – flights checked in (full marks at 10+)
 //   notes     – lesson notes for those flights (share of check-ins with notes)

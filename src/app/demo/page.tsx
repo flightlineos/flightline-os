@@ -6,8 +6,8 @@ import VisitTracker from "@/components/VisitTracker";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/demo" },
-  title: "Try the live demo · FlightLine",
-  description: "Click around a busy flight school on FlightLine: dispatch, check-in billing, maintenance and the student app. No credit card or sales call.",
+  title: "Try the live demo · Flightline",
+  description: "Click around a busy flight school on Flightline: dispatch, check-in billing, maintenance and the student app. No credit card or sales call.",
 };
 
 const ERRORS: Record<string, string> = {
@@ -32,12 +32,12 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
       <VisitTracker path="/demo" />
       <header className="border-b border-line bg-panel/70">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-          <Link href="/" className="flex items-center gap-2 font-bold tracking-tight"><Plane className="h-5 w-5 text-emerald-400" aria-hidden /> FlightLine OS</Link>
+          <Link href="/" className="flex items-center gap-2 font-bold tracking-tight"><Plane className="h-5 w-5 text-emerald-400" aria-hidden /> Flightline OS</Link>
           <Link href="/trial" className="text-xs font-semibold text-ink-2 hover:text-ink">Start a free trial</Link>
         </div>
       </header>
       <div className="mx-auto max-w-3xl px-4 py-12 text-center md:py-16">
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">See FlightLine run a busy Part 61 flight school</h1>
+        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">See Flightline run a busy Part 61 flight school</h1>
         <p className="mx-auto mt-3 max-w-xl text-ink-2">
           We&apos;ll build you a private copy of Cedar Ridge Aviation: 4 airplanes, 3 instructors, 9 students, and a week of flights.
           A short guide walks you through the 5 things worth trying. Nothing is emailed or charged, and it&apos;s deleted after a day.

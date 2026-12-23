@@ -15,7 +15,7 @@ export async function ensureHomeAirport(tenantKey: string, homeIcao: string | nu
     const svc = createServiceClient();
     const { data: existing } = await svc.from("airports").select("id").eq("ghl_location_id", tenantKey).limit(1);
     if (existing?.length) return null;
-    const res = await fetch(`https://aviationweather.gov/api/data/airport?ids=${icao}&format=json`, { signal: AbortSignal.timeout(4000), headers: { "User-Agent": "FlightLine" } });
+    const res = await fetch(`https://aviationweather.gov/api/data/airport?ids=${icao}&format=json`, { signal: AbortSignal.timeout(4000), headers: { "User-Agent": "Flightline" } });
     if (!res.ok) return null;
     const faa = parseFaaAirport(await res.json(), icao);
     if (!faa) return null;

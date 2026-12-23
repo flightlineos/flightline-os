@@ -26,7 +26,7 @@ export async function sendEmail(msg: EmailMessage): Promise<SendResult> {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: process.env.EMAIL_FROM || "FlightLine <no-reply@updates.flightlineos.com>",
+        from: process.env.EMAIL_FROM || "Flightline <no-reply@updates.flightlineos.com>",
         to: [to],
         subject: msg.subject,
         html: msg.html,
@@ -72,7 +72,7 @@ export async function sendEmailBatch(msgs: EmailMessage[]): Promise<number> {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify(chunk.map((m) => ({
-          from: process.env.EMAIL_FROM || "FlightLine <no-reply@updates.flightlineos.com>",
+          from: process.env.EMAIL_FROM || "Flightline <no-reply@updates.flightlineos.com>",
           to: [m.to.trim()], subject: m.subject, html: m.html, text: m.text,
           ...(m.replyTo ? { reply_to: m.replyTo } : {}),
         }))),

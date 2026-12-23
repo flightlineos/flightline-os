@@ -25,7 +25,7 @@ async function post(url: string, row: OutboxRow): Promise<Outcome> {
       signal: AbortSignal.timeout(TIMEOUT_MS),
       headers: {
         "content-type": "application/json",
-        "user-agent": "FlightLineOS/1.0",
+        "user-agent": "FlightlineOS/1.0",
         "x-flightline-event": row.event_type,
         "x-flightline-event-id": row.id,
         "x-flightline-idempotency-key": row.idempotency_key,

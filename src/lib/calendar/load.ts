@@ -77,5 +77,5 @@ export async function loadFeed(token: string): Promise<string | null> {
   });
   const o = org.data as Row | null;
   const school = String(o?.name ?? "Flight school");
-  return buildFeed({ calendarName: `${school} · FlightLine`, schoolName: school, location: (o?.home_icao as string | null) ?? null, appUrl: `${base()}/`, flights });
+  return buildFeed({ calendarName: `${school} · Flightline`, schoolName: school, location: (o?.home_icao as string | null) ?? null, appUrl: `${base()}/`, flights });
 }

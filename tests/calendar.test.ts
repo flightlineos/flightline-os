@@ -80,7 +80,7 @@ test("calendar feed: titles, escaping, folding", () => {
   const f: FeedFlight = { id: "r1", startMs: Date.parse("2027-01-05T15:00:00Z"), endMs: Date.parse("2027-01-05T17:00:00Z"), status: "booked", flightType: "dual", tail: "N172SP", otherName: "Jamie Carter", otherRole: "student", weatherHold: false };
   assert.equal(eventTitle(f), "Lesson · N172SP · Jamie Carter");
   assert.equal(eventTitle({ ...f, otherRole: "instructor", otherName: "Maria Ortiz", weatherHold: true }), "Weather hold: Lesson · N172SP · with Maria Ortiz");
-  const ics = buildFeed({ calendarName: "Cedar Ridge, Aviation · FlightLine", schoolName: "Cedar Ridge; Aviation", location: "KLSE", appUrl: "https://flightlineos.com/", flights: [f], nowMs: 0 });
+  const ics = buildFeed({ calendarName: "Cedar Ridge, Aviation · Flightline", schoolName: "Cedar Ridge; Aviation", location: "KLSE", appUrl: "https://flightlineos.com/", flights: [f], nowMs: 0 });
   assert.match(ics, /X-WR-CALNAME:Cedar Ridge\\, Aviation/);
   assert.match(ics, /UID:reservation-r1@flightlineos.com/);
   assert.match(ics, /DTSTART:20270105T150000Z/);

@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react";
 import { switchPlan } from "@/lib/saas/plan-actions";
 import { BASE_MAX_AIRCRAFT, PLANS, type PlanKey } from "@/lib/saas/plans";
 
-/** Admin: the school's FlightLine plan, with the switch between FlightLine (up to 4 airplanes) and Pro. */
+/** Admin: the school's Flightline plan, with the switch between Flightline (up to 4 airplanes) and Pro. */
 export default function PlanCard({ plan, aircraftCount }: { plan: PlanKey; aircraftCount: number }) {
   const router = useRouter();
   const [pending, start] = useTransition();

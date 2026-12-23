@@ -7,7 +7,7 @@ import { MAX_PAYMENT_CENTS } from "./connect";
 
 /**
  * Auto-pay: a student saves a card once (Stripe Checkout in setup mode, on the school's own Stripe
- * account) and every checked-in flight is charged to it. FlightLine stores only Stripe ids and a
+ * account) and every checked-in flight is charged to it. Flightline stores only Stripe ids and a
  * "Visa ••4242" label. Each flight is charged at most once, and never more than the flight cost or
  * what the student owes, whichever is less (account credit is used first).
  */

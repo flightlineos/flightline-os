@@ -41,7 +41,7 @@ export default function CalendarCard({ cal }: { cal: MyCalendar }) {
   return (
     <section id="calendar" aria-label="Calendar" className="scroll-mt-16 rounded-2xl border border-line bg-panel p-4">
       <h2 className="flex items-center gap-2 text-base font-bold text-ink"><CalendarDays className="h-4 w-4 text-emerald-400" aria-hidden /> Calendar</h2>
-      <p className="mt-1 text-sm text-ink-2">Put your FlightLine {cal.role === "cfi" ? "lessons" : "flights"} in the calendar you already use. Bookings, changes and cancellations show up there on their own.</p>
+      <p className="mt-1 text-sm text-ink-2">Put your Flightline {cal.role === "cfi" ? "lessons" : "flights"} in the calendar you already use. Bookings, changes and cancellations show up there on their own.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <a href={google} target="_blank" rel="noopener noreferrer" className={`${btn} bg-emerald-500 text-canvas hover:bg-emerald-400`}>Add to Google Calendar</a>
         <a href={webcal} className={`${btn} border border-line bg-panel-2 text-ink`}>Apple or Outlook</a>
@@ -54,7 +54,7 @@ export default function CalendarCard({ cal }: { cal: MyCalendar }) {
       {cal.role === "cfi" && (
         <div className="mt-4 border-t border-line pt-4">
           <h3 className="flex items-center gap-2 text-sm font-bold text-ink"><Link2 className="h-4 w-4 text-sky-300" aria-hidden /> Block time from your other calendar</h3>
-          <p className="mt-1 text-sm text-ink-2">Teach somewhere else too, or fly with owners in their own airplanes? Link that calendar and students can&apos;t book you when you&apos;re busy. FlightLine only keeps the busy times, never the event names or details.</p>
+          <p className="mt-1 text-sm text-ink-2">Teach somewhere else too, or fly with owners in their own airplanes? Link that calendar and students can&apos;t book you when you&apos;re busy. Flightline only keeps the busy times, never the event names or details.</p>
           {cal.busyLinked ? (
             <div className="mt-2 text-sm">
               <p className="text-ink">Linked{cal.busySyncedAt ? ` · checked ${ago(cal.busySyncedAt)}` : ""} · {cal.busyUpcoming} busy {cal.busyUpcoming === 1 ? "time" : "times"} in the next 2 weeks</p>

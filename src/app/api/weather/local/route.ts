@@ -148,7 +148,7 @@ async function resolveApproxCoords(req: Request): Promise<{ lat: number; lon: nu
 
   try {
     const ipRes = await fetch("https://ipapi.co/json/", {
-      headers: { "User-Agent": "FlightLineOS/1.0" },
+      headers: { "User-Agent": "FlightlineOS/1.0" },
       next: { revalidate: 1800 },
     });
     if (ipRes.ok) {
@@ -169,7 +169,7 @@ export async function GET(req: Request) {
   const clampedBbox = parseClampedBbox(searchParams.get("bbox"));
   const requestedIcao = (searchParams.get("icao") || "").trim().toUpperCase();
   const fallbackIcao = (searchParams.get("fallback") || "KLSE").toUpperCase();
-  const headers = { "User-Agent": "FlightLineOS/1.0 (dispatch-efb)" };
+  const headers = { "User-Agent": "FlightlineOS/1.0 (dispatch-efb)" };
 
   try {
     // Viewport-only fast path for panning/zooming around the map

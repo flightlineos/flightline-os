@@ -210,7 +210,7 @@ function StudentCard({ s, data, canPickCfi }: { s: TrainingStudent; data: Traini
               <div className="mt-2">
                 {editingPrior
                   ? <PriorTimeForm studentId={s.id} studentName={s.name} initial={s.progress.prior} onDone={() => setEditingPrior(false)} />
-                  : <button type="button" onClick={() => setEditingPrior(true)} className="min-h-[44px] text-sm font-semibold text-ink-2 underline-offset-2 hover:underline">{s.progress.hasPrior ? "Edit hours before FlightLine" : "Add hours from before FlightLine"}</button>}
+                  : <button type="button" onClick={() => setEditingPrior(true)} className="min-h-[44px] text-sm font-semibold text-ink-2 underline-offset-2 hover:underline">{s.progress.hasPrior ? "Edit hours before Flightline" : "Add hours from before Flightline"}</button>}
               </div>
             </details>
           )}
@@ -254,7 +254,7 @@ export default function TrainingBoard({ data, viewerRole }: { data: TrainingOver
     <main className="mx-auto max-w-2xl space-y-4 p-3">
       <div>
         <h1 className="text-xl font-bold text-ink">Training</h1>
-        <p className="mt-1 text-sm text-ink-2">Endorsements, medicals and lesson notes for your students. FlightLine won&apos;t book a solo flight when either is expired on the day of the flight.</p>
+        <p className="mt-1 text-sm text-ink-2">Endorsements, medicals and lesson notes for your students. Flightline won&apos;t book a solo flight when either is expired on the day of the flight.</p>
       </div>
 
       {(counts.blocked > 0 || counts.soon > 0) && (
@@ -281,7 +281,7 @@ export default function TrainingBoard({ data, viewerRole }: { data: TrainingOver
       </ul>
 
       <p className="text-xs text-ink-3">
-        FlightLine keeps a record of endorsements a CFI has signed in the student&apos;s logbook, so you can see what&apos;s expiring. The signed logbook endorsement is the official one. Suggested expirations follow 14 CFR Part 61; check them against the logbook.
+        Flightline keeps a record of endorsements a CFI has signed in the student&apos;s logbook, so you can see what&apos;s expiring. The signed logbook endorsement is the official one. Suggested expirations follow 14 CFR Part 61; check them against the logbook.
       </p>
     </main>
   );

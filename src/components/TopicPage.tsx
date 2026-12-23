@@ -12,7 +12,7 @@ export function topicMetadata(t: Topic): Metadata {
     title: t.title,
     description: t.description,
     alternates: { canonical: `/${t.slug}` },
-    openGraph: { type: "website", siteName: "FlightLine", title: t.title, description: t.description, url: `/${t.slug}` },
+    openGraph: { type: "website", siteName: "Flightline", title: t.title, description: t.description, url: `/${t.slug}` },
     twitter: { card: "summary_large_image", title: t.title, description: t.description },
   };
 }
@@ -24,7 +24,7 @@ export default function TopicPage({ t }: { t: Topic }) {
     {
       "@context": "https://schema.org", "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "FlightLine", item: `${BASE}/` },
+        { "@type": "ListItem", position: 1, name: "Flightline", item: `${BASE}/` },
         { "@type": "ListItem", position: 2, name: t.nav, item: `${BASE}/${t.slug}` },
       ],
     },
@@ -38,7 +38,7 @@ export default function TopicPage({ t }: { t: Topic }) {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5 font-bold tracking-tight text-ink">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400 sm:h-9 sm:w-9"><Plane className="h-5 w-5" aria-hidden /></span>
-            <span className="whitespace-nowrap text-base sm:text-lg">FlightLine <span className="text-emerald-400">OS</span></span>
+            <span className="whitespace-nowrap text-base sm:text-lg">Flightline <span className="text-emerald-400">OS</span></span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-3">
             <Link href="/connect" className="inline-flex items-center whitespace-nowrap rounded-xl border border-line bg-panel px-3 py-2 text-xs font-bold text-ink hover:border-emerald-400/50">Sign In</Link>
@@ -71,7 +71,7 @@ export default function TopicPage({ t }: { t: Topic }) {
           ))}
 
           <section className="liquid-glass rounded-3xl p-6 sm:p-8">
-            <h2 className="text-2xl font-extrabold tracking-tight">All of FlightLine, priced by fleet size</h2>
+            <h2 className="text-2xl font-extrabold tracking-tight">All of Flightline, priced by fleet size</h2>
             <p className="mt-3 text-ink-2">Scheduling, automatic billing, online payments, maintenance tracking and training records, all kept up to date by one check-in. <strong className="text-ink">${PRICE_BASE}/mo</strong> for up to 4 airplanes, or <strong className="text-ink">${PRICE_PRO}/mo</strong> for 5 or more, with unlimited instructors and students. Free for {TRIAL_DAYS} days, month to month.</p>
           </section>
 
@@ -97,8 +97,8 @@ export default function TopicPage({ t }: { t: Topic }) {
 
       <footer className="border-t border-line py-8 text-sm text-ink-3">
         <div className="mx-auto max-w-6xl space-y-3 px-4 sm:px-6">
-          <nav aria-label="More about FlightLine" className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/" className="hover:text-ink">FlightLine home</Link>
+          <nav aria-label="More about Flightline" className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link href="/" className="hover:text-ink">Flightline home</Link>
             {others.map((o) => <Link key={o.slug} href={`/${o.slug}`} className="hover:text-ink">{o.nav}</Link>)}
           </nav>
           <div className="flex flex-wrap gap-x-5 gap-y-2">

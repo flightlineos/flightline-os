@@ -10,15 +10,15 @@ export function trialReminderEmail(p: { schoolName: string; trialEndsMs: number;
   const date = new Intl.DateTimeFormat("en-US", { timeZone: p.timezone, weekday: "long", month: "long", day: "numeric" }).format(p.trialEndsMs);
   const plan = planFor(p.planTier);
   const price = `$${plan.priceMonthly}/month`;
-  const subject = `Your FlightLine trial ends ${date}`;
+  const subject = `Your Flightline trial ends ${date}`;
   const { html, text } = renderEmail({
     preheader: `Then ${price}. Cancel anytime before then if it's not for you.`,
     heading: "Your free trial ends in a week",
-    intro: `${p.schoolName}'s free trial of FlightLine ends on ${date}. If you keep it, the card you added will be charged ${price} starting that day. Nothing else changes.`,
-    rows: [["Trial ends", date], ["Then", `${price} (${plan.name})`], ["To cancel", "Billing → FlightLine subscription, or reply to this email"]],
+    intro: `${p.schoolName}'s free trial of Flightline ends on ${date}. If you keep it, the card you added will be charged ${price} starting that day. Nothing else changes.`,
+    rows: [["Trial ends", date], ["Then", `${price} (${plan.name})`], ["To cancel", "Billing → Flightline subscription, or reply to this email"]],
     cta: { label: "Open Billing", url: appUrl("/billing") },
     outro: "Not for you? Cancel before then and you won't be charged. Questions? Just reply.",
-    footer: "FlightLine",
+    footer: "Flightline",
   });
   return { subject, html, text };
 }

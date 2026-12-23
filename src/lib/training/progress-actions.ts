@@ -74,7 +74,7 @@ const PriorInput = z.object({
   if (v.soloXc > v.solo + 1e-6) ctx.addIssue({ code: "custom", path: ["soloXc"], message: "Can't be more than solo time" });
 });
 
-/** Hours a student logged before FlightLine. Staff only. */
+/** Hours a student logged before Flightline. Staff only. */
 export async function savePriorTime(input: unknown): Promise<ActionResult> {
   return guard<object>(async () => {
     const parsed = PriorInput.safeParse(input);

@@ -9,7 +9,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 
 const ReplyToInput = z.object({ email: z.string().trim().toLowerCase().email("Enter a valid email address").max(254) });
 
-/** Admin: where students' replies to FlightLine emails go (the school's contact email). */
+/** Admin: where students' replies to Flightline emails go (the school's contact email). */
 export async function updateReplyToEmail(input: unknown): Promise<ActionResult> {
   return guard(async () => {
     const p = ReplyToInput.safeParse(input);

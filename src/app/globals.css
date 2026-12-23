@@ -1,5 +1,5 @@
 @import "leaflet/dist/leaflet.css";
-/* FlightLine OS: EFB visual system (Tailwind CSS v4).
+/* Flightline OS: EFB visual system (Tailwind CSS v4).
    Tokens are the only place colors are defined; components use bg-canvas / bg-panel / text-ink ... classes.
    Tailwind v3 project? Use compat-tailwind-v3/ instead (same tokens, config-file based). */
 @import "tailwindcss";

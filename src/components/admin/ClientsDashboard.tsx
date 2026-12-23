@@ -46,7 +46,7 @@ export default function ClientsDashboard({ initialOrgs, activeLocationId, onCrea
           <input value={homeIcao} onChange={(e) => setHomeIcao(e.target.value.toUpperCase())} maxLength={4} placeholder="ICAO" className="liquid-glass-pill h-11 rounded-xl px-3 font-mono text-sm uppercase text-ink" />
           <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="Owner email" className="liquid-glass-pill h-11 rounded-xl px-3 text-sm text-ink" />
           <select value={planTier} onChange={(e) => setPlanTier(e.target.value as PlanTier)} className="liquid-glass-pill h-11 rounded-xl px-3 text-sm text-ink">
-            <option value="starter">FlightLine ($99/mo, up to 4 airplanes)</option><option value="pro">FlightLine Pro ($249/mo)</option>
+            <option value="starter">Flightline ($99/mo, up to 4 airplanes)</option><option value="pro">Flightline Pro ($249/mo)</option>
           </select>
           <div className="flex gap-2">
             <select value={subscriptionStatus} onChange={(e) => setSubscriptionStatus(e.target.value as SubscriptionStatus)} className="liquid-glass-pill h-11 flex-1 rounded-xl px-2.5 text-sm text-ink">

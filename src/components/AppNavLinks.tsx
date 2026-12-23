@@ -40,7 +40,7 @@ export default function AppNavLinks({ links, roleLabel, name }: { links: { href:
 
   return (
     <header className="print:hidden relative z-40 flex h-12 items-stretch border-b border-line bg-canvas pl-3 pr-3 md:fixed md:inset-x-0 md:top-0">
-      <Link href="/" aria-label="FlightLine home" className="mr-3 flex shrink-0 items-center gap-2 pr-3 md:border-r md:border-line">
+      <Link href="/" aria-label="Flightline home" className="mr-3 flex shrink-0 items-center gap-2 pr-3 md:border-r md:border-line">
         <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-500" />
         <span className="font-mono text-xs font-bold tracking-[0.18em] text-ink">FLIGHTLINE</span>
       </Link>

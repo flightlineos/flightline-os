@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
-// The preview picture shown when a FlightLine link is shared (Facebook, texts, Slack, LinkedIn…).
-export const alt = "FlightLine: put your flight school on autopilot";
+// The preview picture shown when a Flightline link is shared (Facebook, texts, Slack, LinkedIn…).
+export const alt = "Flightline: put your flight school on autopilot";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

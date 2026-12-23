@@ -38,7 +38,7 @@ export default function PayOnline({ balanceCents }: { balanceCents: number }) {
         </button>
       </div>
       {error && <p role="alert" className="mt-1.5 text-xs text-red-300">{error}</p>}
-      <p className="mt-1.5 flex items-center gap-1 text-[11px] text-ink-3"><Lock className="h-3 w-3" aria-hidden /> Secure checkout by Stripe. Your card details never touch FlightLine.</p>
+      <p className="mt-1.5 flex items-center gap-1 text-[11px] text-ink-3"><Lock className="h-3 w-3" aria-hidden /> Secure checkout by Stripe. Your card details never touch Flightline.</p>
     </form>
   );
 }

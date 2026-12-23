@@ -98,7 +98,7 @@ function writeState(state: SaasState): void {
   }
 }
 
-/** The monthly price recorded for a plan (FlightLine or FlightLine Pro). */
+/** The monthly price recorded for a plan (Flightline or Flightline Pro). */
 function priceCents(tier: PlanTier): number {
   return planFor(tier).priceMonthly * 100;
 }

@@ -2,10 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { BASE_MAX_AIRCRAFT, PLANS, aircraftRoom, planFor, planForFleet, planKey } from "../src/lib/saas/plans";
 
-test("plans: two tiers, FlightLine $99 for up to 4 airplanes, Pro $249 unlimited", () => {
+test("plans: two tiers, Flightline $99 for up to 4 airplanes, Pro $249 unlimited", () => {
   assert.equal(BASE_MAX_AIRCRAFT, 4);
-  assert.deepEqual(PLANS.starter, { name: "FlightLine", priceMonthly: 99, maxAircraft: 4 });
-  assert.deepEqual(PLANS.pro, { name: "FlightLine Pro", priceMonthly: 249, maxAircraft: null });
+  assert.deepEqual(PLANS.starter, { name: "Flightline", priceMonthly: 99, maxAircraft: 4 });
+  assert.deepEqual(PLANS.pro, { name: "Flightline Pro", priceMonthly: 249, maxAircraft: null });
 });
 
 test("plans: stored tiers map to a plan; unknown and legacy tiers count as Pro so no school is ever blocked", () => {

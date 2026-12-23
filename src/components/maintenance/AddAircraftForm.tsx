@@ -17,7 +17,7 @@ export default function AddAircraftForm({ startOpen = false }: { startOpen?: boo
   const [open, setOpen] = useState(startOpen);
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState<string | null>(null);
-  // The 5th airplane on FlightLine: the aircraft waiting for the admin to confirm the move to Pro.
+  // The 5th airplane on Flightline: the aircraft waiting for the admin to confirm the move to Pro.
   const [needsPro, setNeedsPro] = useState<{ input: { tailNumber: string }; form: HTMLFormElement } | null>(null);
   const [pending, start] = useTransition();
   const tailRef = useRef<HTMLInputElement>(null);

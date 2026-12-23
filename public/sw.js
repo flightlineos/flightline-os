@@ -1,11 +1,11 @@
-// FlightLine service worker: app notifications only. No offline caching (pages are always live).
+// Flightline service worker: app notifications only. No offline caching (pages are always live).
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 
 self.addEventListener("push", (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch { d = { body: event.data ? event.data.text() : "" }; }
-  event.waitUntil(self.registration.showNotification(d.title || "FlightLine", {
+  event.waitUntil(self.registration.showNotification(d.title || "Flightline", {
     body: d.body || "",
     tag: d.tag || undefined,
     renotify: !!d.tag,
@@ -15,7 +15,7 @@ self.addEventListener("push", (event) => {
   }));
 });
 
-// Tapping a notification opens (or focuses) FlightLine on the right page. Same-origin paths only.
+// Tapping a notification opens (or focuses) Flightline on the right page. Same-origin paths only.
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const url = new URL((event.notification.data && event.notification.data.url) || "/", self.location.origin);

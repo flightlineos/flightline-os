@@ -37,9 +37,9 @@ export async function sendDebriefToStudent(locationId: string, d: Debrief, cfiId
       heading: "Your lesson notes",
       intro: `${first ? `Hi ${first}, here` : "Here"}'s what you covered${d.cfiName ? ` with ${d.cfiName.split(" ")[0]}` : ""} and what's next.`,
       rows,
-      cta: { label: "Open FlightLine", url: `${env().APP_URL.replace(/\/+$/, "")}/#last-lesson` },
+      cta: { label: "Open Flightline", url: `${env().APP_URL.replace(/\/+$/, "")}/#last-lesson` },
       outro: cfi?.email ? "Questions? Reply to this email to reach your instructor." : undefined,
-      footer: `${school} · sent by FlightLine`,
+      footer: `${school} · sent by Flightline`,
     });
     await sendEmail({
       to, subject: `Lesson notes: ${fmtDate(d.lessonDate)}${d.cfiName ? ` with ${d.cfiName.split(" ")[0]}` : ""}`, html, text,

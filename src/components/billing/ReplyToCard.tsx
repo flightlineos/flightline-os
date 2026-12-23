@@ -15,7 +15,7 @@ export default function ReplyToCard({ email }: { email: string }) {
   return (
     <section id="reply-to" aria-label="Student replies" className="scroll-mt-16 rounded-xl border border-line bg-panel p-4">
       <h2 className="flex items-center gap-2 text-sm font-bold text-ink"><Mail className="h-4 w-4 text-emerald-400" aria-hidden /> Student replies go to</h2>
-      <p className="mt-0.5 text-xs text-ink-3">FlightLine sends booking emails, reminders and receipts for you. When a student hits Reply, it comes to this inbox.</p>
+      <p className="mt-0.5 text-xs text-ink-3">Flightline sends booking emails, reminders and receipts for you. When a student hits Reply, it comes to this inbox.</p>
       <form className="mt-3 flex flex-wrap items-center gap-2" onSubmit={(e) => {
         e.preventDefault();
         setMsg(null);

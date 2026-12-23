@@ -47,7 +47,7 @@ export async function loadSchoolPlan(tenantKey: string): Promise<SchoolPlan | nu
 
 export const planLimitMessage = (isAdmin: boolean) =>
   isAdmin
-    ? `FlightLine covers up to ${BASE_MAX_AIRCRAFT} airplanes. Adding more moves your school to ${PLANS.pro.name} at $${PLANS.pro.priceMonthly}/mo.`
+    ? `Flightline covers up to ${BASE_MAX_AIRCRAFT} airplanes. Adding more moves your school to ${PLANS.pro.name} at $${PLANS.pro.priceMonthly}/mo.`
     : `Your school's plan covers up to ${BASE_MAX_AIRCRAFT} airplanes. Ask an admin to move the school to ${PLANS.pro.name} to add more.`;
 
 type StripeSub = { id: string; status: string; items: { data: { id: string; price: { id: string } }[] } };
@@ -76,7 +76,7 @@ export async function changeSchoolPlan(tenantKey: string, to: PlanKey): Promise<
     const item = sub?.items.data[0];
     if (!sub || !item) {
       await recordEvent("error", "plan change", list.ok ? `No live subscription for ${tenantKey}` : `Stripe list failed: ${list.message}`);
-      return { ok: false, message: "We couldn't find your FlightLine subscription. Email support@flightlineos.com and we'll sort it out." };
+      return { ok: false, message: "We couldn't find your Flightline subscription. Email support@flightlineos.com and we'll sort it out." };
     }
     if (item.price.id !== price) {
       const upd = await stripe("POST", `subscriptions/${sub.id}`, {

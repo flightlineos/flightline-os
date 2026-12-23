@@ -89,7 +89,7 @@ export default function DemoGuide({ role, initial }: { role: Role; initial: Guid
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300"><Compass className="h-3.5 w-3.5" aria-hidden /> Demo guide</p>
-          <p className="mt-0.5 text-base font-extrabold text-ink">{count === 5 ? "That's the core of FlightLine" : "Try these 5 things"}</p>
+          <p className="mt-0.5 text-base font-extrabold text-ink">{count === 5 ? "That's the core of Flightline" : "Try these 5 things"}</p>
         </div>
         <button type="button" onClick={() => toggle(false)} aria-label="Minimize the demo guide" className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-3 hover:bg-panel hover:text-ink"><ChevronDown className="h-5 w-5" aria-hidden /></button>
       </div>

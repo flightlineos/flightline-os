@@ -7,8 +7,8 @@ import VisitTracker from "@/components/VisitTracker";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Start your free 30-day trial · FlightLine",
-  description: "Set up your flight school on FlightLine free for 30 days, then from $99/mo. Month to month, cancel online anytime.",
+  title: "Start your free 30-day trial · Flightline",
+  description: "Set up your flight school on Flightline free for 30 days, then from $99/mo. Month to month, cancel online anytime.",
   alternates: { canonical: "/trial" },
 };
 
@@ -27,7 +27,7 @@ export default async function TrialPage({
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <div className="flex items-center gap-2 font-bold tracking-tight">
             <Plane className="h-5 w-5 text-emerald-400" aria-hidden />
-            <span>FlightLine OS</span>
+            <span>Flightline OS</span>
           </div>
           <Link href="/connect" className="text-xs font-semibold text-ink-2 hover:text-ink">
             Existing school sign in

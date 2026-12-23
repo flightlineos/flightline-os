@@ -7,7 +7,7 @@ import { STEP_LABEL, GUIDE_STEPS } from "@/lib/demo/guide";
 import { setFeedbackStatus, setHidden } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "FlightLine HQ", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Flightline HQ", robots: { index: false, follow: false } };
 
 const ERRORS: Record<string, string> = {
   wrong: "That password isn't right.",
@@ -26,7 +26,7 @@ export default async function HqPage({ searchParams }: { searchParams: Promise<{
 function SignIn({ error }: { error: string | null }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center p-6 text-ink">
-      <h1 className="text-2xl font-extrabold">FlightLine HQ</h1>
+      <h1 className="text-2xl font-extrabold">Flightline HQ</h1>
       <p className="mt-1 text-sm text-ink-3">Founder dashboard.</p>
       <form action="/api/hq/login" method="post" className="mt-6 space-y-3">
         <label htmlFor="hq-pw" className="block text-sm font-medium text-ink-2">Founder password</label>
@@ -61,7 +61,7 @@ function Dashboard({ d, showHidden }: { d: HqData; showHidden: boolean }) {
     <main className="mx-auto max-w-6xl space-y-6 p-4 pb-16 text-ink md:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold">FlightLine HQ</h1>
+          <h1 className="text-2xl font-extrabold">Flightline HQ</h1>
           <p className="text-sm text-ink-3">Updated {timeFmt.format(now)} · Central time</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -99,7 +99,7 @@ function Dashboard({ d, showHidden }: { d: HqData; showHidden: boolean }) {
           <Tile label="In trial" value={String(r.trialing)} sub={r.trialing ? `${usd(r.trialPipeline)}/mo if they all stay` : undefined} />
           <Tile label="Payment failed" value={String(r.pastDue)} warn={r.pastDue > 0} />
           <Tile label="Canceled" value={String(r.canceled)} />
-          <Tile label="On Pro (paying + trial)" value={String(r.pro)} sub={`${r.base} on FlightLine $99 · ${r.movedUp30} moved up in 30 days`} />
+          <Tile label="On Pro (paying + trial)" value={String(r.pro)} sub={`${r.base} on Flightline $99 · ${r.movedUp30} moved up in 30 days`} />
           <Tile label="Card payments by students" value={usd(r.cardCents30 / 100)} sub="through schools, last 30 days" />
         </div>
       </section>
@@ -117,7 +117,7 @@ function Dashboard({ d, showHidden }: { d: HqData; showHidden: boolean }) {
                   <p className="font-semibold"><span className="mr-2 rounded bg-black/30 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-ink-2">{t.tone === "hot" ? "Hot lead" : t.tone === "warn" ? "Needs you" : "FYI"}</span>{t.text}</p>
                   <p className="mt-0.5 break-words text-sm text-ink-3">{t.detail}</p>
                 </div>
-                {t.email && <a href={mail(t.email, t.subject ?? "FlightLine")} className="inline-flex min-h-[40px] items-center rounded-lg bg-emerald-500 px-3 text-sm font-bold text-canvas hover:bg-emerald-400">{t.cta ?? "Email"}</a>}
+                {t.email && <a href={mail(t.email, t.subject ?? "Flightline")} className="inline-flex min-h-[40px] items-center rounded-lg bg-emerald-500 px-3 text-sm font-bold text-canvas hover:bg-emerald-400">{t.cta ?? "Email"}</a>}
               </li>
             ))}
           </ul>
@@ -168,7 +168,7 @@ function Dashboard({ d, showHidden }: { d: HqData; showHidden: boolean }) {
           <Table head={["Who", "When", "Source", "Tried in the demo", "Trial?", ""]}>
             {d.leads.map((l, i) => (
               <tr key={i} className={`border-t border-line ${l.hidden ? "opacity-50" : ""}`}>
-                <td className="p-2"><p className="font-semibold">{l.firstName}{l.hidden && <HiddenTag />}</p><a href={mail(l.email, "Your FlightLine demo")} className="break-all text-xs text-emerald-400 hover:underline">{l.email}</a></td>
+                <td className="p-2"><p className="font-semibold">{l.firstName}{l.hidden && <HiddenTag />}</p><a href={mail(l.email, "Your Flightline demo")} className="break-all text-xs text-emerald-400 hover:underline">{l.email}</a></td>
                 <td className="whitespace-nowrap p-2 text-ink-2">{ago(l.createdAt, now)}</td>
                 <td className="p-2 text-ink-2">{l.source ?? "–"}</td>
                 <td className="p-2 text-ink-2">
@@ -335,7 +335,7 @@ function SchoolCell({ s }: { s: HqSchool }) {
     <td className="p-2">
       <p className="font-semibold">{s.name}{s.hidden && <HiddenTag />}</p>
       {s.status !== "canceled" && <p className="text-xs text-ink-2">{PLANS[s.plan].name} · ${s.priceCents / 100}/mo</p>}
-      {s.email ? <a href={mail(s.email, "FlightLine")} className="break-all text-xs text-emerald-400 hover:underline">{s.email}</a> : <p className="text-xs text-ink-3">no email</p>}
+      {s.email ? <a href={mail(s.email, "Flightline")} className="break-all text-xs text-emerald-400 hover:underline">{s.email}</a> : <p className="text-xs text-ink-3">no email</p>}
     </td>
   );
 }

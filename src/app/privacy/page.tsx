@@ -3,7 +3,7 @@ import Link from "next/link";
 import LegalPage, { LEGAL } from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/privacy" }, title: "Privacy Policy · FlightLine" };
+  alternates: { canonical: "/privacy" }, title: "Privacy Policy · Flightline" };
 
 export default function PrivacyPage() {
   const mail = <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>;
@@ -13,10 +13,10 @@ export default function PrivacyPage() {
       intro={
         <>
           <p>
-            {LEGAL.business} (&quot;FlightLine,&quot; &quot;we,&quot; &quot;us&quot;) makes scheduling, billing and maintenance software for flight schools and flying clubs at {LEGAL.site}. This policy explains what information we collect, how we use it, who we share it with, and the choices you have.
+            {LEGAL.business} (&quot;Flightline,&quot; &quot;we,&quot; &quot;us&quot;) makes scheduling, billing and maintenance software for flight schools and flying clubs at {LEGAL.site}. This policy explains what information we collect, how we use it, who we share it with, and the choices you have.
           </p>
           <p>
-            <strong>Short version:</strong> each flight school owns the information it puts into FlightLine. We use it only to run the service for that school. We don&apos;t sell personal information, we don&apos;t use it for advertising, and card numbers never touch our servers.
+            <strong>Short version:</strong> each flight school owns the information it puts into Flightline. We use it only to run the service for that school. We don&apos;t sell personal information, we don&apos;t use it for advertising, and card numbers never touch our servers.
           </p>
         </>
       }
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
       <section>
         <h2>1. Who this policy covers</h2>
         <p>
-          <strong>Schools.</strong> Flight schools, flying clubs and rental operators (&quot;schools&quot;) sign up for FlightLine and add their staff, instructors and students. For the information a school enters about its people, the school decides what is collected and why, and we process it on the school&apos;s behalf. If you&apos;re a student or instructor, your school is your first point of contact for questions about your records, and we&apos;ll help them answer.
+          <strong>Schools.</strong> Flight schools, flying clubs and rental operators (&quot;schools&quot;) sign up for Flightline and add their staff, instructors and students. For the information a school enters about its people, the school decides what is collected and why, and we process it on the school&apos;s behalf. If you&apos;re a student or instructor, your school is your first point of contact for questions about your records, and we&apos;ll help them answer.
         </p>
         <p>
           <strong>Visitors and school owners.</strong> For people who visit our website or sign up a school, we decide how that information is used, as described below.
@@ -59,13 +59,13 @@ export default function PrivacyPage() {
         </ul>
         <h3>When you try the demo</h3>
         <ul>
-          <li>Your first name and email address, so we can follow up about FlightLine. The demo school itself holds made-up data and is deleted after a day.</li>
+          <li>Your first name and email address, so we can follow up about Flightline. The demo school itself holds made-up data and is deleted after a day.</li>
         </ul>
         <h3>Automatically</h3>
         <ul>
           <li>A sign-in cookie that keeps you signed in (see Cookies below).</li>
           <li>Basic technical logs kept by our hosting provider, such as IP address, browser type and the pages requested, used for security and troubleshooting.</li>
-          <li>On our public pages (home, demo and trial), how you found us: the website or tagged link that brought you (for example a search engine, a social site, or a link with a campaign tag). We keep it in a cookie on your device for 90 days, and save it with your demo or trial signup so we know which links bring flight schools to FlightLine. We also count visits per day by page and source. Those counts contain no name, email or IP address.</li>
+          <li>On our public pages (home, demo and trial), how you found us: the website or tagged link that brought you (for example a search engine, a social site, or a link with a campaign tag). We keep it in a cookie on your device for 90 days, and save it with your demo or trial signup so we know which links bring flight schools to Flightline. We also count visits per day by page and source. Those counts contain no name, email or IP address.</li>
           <li>Feedback you choose to send us from inside the app.</li>
           <li>If you turn on notifications, a notification address for that device, issued by your browser&apos;s or phone&apos;s push service (Apple, Google, Mozilla or Microsoft), so we can send you flight notifications. Turning notifications off, or removing your account, deletes it.</li>
         </ul>
@@ -77,9 +77,9 @@ export default function PrivacyPage() {
           <li>To run the service: show schedules, bill flights, track maintenance and process the payments the school sets up.</li>
           <li>To send service emails: booking confirmations and changes, reminders the day before a flight, receipts, payment confirmations, password resets and welcome messages.</li>
           <li>To keep accounts secure, for example by limiting repeated sign-in attempts and signing out other devices after a password change.</li>
-          <li>To bill schools for their FlightLine subscription.</li>
-          <li>To follow up with people who try the demo about FlightLine. Reply to any of those emails to tell us to stop.</li>
-          <li>To provide support, fix problems and improve FlightLine.</li>
+          <li>To bill schools for their Flightline subscription.</li>
+          <li>To follow up with people who try the demo about Flightline. Reply to any of those emails to tell us to stop.</li>
+          <li>To provide support, fix problems and improve Flightline.</li>
           <li>To meet legal obligations.</li>
         </ul>
         <p>We don&apos;t sell personal information or share it for advertising, and we don&apos;t use the information schools enter to market to their students.</p>
@@ -88,11 +88,11 @@ export default function PrivacyPage() {
       <section>
         <h2>4. Who we share it with</h2>
         <p>Inside a school, people see what their role allows. Students see their own flights and account. Staff see the school&apos;s schedule and records. One school can never see another school&apos;s data.</p>
-        <p>We use these service providers to run FlightLine. Each gets only what it needs:</p>
+        <p>We use these service providers to run Flightline. Each gets only what it needs:</p>
         <ul>
           <li><strong>Vercel</strong>: website and app hosting.</li>
           <li><strong>Supabase</strong>: database and private file storage.</li>
-          <li><strong>Stripe</strong>: FlightLine subscription billing and schools&apos; online payments.</li>
+          <li><strong>Stripe</strong>: Flightline subscription billing and schools&apos; online payments.</li>
           <li><strong>Resend</strong>: delivering email.</li>
           <li><strong>Apple, Google, Mozilla and Microsoft push services</strong>: delivering notifications to devices that turned them on. Notifications are encrypted so these services pass them along without being able to read them.</li>
         </ul>
@@ -145,7 +145,7 @@ export default function PrivacyPage() {
       <section>
         <h2>9. Children</h2>
         <p>
-          FlightLine is for flight schools and isn&apos;t directed to children under 13. We don&apos;t knowingly collect information from children under 13. Student pilots under 18 may have accounts created by their school, and the school is responsible for getting a parent&apos;s or guardian&apos;s permission. If you believe a child under 13 has an account, email {mail} and we&apos;ll remove it.
+          Flightline is for flight schools and isn&apos;t directed to children under 13. We don&apos;t knowingly collect information from children under 13. Student pilots under 18 may have accounts created by their school, and the school is responsible for getting a parent&apos;s or guardian&apos;s permission. If you believe a child under 13 has an account, email {mail} and we&apos;ll remove it.
         </p>
       </section>
 

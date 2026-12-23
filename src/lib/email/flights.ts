@@ -119,8 +119,8 @@ export async function notifyWeatherHold(reservationId: string): Promise<void> {
           heading: "Your flight is on weather hold",
           intro: `${f.schoolName} put this ${label} on hold for weather. It isn't cancelled yet. Check with your school before heading out.`,
           rows: flightRows(f, r.viewer),
-          cta: { label: "Open FlightLine", url: appUrl(r.viewer === "student" ? "/" : "/dispatch") },
-          footer: `${f.schoolName} · sent by FlightLine`,
+          cta: { label: "Open Flightline", url: appUrl(r.viewer === "student" ? "/" : "/dispatch") },
+          footer: `${f.schoolName} · sent by Flightline`,
         });
         return sendEmail({ to: r.email, subject: `Weather hold: ${shortWhen}${f.tail ? ` · ${f.tail}` : ""}`, html, text, replyTo: f.schoolEmail ?? undefined });
       }),
@@ -148,9 +148,9 @@ export async function sendBookingEmails(reservationId: string, event: BookingEve
       const { html, text } = renderEmail({
         preheader: `${heading} · ${fmtWhen(f.startMs, f.endMs, f.timezone)}`,
         heading, intro, rows: flightRows(f, r.viewer),
-        cta: { label: "Open FlightLine", url: appUrl(r.viewer === "student" ? "/" : "/dispatch") },
+        cta: { label: "Open Flightline", url: appUrl(r.viewer === "student" ? "/" : "/dispatch") },
         outro: event === "CANCELED" ? "The calendar event attached removes it from your calendar." : "Add it to your calendar with the attached invite.",
-        footer: `${f.schoolName} · sent by FlightLine`,
+        footer: `${f.schoolName} · sent by Flightline`,
       });
       const ics = buildReservationIcs({
         reservationId: f.id, sequence: Math.floor(Date.now() / 1000), method: event === "CANCELED" ? "CANCEL" : "REQUEST",
@@ -189,9 +189,9 @@ export async function sendDayAheadReminders(nowMs = Date.now()): Promise<{ fligh
         heading: "Reminder: you're flying tomorrow",
         intro: `A reminder from ${f.schoolName}. Check the weather and your squawks before you head out.`,
         rows: flightRows(f, r.viewer),
-        cta: { label: "Open FlightLine", url: appUrl(r.viewer === "student" ? "/" : "/dispatch") },
+        cta: { label: "Open Flightline", url: appUrl(r.viewer === "student" ? "/" : "/dispatch") },
         outro: "Can't make it? Let your school know as early as you can.",
-        footer: `${f.schoolName} · sent by FlightLine`,
+        footer: `${f.schoolName} · sent by Flightline`,
       });
       const res = await sendEmail({ to: r.email, subject: `Tomorrow: ${TYPE[f.flightType] ?? "flight"}${f.tail ? ` in ${f.tail}` : ""} at ${new Intl.DateTimeFormat("en-US", { timeZone: f.timezone, hour: "numeric", minute: "2-digit" }).format(f.startMs)}`, html, text, replyTo: f.schoolEmail ?? undefined });
       if (res.ok) emails++;
@@ -229,7 +229,7 @@ export async function sendReceiptEmail(locationId: string, reservationId: string
     } else if (autopay?.status === "pending") {
       intro = `Thanks for flying, ${first}. Your ${autopay.card} is being charged.`;
     } else if (autopay?.status === "declined") {
-      intro = `Thanks for flying, ${first}. ${autopay.message} (${autopay.card}), so this flight is on your account. Update your card in FlightLine to keep auto-pay on, or pay your balance there.`;
+      intro = `Thanks for flying, ${first}. ${autopay.message} (${autopay.card}), so this flight is on your account. Update your card in Flightline to keep auto-pay on, or pay your balance there.`;
       cta = { label: "Update card", url: appUrl("/") };
     }
     const { html, text } = renderEmail({
@@ -241,7 +241,7 @@ export async function sendReceiptEmail(locationId: string, reservationId: string
       total: { label: "Total", amount: money(r.totalCents) },
       cta,
       outro: "Questions about a charge? Reply to this email or ask your school.",
-      footer: `${r.schoolName} · sent by FlightLine`,
+      footer: `${r.schoolName} · sent by Flightline`,
     });
     const tag = autopay?.status === "paid" ? " (paid)" : autopay?.status === "declined" ? " · card declined" : "";
     // "Questions about a charge? Reply to this email": replies go to the school.

@@ -38,7 +38,7 @@ export async function addAircraft(input: unknown): Promise<ActionResult<{ id: st
     const dupe = await supabase.from("aircraft").select("id, retired_at").eq("ghl_location_id", locationId).ilike("tail_number", d.tailNumber).maybeSingle();
     if (dupe.data && !dupe.data.retired_at) return fail("ALREADY_EXISTS", `${d.tailNumber} is already in your fleet.`);
 
-    // FlightLine covers up to 4 airplanes; the 5th needs the school on Pro first (the form asks admins to confirm).
+    // Flightline covers up to 4 airplanes; the 5th needs the school on Pro first (the form asks admins to confirm).
     const plan = await loadSchoolPlan(locationId);
     if (plan && plan.room < 1) {
       const isAdmin = session.appRole === "admin";
@@ -103,7 +103,7 @@ export async function importAircraft(input: unknown): Promise<AircraftImportResu
   const results: AircraftImportResult[] = [];
   for (const a of parsed.data) {
     if (have.has(a.tailNumber)) { results.push({ line: a.line, status: "skipped", message: "Already in your fleet" }); continue; }
-    if (room < 1) { results.push({ line: a.line, status: "error", message: "Over the 4 airplanes FlightLine covers. Move to FlightLine Pro on the Billing page, then import again." }); continue; }
+    if (room < 1) { results.push({ line: a.line, status: "error", message: "Over the 4 airplanes Flightline covers. Move to Flightline Pro on the Billing page, then import again." }); continue; }
     const back = retired.get(a.tailNumber);
     if (back) {
       const { error } = await supabase.from("aircraft").update({ retired_at: null }).eq("id", back).eq("ghl_location_id", locationId);

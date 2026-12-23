@@ -149,7 +149,7 @@ export default function TrialSignupForm() {
             aria-describedby="email-note"
             className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-3 focus:border-emerald-500 focus:outline-none"
           />
-          <p id="email-note" className="mt-1.5 text-xs text-ink-3">Students&apos; replies to booking emails, reminders and receipts come to this address (you can change it later on the Billing page). FlightLine sends the emails for you; we never send from or access your inbox.</p>
+          <p id="email-note" className="mt-1.5 text-xs text-ink-3">Students&apos; replies to booking emails, reminders and receipts come to this address (you can change it later on the Billing page). Flightline sends the emails for you; we never send from or access your inbox.</p>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

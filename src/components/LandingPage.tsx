@@ -89,7 +89,7 @@ export default function LandingPage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5 font-bold tracking-tight text-ink">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 sm:h-9 sm:w-9 bg-emerald-500/15 text-emerald-400"><Plane className="h-5 w-5" aria-hidden /></span>
-            <span className="whitespace-nowrap text-base sm:text-lg">FlightLine <span className="text-emerald-400">OS</span></span>
+            <span className="whitespace-nowrap text-base sm:text-lg">Flightline <span className="text-emerald-400">OS</span></span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-3">
             <div ref={signInRef} className="relative inline-block text-left"><button type="button" onClick={() => setSignInOpen((v) => !v)} aria-expanded={signInOpen} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-line bg-panel px-3 py-2 text-xs font-bold text-ink transition hover:border-emerald-400/50 hover:bg-panel-2"><span>Sign In</span><span className="text-[10px] text-ink-3">{signInOpen ? "▲" : "▼"}</span></button>{signInOpen && (<div className="absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-line bg-panel p-2 shadow-2xl"><div className="px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-ink-3">Choose Portal</div><a href="/connect?role=student&next=%2Fstudent" onClick={() => setSignInOpen(false)} className="mt-1 flex flex-col rounded-xl px-3 py-2.5 text-left transition hover:bg-panel-2"><span className="text-xs font-bold text-ink">Student</span><span className="text-[11px] text-ink-3">Schedule, check-in &amp; weather</span></a><a href="/connect?role=school&next=%2Fdispatch" onClick={() => setSignInOpen(false)} className="mt-1 flex flex-col rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2.5 text-left transition hover:bg-emerald-500/20"><span className="text-xs font-bold text-vfr">School</span><span className="text-[11px] text-ink-2">Dispatch, fleet, squawks &amp; CFIs</span></a></div>)}</div>
@@ -208,12 +208,12 @@ export default function LandingPage() {
             </div>
             <div className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
               <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-red-300"><ShieldAlert className="h-4 w-4" aria-hidden /> Endorsements &amp; medicals</p>
-              <h3 className="mt-2 text-xl font-extrabold text-ink sm:text-2xl">FlightLine won&apos;t let a student fly solo on an expired endorsement.</h3>
-              <p className="mt-2 text-sm text-ink-2">Record each student&apos;s solo endorsement and medical once. FlightLine shows what expires in the next two weeks, flags solo flights on the dispatch board, and won&apos;t book a solo flight past the day either one runs out. Renewing takes one tap.</p>
+              <h3 className="mt-2 text-xl font-extrabold text-ink sm:text-2xl">Flightline won&apos;t let a student fly solo on an expired endorsement.</h3>
+              <p className="mt-2 text-sm text-ink-2">Record each student&apos;s solo endorsement and medical once. Flightline shows what expires in the next two weeks, flags solo flights on the dispatch board, and won&apos;t book a solo flight past the day either one runs out. Renewing takes one tap.</p>
               <div aria-hidden className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
                 <p className="flex items-start gap-2"><ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" /><span><span className="font-semibold">Can&apos;t book this solo flight.</span> Riya&apos;s solo endorsement expired Dec 10, before this flight. A CFI can renew it on the Training page.</span></p>
               </div>
-              <p className="mt-3 text-xs text-ink-3">FlightLine tracks the endorsement your CFI signs in the logbook. The logbook is still the official record.</p>
+              <p className="mt-3 text-xs text-ink-3">Flightline tracks the endorsement your CFI signs in the logbook. The logbook is still the official record.</p>
             </div>
             <div className="rounded-2xl border border-line bg-panel p-5 sm:p-6 md:col-span-2">
               <div className="grid gap-5 md:grid-cols-2 md:items-center">
@@ -288,7 +288,7 @@ export default function LandingPage() {
               <p className="text-xl font-extrabold text-ink sm:text-2xl">That&apos;s when it clicked: the problem wasn&apos;t the people. It was the tools they&apos;d been given.</p>
               <p>Every one of those frustrations came from the same place. Information lived in too many spots, and nothing talked to anything else. The schedule didn&apos;t know about the airplanes. The bill didn&apos;t know what happened in the lesson. The student only knew what someone remembered to tell them.</p>
               <p>So I asked a simple question: <em className="text-ink">what if one check-in could take care of all of it?</em></p>
-              <p className="font-semibold text-ink">That question became FlightLine.</p>
+              <p className="font-semibold text-ink">That question became Flightline.</p>
               <p>Now, when a flight is checked in, everything else updates on its own. The student is billed automatically, with an itemized receipt showing airplane time and instructor time, line by line. Their balance is on their phone anytime. The instructor&apos;s notes on what was covered, what to work on and what&apos;s next go straight to the student, so there&apos;s nothing to memorize. Their progress toward the checkride updates requirement by requirement after every flight.</p>
               <p>The next time they fly, whoever is teaching sees exactly where they left off before they even walk out to the airplane. No more &ldquo;what did we do last time?&rdquo;</p>
               <p>You can&apos;t book a lesson without an airplane, and an airplane can&apos;t be double-booked. If the weather turns, one tap puts the flight on hold, and the student and instructor get an email and a phone notification. If an airplane is grounded, it comes off the schedule right away. And every lesson lands in Google Calendar, Apple Calendar or Outlook on its own, and updates itself when anything changes. Nobody types anything in twice.</p>
@@ -299,14 +299,14 @@ export default function LandingPage() {
               <p className="text-xl font-extrabold text-ink sm:text-2xl">Now yours can be that school.</p>
             </div>
             <p className="mt-6 font-bold text-ink">Andrew Blexrud</p>
-            <p className="text-sm text-ink-3">Founder, FlightLine</p>
+            <p className="text-sm text-ink-3">Founder, Flightline</p>
           </div>
         </div>
       </section>
 
       <section aria-labelledby="fit" className="border-b border-line py-14 sm:py-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <h2 id="fit" className="text-center text-2xl font-extrabold text-ink sm:text-4xl">Is FlightLine right for you?</h2>
+          <h2 id="fit" className="text-center text-2xl font-extrabold text-ink sm:text-4xl">Is Flightline right for you?</h2>
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             <div className="rounded-2xl border border-emerald-500/40 bg-panel p-6">
               <p className="font-bold text-vfr">A great fit if you…</p>
@@ -392,10 +392,10 @@ export default function LandingPage() {
       </section>
       <footer className="border-t border-line bg-panel/60 py-8 text-xs text-ink-3">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
-          <div className="flex items-center gap-2 font-semibold text-ink-2"><Plane className="h-4 w-4 text-emerald-400" aria-hidden /><span>FlightLine</span></div>
+          <div className="flex items-center gap-2 font-semibold text-ink-2"><Plane className="h-4 w-4 text-emerald-400" aria-hidden /><span>Flightline</span></div>
           <div className="flex flex-wrap items-center gap-5"><Link href="/trial" className="hover:text-ink">30-Day Free Trial</Link><Link href="/demo" className="hover:text-ink">Live Demo</Link><Link href="/connect" className="hover:text-ink">School Sign In</Link><Link href="/terms" className="hover:text-ink">Terms</Link><Link href="/privacy" className="hover:text-ink">Privacy</Link><a href="mailto:support@flightlineos.com" className="hover:text-ink">support@flightlineos.com</a></div>
         </div>
-        <nav aria-label="More about FlightLine" className="mx-auto mt-4 flex max-w-6xl flex-wrap justify-center gap-x-5 gap-y-2 px-4 sm:justify-start sm:px-6">{TOPICS.map((t) => <Link key={t.slug} href={`/${t.slug}`} className="hover:text-ink">{t.nav}</Link>)}</nav>
+        <nav aria-label="More about Flightline" className="mx-auto mt-4 flex max-w-6xl flex-wrap justify-center gap-x-5 gap-y-2 px-4 sm:justify-start sm:px-6">{TOPICS.map((t) => <Link key={t.slug} href={`/${t.slug}`} className="hover:text-ink">{t.nav}</Link>)}</nav>
       </footer>
       </div>
     

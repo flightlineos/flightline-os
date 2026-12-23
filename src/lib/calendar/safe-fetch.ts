@@ -6,7 +6,7 @@ import { isPrivateAddress, normalizeCalendarUrl } from "./url-policy";
 export { normalizeCalendarUrl };
 
 // Fetching a URL a user typed in: only public https hosts, few redirects, a timeout and a size cap,
-// so a calendar link can't be used to reach FlightLine's own network or tie up the server.
+// so a calendar link can't be used to reach Flightline's own network or tie up the server.
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -26,7 +26,7 @@ export async function fetchCalendarText(input: string): Promise<string> {
   let u: URL = first;
   for (let hop = 0; hop < 4; hop++) {
     await assertPublic(u);
-    const res: Response = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(10_000), headers: { Accept: "text/calendar, text/plain;q=0.9, */*;q=0.1", "User-Agent": "FlightLine-Calendar/1.0" } });
+    const res: Response = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(10_000), headers: { Accept: "text/calendar, text/plain;q=0.9, */*;q=0.1", "User-Agent": "Flightline-Calendar/1.0" } });
     if (res.status >= 300 && res.status < 400) {
       const next = res.headers.get("location");
       const nu = next ? normalizeCalendarUrl(new URL(next, u).toString()) : null;

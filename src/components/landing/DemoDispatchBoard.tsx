@@ -108,7 +108,7 @@ export default function DemoDispatchBoard() {
     if (booking) {
       setHidden(new Set([NEW_ID]));
       update([...list, booking].sort((a, b) => a.startMs - b.startMs));
-      setCaption(`${booking.studentName} opens FlightLine on their phone and picks an open slot…`);
+      setCaption(`${booking.studentName} opens Flightline on their phone and picks an open slot…`);
       await wait(120);
       if (await goTo(NEW_ID)) {
         await click(); setHidden(new Set()); setSelectedId(NEW_ID);

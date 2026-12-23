@@ -26,7 +26,7 @@ export async function sendPaymentReceivedEmail(tenantKey: string, studentId: str
     rows: [["Paid", money(amountCents)], [balance < 0 ? "Account credit" : "Balance due", money(Math.abs(balance))]],
     cta: { label: "View my account", url: appUrl("/") },
     outro: "Your card statement will show the charge from your flight school.",
-    footer: `${school} · sent by FlightLine`,
+    footer: `${school} · sent by Flightline`,
   });
   await sendEmail({ to, subject: `Payment received: ${money(amountCents)}`, html, text, replyTo: (o.data?.contact_email as string | null) ?? undefined });
 }

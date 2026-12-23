@@ -38,13 +38,13 @@ export default function FeedbackCard() {
     <section aria-label="Feedback" className="liquid-glass rounded-2xl p-4 sm:p-5">
       {sent ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="flex items-center gap-2 text-sm font-semibold text-ink"><CheckCircle2 className="h-5 w-5 text-emerald-400" aria-hidden /> Thank you! Your feedback goes straight to the people building FlightLine.</p>
+          <p className="flex items-center gap-2 text-sm font-semibold text-ink"><CheckCircle2 className="h-5 w-5 text-emerald-400" aria-hidden /> Thank you! Your feedback goes straight to the people building Flightline.</p>
           <button type="button" onClick={() => { setSent(false); setOpen(true); }} className="text-sm font-semibold text-emerald-400 hover:underline">Send more</button>
         </div>
       ) : !open ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="flex items-center gap-2 text-base font-bold text-ink"><MessageSquarePlus className="h-5 w-5 text-emerald-400" aria-hidden /> Help us build a better FlightLine</h2>
+            <h2 className="flex items-center gap-2 text-base font-bold text-ink"><MessageSquarePlus className="h-5 w-5 text-emerald-400" aria-hidden /> Help us build a better Flightline</h2>
             <p className="mt-0.5 text-sm text-ink-2">Got an idea, hit a snag, or love something? Every note is read, and it shapes what we build next.</p>
           </div>
           <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-emerald-500 px-5 text-sm font-bold text-canvas hover:bg-emerald-400">

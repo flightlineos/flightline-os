@@ -117,16 +117,16 @@ export default function NotificationsSetup({ variant = "card" }: { variant?: "ca
     <>
       {state === "ios-install" && (
         <div className="space-y-2 text-sm text-ink-2">
-          <p>On iPhone, notifications work once FlightLine is on your Home Screen:</p>
+          <p>On iPhone, notifications work once Flightline is on your Home Screen:</p>
           <ol className="space-y-1.5">
             <li className="flex items-center gap-2"><span className="font-mono text-xs text-ink-3">1</span> Tap <Share className="inline h-4 w-4 text-sky-400" aria-label="Share" /> <strong className="text-ink">Share</strong> in Safari&apos;s toolbar</li>
             <li className="flex items-center gap-2"><span className="font-mono text-xs text-ink-3">2</span> Choose <SquarePlus className="inline h-4 w-4 text-ink" aria-hidden /> <strong className="text-ink">Add to Home Screen</strong></li>
-            <li className="flex items-center gap-2"><span className="font-mono text-xs text-ink-3">3</span> Open FlightLine from your Home Screen and turn notifications on there</li>
+            <li className="flex items-center gap-2"><span className="font-mono text-xs text-ink-3">3</span> Open Flightline from your Home Screen and turn notifications on there</li>
           </ol>
         </div>
       )}
-      {state === "unsupported" && <p className="text-sm text-ink-2">This browser can&apos;t show notifications. Try Chrome, Edge, Firefox or Safari (on iPhone, add FlightLine to your Home Screen first). You&apos;ll still get everything by email.</p>}
-      {state === "denied" && <p className="text-sm text-ink-2">Notifications are blocked for FlightLine in this browser&apos;s settings. Allow them for this site (or for the FlightLine app in your phone&apos;s Settings → Notifications), then come back here.</p>}
+      {state === "unsupported" && <p className="text-sm text-ink-2">This browser can&apos;t show notifications. Try Chrome, Edge, Firefox or Safari (on iPhone, add Flightline to your Home Screen first). You&apos;ll still get everything by email.</p>}
+      {state === "denied" && <p className="text-sm text-ink-2">Notifications are blocked for Flightline in this browser&apos;s settings. Allow them for this site (or for the Flightline app in your phone&apos;s Settings → Notifications), then come back here.</p>}
       {state === "off" && <p className="text-sm text-ink-2">Get bookings, changes, weather holds and day-before reminders on your lock screen. Email keeps working either way.</p>}
       {state === "on" && <p className="flex items-center gap-2 text-sm text-emerald-200"><CheckCircle2 className="h-4 w-4" aria-hidden /> On for this device. Bookings, changes, weather holds and reminders will pop up here.</p>}
       <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -144,7 +144,7 @@ export default function NotificationsSetup({ variant = "card" }: { variant?: "ca
   if (variant === "prompt") {
     return (
       <section aria-label="Get notifications" className="relative rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-4 pr-12">
-        <h2 className="flex items-center gap-2 text-sm font-bold text-ink"><Bell className="h-4 w-4 text-emerald-400" aria-hidden /> {state === "ios-install" ? "Get FlightLine on your Home Screen" : "Get flight alerts on your phone"}</h2>
+        <h2 className="flex items-center gap-2 text-sm font-bold text-ink"><Bell className="h-4 w-4 text-emerald-400" aria-hidden /> {state === "ios-install" ? "Get Flightline on your Home Screen" : "Get flight alerts on your phone"}</h2>
         <div className="mt-1">{body}</div>
         <button type="button" onClick={() => { window.localStorage.setItem(DISMISS_KEY, "1"); setDismissed(true); }} aria-label="Not now" className="absolute right-2 top-2 inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-3 hover:text-ink"><X className="h-4 w-4" aria-hidden /></button>
       </section>

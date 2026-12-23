@@ -65,7 +65,7 @@ export async function turnOffAutopay(): Promise<ActionResult> {
   });
 }
 
-/** Admin: open Stripe's billing portal for the school's FlightLine subscription (card, invoices, cancel). */
+/** Admin: open Stripe's billing portal for the school's Flightline subscription (card, invoices, cancel). */
 export async function openSubscriptionPortal(): Promise<ActionResult<{ url: string }>> {
   return guard<{ url: string }>(async () => {
     const s = await requireRole("admin");

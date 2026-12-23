@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Plane } from "lucide-react";
 
 export const LEGAL = {
-  business: "FlightLine OS",
+  business: "Flightline OS",
   email: "support@flightlineos.com",
   site: "flightlineos.com",
   state: "Wisconsin",
@@ -15,7 +15,7 @@ export default function LegalPage({ title, intro, children }: { title: string; i
     <div className="min-h-dvh bg-canvas text-ink">
       <header className="border-b border-line bg-panel/70">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
-          <Link href="/" className="flex items-center gap-2 font-bold tracking-tight"><Plane className="h-5 w-5 text-emerald-400" aria-hidden /> FlightLine OS</Link>
+          <Link href="/" className="flex items-center gap-2 font-bold tracking-tight"><Plane className="h-5 w-5 text-emerald-400" aria-hidden /> Flightline OS</Link>
           <nav className="flex gap-4 text-xs font-semibold text-ink-2">
             <Link href="/terms" className="hover:text-ink">Terms</Link>
             <Link href="/privacy" className="hover:text-ink">Privacy</Link>

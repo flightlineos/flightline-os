@@ -38,7 +38,7 @@ export default async function ConnectPage({
           <Plane className="h-6 w-6" aria-hidden />
         </span>
         <div className="space-y-1">
-          <h1 className="text-xl font-semibold">FlightLine OS</h1>
+          <h1 className="text-xl font-semibold">Flightline OS</h1>
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-emerald-400">
             {isStudent ? "Student Pilot Portal" : "School & Dispatch Portal"}
           </p>
@@ -97,7 +97,7 @@ export default async function ConnectPage({
 
         {!isStudent && (
           <div className="space-y-2 border-t border-line pt-5">
-            <p className="text-xs text-ink-3">New to FlightLine?</p>
+            <p className="text-xs text-ink-3">New to Flightline?</p>
             <Link
               href="/trial"
               className="flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-emerald-500/50 bg-emerald-500/10 px-4 font-semibold text-emerald-300 hover:bg-emerald-500/20"

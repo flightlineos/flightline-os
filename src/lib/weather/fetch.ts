@@ -11,7 +11,7 @@ const Icaos = z.array(z.string().regex(/^[A-Z0-9]{3,4}$/)).min(1).max(40);
 async function getJson(path: "metar" | "taf", ids: string[]): Promise<unknown> {
   const url = `${AWC_BASE}/${path}?ids=${encodeURIComponent(ids.join(","))}&format=json`;
   const res = await fetch(url, {
-    headers: { "User-Agent": `FlightLineOS/1.0 (${env().APP_URL})`, Accept: "application/json" },
+    headers: { "User-Agent": `FlightlineOS/1.0 (${env().APP_URL})`, Accept: "application/json" },
     signal: AbortSignal.timeout(TIMEOUT_MS),
     cache: "no-store", // our own weather_cache is the cache; don't stack Next's data cache on top
   });

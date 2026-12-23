@@ -23,7 +23,7 @@ export default function SetupChecklist({ steps, schoolKey }: { steps: SetupStep[
     <section aria-label="Setup checklist" className="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 to-transparent p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="flex items-center gap-2 text-base font-bold text-ink"><Rocket className="h-5 w-5 text-emerald-400" aria-hidden /> Get FlightLine ready</h2>
+          <h2 className="flex items-center gap-2 text-base font-bold text-ink"><Rocket className="h-5 w-5 text-emerald-400" aria-hidden /> Get Flightline ready</h2>
           <p className="mt-0.5 text-xs text-ink-3">{done} of {steps.length} done{collapsed ? ` · Next: ${next.title}` : ""}</p>
         </div>
         <div className="flex items-center gap-2">

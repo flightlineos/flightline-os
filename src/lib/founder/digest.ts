@@ -36,9 +36,9 @@ export async function sendFounderDigest(nowMs: number = Date.now()): Promise<{ s
       ["Revenue", `$${Math.round(d.revenue.mrr).toLocaleString("en-US")}/mo · ${d.revenue.paying} paying · ${d.revenue.trialing} in trial`],
       ["Yesterday", `${y.visitors} visitors · ${y.demos} demos · ${y.trials} trials`],
     ],
-    cta: { label: "Open FlightLine HQ", url: appUrl("/hq") },
-    footer: "Your FlightLine founder digest · sent only on days something needs you",
+    cta: { label: "Open Flightline HQ", url: appUrl("/hq") },
+    footer: "Your Flightline founder digest · sent only on days something needs you",
   });
-  const r = await sendEmail({ to, subject: `FlightLine: ${items.length} thing${items.length === 1 ? "" : "s"} today${hot ? ` (${hot} hot lead${hot === 1 ? "" : "s"})` : ""}`, html, text });
+  const r = await sendEmail({ to, subject: `Flightline: ${items.length} thing${items.length === 1 ? "" : "s"} today${hot ? ` (${hot} hot lead${hot === 1 ? "" : "s"})` : ""}`, html, text });
   return { sent: r.ok, items: items.length, ...(r.ok ? {} : { reason: r.error ?? r.skipped }) };
 }

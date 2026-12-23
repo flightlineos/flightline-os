@@ -39,7 +39,7 @@ export function buildReservationIcs(ev: BookingCalendarEvent): string {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//FlightLine OS//Aviation Dispatch//EN",
+    "PRODID:-//Flightline OS//Aviation Dispatch//EN",
     "CALSCALE:GREGORIAN",
     `METHOD:${ev.method}`,
     "BEGIN:VEVENT",
@@ -52,7 +52,7 @@ export function buildReservationIcs(ev: BookingCalendarEvent): string {
     `SUMMARY:${escapeIcsText(ev.title)}`,
     `DESCRIPTION:${escapeIcsText(ev.description)}`,
     `LOCATION:${escapeIcsText(ev.locationIcao)}`,
-    `ORGANIZER;CN=FlightLine Dispatch:mailto:${ev.organizerEmail}`,
+    `ORGANIZER;CN=Flightline Dispatch:mailto:${ev.organizerEmail}`,
     `ATTENDEE;CN=${escapeIcsText(ev.attendeeName)};RSVP=TRUE:mailto:${ev.attendeeEmail}`,
     "END:VEVENT",
     "END:VCALENDAR",

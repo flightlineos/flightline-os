@@ -45,7 +45,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: "That username is taken. Try another." }, { status: 409 });
     }
     if (await isEmailTaken(email)) {
-      return NextResponse.json({ ok: false, error: "That email already has a FlightLine account. Sign in instead." }, { status: 409 });
+      return NextResponse.json({ ok: false, error: "That email already has a Flightline account. Sign in instead." }, { status: 409 });
     }
     const passwordHash = await hashPassword(password);
     const org = await createOrganizationClient({
@@ -144,7 +144,7 @@ export async function POST(req: Request) {
     return res;
   } catch (err) {
     if (err instanceof StoreError && (err.code === "USERNAME_TAKEN" || err.code === "EMAIL_TAKEN")) {
-      const msg = err.code === "USERNAME_TAKEN" ? "That username is taken. Try another." : "That email already has a FlightLine account. Sign in instead.";
+      const msg = err.code === "USERNAME_TAKEN" ? "That username is taken. Try another." : "That email already has a Flightline account. Sign in instead.";
       return NextResponse.json({ ok: false, error: msg }, { status: 409 });
     }
     console.error("[trial/start] error", err);

@@ -21,7 +21,7 @@ export function buildTodos(d: HqData, now: number): Todo[] {
   // Problems with the app itself come first: they affect every school.
   if (d.health.unlinked.length > 0) {
     const n = d.health.unlinked.length;
-    t.push({ tone: "warn", text: `${plural(n, "school")} never got linked to Stripe`, detail: `${d.health.unlinked.slice(0, 3).join(", ")}${n > 3 ? "…" : ""}. Stripe's signup message isn't reaching FlightLine, so billing and the customer portal won't work for them. Check Stripe → Workbench → Webhooks (the subscriptions destination and its failed deliveries) and STRIPE_WEBHOOK_SECRET in Vercel.` });
+    t.push({ tone: "warn", text: `${plural(n, "school")} never got linked to Stripe`, detail: `${d.health.unlinked.slice(0, 3).join(", ")}${n > 3 ? "…" : ""}. Stripe's signup message isn't reaching Flightline, so billing and the customer portal won't work for them. Check Stripe → Workbench → Webhooks (the subscriptions destination and its failed deliveries) and STRIPE_WEBHOOK_SECRET in Vercel.` });
   }
   if (d.health.errors24 > 0) {
     const last = d.health.recent.find((e) => e.kind === "error");
@@ -37,21 +37,21 @@ export function buildTodos(d: HqData, now: number): Todo[] {
   }
 
   for (const s of customers.filter((c) => c.status === "past_due")) {
-    t.push({ tone: "warn", text: `${s.name}'s payment failed`, detail: "Stripe retries, but a short note helps them fix the card.", email: s.email ?? undefined, subject: "Your FlightLine payment", cta: "Email" });
+    t.push({ tone: "warn", text: `${s.name}'s payment failed`, detail: "Stripe retries, but a short note helps them fix the card.", email: s.email ?? undefined, subject: "Your Flightline payment", cta: "Email" });
   }
   for (const s of trials.filter((x) => x.daysLeft !== null && x.daysLeft >= 0 && x.daysLeft <= 7)) {
-    t.push({ tone: "warn", text: `${s.name}'s trial ends in ${plural(s.daysLeft!, "day")}`, detail: `${s.flights30} flights checked in · setup ${s.setupDone}/${s.setupTotal}`, email: s.email ?? undefined, subject: "Your FlightLine trial", cta: "Email" });
+    t.push({ tone: "warn", text: `${s.name}'s trial ends in ${plural(s.daysLeft!, "day")}`, detail: `${s.flights30} flights checked in · setup ${s.setupDone}/${s.setupTotal}`, email: s.email ?? undefined, subject: "Your Flightline trial", cta: "Email" });
   }
   for (const l of d.leads.filter((x) => !x.hidden && x.steps.includes("checkin") && !x.startedTrial && now - Date.parse(x.createdAt) < 7 * DAY)) {
-    t.push({ tone: "hot", text: `${l.firstName} checked in a flight in the demo`, detail: `${l.email} · ${ago(l.createdAt, now)} · no trial yet${l.source ? ` · came from ${l.source}` : ""}`, email: l.email, subject: "Your FlightLine demo", cta: "Email" });
+    t.push({ tone: "hot", text: `${l.firstName} checked in a flight in the demo`, detail: `${l.email} · ${ago(l.createdAt, now)} · no trial yet${l.source ? ` · came from ${l.source}` : ""}`, email: l.email, subject: "Your Flightline demo", cta: "Email" });
   }
   for (const s of trials.filter((x) => x.setupDone < 3 && now - Date.parse(x.createdAt) > 3 * DAY)) {
-    t.push({ tone: "info", text: `${s.name} is stuck on setup`, detail: `${s.setupDone}/${s.setupTotal} done · next: ${s.nextSetup ?? "-"}`, email: s.email ?? undefined, subject: "Need a hand setting up FlightLine?", cta: "Offer help" });
+    t.push({ tone: "info", text: `${s.name} is stuck on setup`, detail: `${s.setupDone}/${s.setupTotal} done · next: ${s.nextSetup ?? "-"}`, email: s.email ?? undefined, subject: "Need a hand setting up Flightline?", cta: "Offer help" });
   }
   for (const s of customers) {
     const quiet = !s.lastFlightAt || now - Date.parse(s.lastFlightAt) > 14 * DAY;
-    if (quiet) t.push({ tone: "warn", text: `${s.name} hasn't checked in a flight in 2+ weeks`, detail: `Last flight ${ago(s.lastFlightAt, now)}. Quiet schools cancel.`, email: s.email ?? undefined, subject: "Checking in from FlightLine", cta: "Email" });
-    else if (s.health.label === "At risk") t.push({ tone: "info", text: `${s.name} is only using part of FlightLine (health ${s.health.score}/100)`, detail: weakest(s.health.parts), email: s.email ?? undefined, subject: "Getting more out of FlightLine", cta: "Email" });
+    if (quiet) t.push({ tone: "warn", text: `${s.name} hasn't checked in a flight in 2+ weeks`, detail: `Last flight ${ago(s.lastFlightAt, now)}. Quiet schools cancel.`, email: s.email ?? undefined, subject: "Checking in from Flightline", cta: "Email" });
+    else if (s.health.label === "At risk") t.push({ tone: "info", text: `${s.name} is only using part of Flightline (health ${s.health.score}/100)`, detail: weakest(s.health.parts), email: s.email ?? undefined, subject: "Getting more out of Flightline", cta: "Email" });
   }
   const fresh = d.feedback.filter((f) => f.status === "new").length;
   if (fresh) t.push({ tone: "info", text: `${plural(fresh, "new feedback message")}`, detail: "See Feedback." });

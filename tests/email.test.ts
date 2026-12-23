@@ -10,7 +10,7 @@ test("email layout escapes user text and builds a matching plain-text version", 
     lines: [{ label: "N172FL · 1.4 Hobbs hr", amount: "$231.00" }, { label: "Discount", amount: "-$10.00", strike: true }],
     total: { label: "Total", amount: "$221.00" },
     cta: { label: "View receipt", url: "https://app.example/receipt/1?a=1&b=2" },
-    footer: "School · sent by FlightLine",
+    footer: "School · sent by Flightline",
   });
   assert.ok(!html.includes("<script>") && html.includes("Receipt &lt;script&gt;"));
   assert.ok(html.includes("Tom &amp; &quot;Jerry&quot;"));
@@ -27,8 +27,8 @@ test("flight times are shown in the school's time zone", () => {
 
 test("every email carries the copyright line", async () => {
   const { renderEmail } = await import("../src/lib/email/layout");
-  const { html, text } = renderEmail({ preheader: "p", heading: "h", footer: "School · sent by FlightLine" });
-  const line = `© ${new Date().getFullYear()} FlightLine OS. All rights reserved.`;
+  const { html, text } = renderEmail({ preheader: "p", heading: "h", footer: "School · sent by Flightline" });
+  const line = `© ${new Date().getFullYear()} Flightline OS. All rights reserved.`;
   assert.ok(html.includes(line));
   assert.ok(text.trimEnd().endsWith(line));
 });

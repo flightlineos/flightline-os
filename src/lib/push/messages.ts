@@ -48,7 +48,7 @@ export function weatherHoldPush(f: FlightFacts, viewer: Viewer): PushMessage {
 export function receiptPush(p: { reservationId: string; total: string; tail: string | null; autopay?: { status: string; card?: string } }): PushMessage {
   const plane = p.tail ? ` in ${p.tail}` : "";
   if (p.autopay?.status === "declined") {
-    return { title: "Card declined", body: `Your ${p.autopay.card ?? "card"} was declined for ${p.total}${plane}. Update it in FlightLine.`, url: "/", tag: `receipt-${p.reservationId}` };
+    return { title: "Card declined", body: `Your ${p.autopay.card ?? "card"} was declined for ${p.total}${plane}. Update it in Flightline.`, url: "/", tag: `receipt-${p.reservationId}` };
   }
   const paid = p.autopay?.status === "paid" ? ` Paid with your ${p.autopay.card ?? "card"}.` : "";
   return { title: "Receipt", body: `${p.total} for your flight${plane}.${paid}`, url: `/receipt/${p.reservationId}`, tag: `receipt-${p.reservationId}` };

@@ -14,7 +14,7 @@ export type EmailContent = {
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const COPYRIGHT = () => `© ${new Date().getFullYear()} FlightLine OS. All rights reserved.`;
+const COPYRIGHT = () => `© ${new Date().getFullYear()} Flightline OS. All rights reserved.`;
 
 export function renderEmail(c: EmailContent): { html: string; text: string } {
   const td = "padding:6px 0;font-size:14px;color:#334155;";

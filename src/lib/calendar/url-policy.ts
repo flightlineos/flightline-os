@@ -1,4 +1,4 @@
-// Which calendar links FlightLine will fetch. Pure (no I/O), so it can be tested.
+// Which calendar links Flightline will fetch. Pure (no I/O), so it can be tested.
 import net from "node:net";
 
 /** webcal:// is just https:// for calendar apps. Returns null for anything that isn't a plain https URL. */

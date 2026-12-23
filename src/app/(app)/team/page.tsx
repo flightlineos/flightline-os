@@ -36,7 +36,7 @@ export const dynamic = "force-dynamic";
 function failure(e: unknown): TeamActionResult {
   if (e instanceof StoreError) {
     if (e.code === "USERNAME_TAKEN") return { ok: false, error: "That username is taken. Try another." };
-    if (e.code === "EMAIL_TAKEN") return { ok: false, error: "That email already has a FlightLine account." };
+    if (e.code === "EMAIL_TAKEN") return { ok: false, error: "That email already has a Flightline account." };
     if (e.code === "NOT_FOUND") return { ok: false, error: "That person isn't in your school." };
   }
   console.error("[team]", e);
@@ -200,7 +200,7 @@ export default async function TeamPage() {
         }
       } catch (e) {
         const f = failure(e);
-        results.push({ line: r.line, status: "skipped", message: !f.ok && f.error.startsWith("That email") ? "Already has a FlightLine account" : !f.ok ? f.error : "Couldn't add" });
+        results.push({ line: r.line, status: "skipped", message: !f.ok && f.error.startsWith("That email") ? "Already has a Flightline account" : !f.ok ? f.error : "Couldn't add" });
       }
     }
     if (emails.length && !isDemoTenant(ctx.session.locationId)) { try { after(() => sendEmailBatch(emails)); } catch (e) { console.error("[import] could not schedule invites", e); } }

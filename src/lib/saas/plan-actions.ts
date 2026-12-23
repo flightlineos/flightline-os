@@ -9,7 +9,7 @@ import { changeSchoolPlan } from "./plan";
 
 const To = z.enum(["starter", "pro"]);
 
-/** Admin: move the school between FlightLine ($99, up to 4 airplanes) and FlightLine Pro ($249). */
+/** Admin: move the school between Flightline ($99, up to 4 airplanes) and Flightline Pro ($249). */
 export async function switchPlan(to: unknown): Promise<ActionResult> {
   return guard(async () => {
     const t = To.safeParse(to);
