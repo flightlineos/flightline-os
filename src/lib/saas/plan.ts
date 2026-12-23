@@ -92,5 +92,6 @@ export async function changeSchoolPlan(tenantKey: string, to: PlanKey): Promise<
   }
 
   await updateOrganizationSubscription(school.orgId, { planTier: to });
+  await recordEvent("plan", tenantKey, `${school.plan} -> ${to}`);
   return { ok: true };
 }

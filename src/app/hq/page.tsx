@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { isFounder, founderKey } from "@/lib/founder/session";
 import { HQ_TZ, loadHq, type HqData, type HqSchool } from "@/lib/founder/load";
+import { PLANS } from "@/lib/saas/plans";
 import { ago, buildTodos } from "@/lib/founder/todos";
 import { STEP_LABEL, GUIDE_STEPS } from "@/lib/demo/guide";
 import { setFeedbackStatus, setHidden } from "./actions";
@@ -93,11 +94,12 @@ function Dashboard({ d, showHidden }: { d: HqData; showHidden: boolean }) {
         <p className="mt-2 text-sm font-semibold text-ink">
           {r.schoolsToGoal === 0 ? "Goal reached." : `${r.schoolsToGoal} more Pro school${r.schoolsToGoal === 1 ? "" : "s"} at $249/mo to reach the goal (or 2.5 times as many at $99).`}
         </p>
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <Tile label="Paying schools" value={String(r.paying)} />
           <Tile label="In trial" value={String(r.trialing)} sub={r.trialing ? `${usd(r.trialPipeline)}/mo if they all stay` : undefined} />
           <Tile label="Payment failed" value={String(r.pastDue)} warn={r.pastDue > 0} />
           <Tile label="Canceled" value={String(r.canceled)} />
+          <Tile label="On Pro (paying + trial)" value={String(r.pro)} sub={`${r.base} on FlightLine $99 · ${r.movedUp30} moved up in 30 days`} />
           <Tile label="Card payments by students" value={usd(r.cardCents30 / 100)} sub="through schools, last 30 days" />
         </div>
       </section>
@@ -276,6 +278,14 @@ function Dashboard({ d, showHidden }: { d: HqData; showHidden: boolean }) {
         <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
           {d.health.jobs.slice(2).map((j) => <JobTile key={j.name} j={j} now={now} />)}
         </div>
+        <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {d.health.stripe.map((s) => (
+            <Tile key={s.source} label={`Stripe webhook: ${s.source}`} value={s.lastAt ? ago(s.lastAt, now) : "–"} small
+              sub={s.lastAt ? `last: ${s.lastType}` : s.source === "subscriptions" ? "none yet: shows after the next signup or payment" : "none yet: shows once a school takes card payments"} />
+          ))}
+          <Tile label="Schools not linked to Stripe" value={String(d.health.unlinked.length)} warn={d.health.unlinked.length > 0} small
+            sub={d.health.unlinked.length ? d.health.unlinked.slice(0, 2).join(", ") + (d.health.unlinked.length > 2 ? "…" : "") : "every trial and paying school is linked"} />
+        </div>
         {d.health.recent.length > 0 ? (
           <Table head={["When", "What", "Where", "Message"]}>
             {d.health.recent.map((e, i) => (
@@ -324,6 +334,7 @@ function SchoolCell({ s }: { s: HqSchool }) {
   return (
     <td className="p-2">
       <p className="font-semibold">{s.name}{s.hidden && <HiddenTag />}</p>
+      {s.status !== "canceled" && <p className="text-xs text-ink-2">{PLANS[s.plan].name} · ${s.priceCents / 100}/mo</p>}
       {s.email ? <a href={mail(s.email, "FlightLine")} className="break-all text-xs text-emerald-400 hover:underline">{s.email}</a> : <p className="text-xs text-ink-3">no email</p>}
     </td>
   );

@@ -23,6 +23,7 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ error: "bad json" }, { status: 400 });
   }
+  await recordEvent("stripe", "student payments", String(event.type ?? "event"));
   const account = event.account;
   const obj = event.data?.object ?? {};
   if (!account) return NextResponse.json({ ok: true, ignored: "not a connected-account event" });

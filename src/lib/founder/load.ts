@@ -4,7 +4,7 @@ import { isDemoTenant } from "@/lib/demo/tenant";
 import { isGuideStep, type GuideStep } from "@/lib/demo/guide";
 import { loadSetupSteps } from "@/lib/setup/checklist";
 import { addDays, todayInTz } from "@/lib/dispatch/time";
-import { PRICE_PRO, TRIAL_DAYS } from "@/lib/saas/plans";
+import { PRICE_PRO, TRIAL_DAYS, planKey, type PlanKey } from "@/lib/saas/plans";
 import { schoolHealth, type Health } from "./health";
 
 export const HQ_TZ = "America/Chicago";
@@ -16,6 +16,7 @@ const DAY = 86_400_000;
 export type HqLead = { firstName: string; email: string; createdAt: string; steps: GuideStep[]; startedTrial: boolean; source: string | null; hidden: boolean };
 export type HqSchool = {
   name: string; tenantKey: string; email: string | null; status: string; priceCents: number; createdAt: string;
+  plan: PlanKey; stripeLinked: boolean;
   trialEndsAt: string | null; daysLeft: number | null; setupDone: number; setupTotal: number; nextSetup: string | null;
   flights30: number; lastFlightAt: string | null; students: number; instructors: number; aircraft: number; paymentsOn: boolean;
   notes30: number; cardPayments30: number; cardCents30: number; studentsFlown30: number; health: Health;
@@ -28,10 +29,14 @@ export type HqHealth = {
   recent: { at: string; kind: string; source: string; message: string }[];
   jobs: { name: string; lastRunAt: string | null; summary: string | null }[];
   tracking: boolean;
+  /** Last signed delivery from each Stripe webhook (null = none recorded yet). */
+  stripe: { source: "subscriptions" | "student payments"; lastAt: string | null; lastType: string | null }[];
+  /** Counted schools in trial or paying that never got a Stripe customer: the subscription webhook isn't reaching us. */
+  unlinked: string[];
 };
 export type HqData = {
   generatedAt: string;
-  revenue: { mrr: number; arr: number; paying: number; pastDue: number; trialing: number; trialPipeline: number; canceled: number; goalYearly: number; schoolsToGoal: number; cardCents30: number };
+  revenue: { mrr: number; arr: number; paying: number; pastDue: number; trialing: number; trialPipeline: number; canceled: number; goalYearly: number; schoolsToGoal: number; cardCents30: number; pro: number; base: number; movedUp30: number };
   funnel30: { visitors: number; demos: number; checkedIn: number; finished: number; trials: number; trialToPaidAllTime: number | null };
   allTime: { demos: number; trials: number };
   daily: { date: string; visitors: number; demos: number; trials: number }[];
@@ -48,7 +53,7 @@ export type HqData = {
 
 type Org = {
   id: string; tenant_key: string; name: string; subscription_status: string; monthly_price_cents: number | null; contact_email: string | null; created_at: string;
-  trial_ends_at?: string | null; stripe_charges_enabled?: boolean | null; source?: string | null; canceled_at?: string | null; cancel_reason?: string | null; cancel_comment?: string | null;
+  trial_ends_at?: string | null; stripe_charges_enabled?: boolean | null; plan_tier?: string | null; stripe_customer_id?: string | null; source?: string | null; canceled_at?: string | null; cancel_reason?: string | null; cancel_comment?: string | null;
 };
 type Res<T> = PromiseLike<{ data: T | null; error: { message: string } | null; count?: number | null }>;
 
@@ -71,14 +76,18 @@ export async function loadHq(opts: { nowMs?: number; showHidden?: boolean } = {}
     } catch (e) { warnings.push(`${label}: ${(e as Error).message}`); return { data: null as T | null, count: 0 }; }
   };
 
-  const [hiddenR, orgsR, leadsR, leadsAllR, feedbackR, visitsR, eventsR] = await Promise.all([
+  const lastStripe = (source: string) => svc.from("system_events").select("at, message").eq("kind", "stripe").eq("source", source).order("at", { ascending: false }).limit(1);
+  const [hiddenR, orgsR, leadsR, leadsAllR, feedbackR, visitsR, eventsR, subsR, payR, plansR] = await Promise.all([
     soft<{ kind: string; value: string }[]>("Hidden list", svc.from("hq_hidden").select("kind, value")),
-    soft<Org[]>("Schools", svc.from("organizations").select("id, tenant_key, name, subscription_status, monthly_price_cents, contact_email, created_at, trial_ends_at, stripe_charges_enabled, source, canceled_at, cancel_reason, cancel_comment").order("created_at", { ascending: false }).limit(1000)),
+    soft<Org[]>("Schools", svc.from("organizations").select("id, tenant_key, name, subscription_status, monthly_price_cents, contact_email, created_at, trial_ends_at, stripe_charges_enabled, plan_tier, stripe_customer_id, source, canceled_at, cancel_reason, cancel_comment").order("created_at", { ascending: false }).limit(1000)),
     soft<{ first_name: string; email: string; created_at: string; steps: string[] | null; source: string | null }[]>("Demo leads", svc.from("demo_leads").select("first_name, email, created_at, steps, source").gte("created_at", since30).order("created_at", { ascending: false }).limit(1000)),
     soft<{ email: string }[]>("Demo count", svc.from("demo_leads").select("email").limit(20000)),
     soft<{ id: string; created_at: string; school_name: string | null; user_name: string | null; user_role: string; category: string; message: string; status: string }[]>("Feedback", svc.from("feedback").select("id, created_at, school_name, user_name, user_role, category, message, status").order("created_at", { ascending: false }).limit(20)),
     soft<{ day: string; path: string; source: string; visits: number }[]>("Visits", svc.from("site_visits").select("day, path, source, visits").gte("day", days[0]).limit(20000)),
     soft<{ at: string; kind: string; source: string; message: string }[]>("Health", svc.from("system_events").select("at, kind, source, message").gte("at", new Date(nowMs - 7 * DAY).toISOString()).order("at", { ascending: false }).limit(2000)),
+    soft<{ at: string; message: string }[]>("Stripe check", lastStripe("subscriptions")),
+    soft<{ at: string; message: string }[]>("Stripe check", lastStripe("student payments")),
+    soft<{ at: string; source: string; message: string }[]>("Plan changes", svc.from("system_events").select("at, source, message").eq("kind", "plan").gte("at", since30).limit(1000)),
   ]);
 
   const hiddenSchools = new Set((hiddenR.data ?? []).filter((h) => h.kind === "school").map((h) => h.value));
@@ -103,6 +112,9 @@ export async function loadHq(opts: { nowMs?: number; showHidden?: boolean } = {}
   const trialing = counted.filter((s) => s.status === "trialing");
   const lost = counted.filter((s) => s.status === "canceled");
   const mrr = paying.reduce((n, s) => n + price(s), 0);
+  const live = [...paying, ...trialing];
+  const countedKeys = new Set(counted.map((s) => s.tenantKey));
+  const movedUp30 = new Set((plansR.data ?? []).filter((e) => e.message.endsWith("-> pro") && countedKeys.has(e.source)).map((e) => e.source)).size;
 
   // ---- demo leads (last 30 days)
   const leadsAll: HqLead[] = (leadsR.data ?? []).map((l) => ({
@@ -134,9 +146,12 @@ export async function loadHq(opts: { nowMs?: number; showHidden?: boolean } = {}
   const health: HqHealth = {
     errors24: ev.filter((e) => e.kind === "error" && Date.parse(e.at) >= day1).length,
     emailFailed24: ev.filter((e) => e.kind === "email_failed" && Date.parse(e.at) >= day1).length,
-    recent: ev.filter((e) => e.kind !== "cron").slice(0, 8),
+    recent: ev.filter((e) => e.kind === "error" || e.kind === "email_failed").slice(0, 8),
     jobs: DAILY_JOBS.map((name) => { const last = ev.find((e) => e.kind === "cron" && e.source === name); return { name, lastRunAt: last?.at ?? null, summary: last?.message ?? null }; }),
     tracking: eventsR.data !== null,
+    stripe: ([["subscriptions", subsR], ["student payments", payR]] as const).map(([source, r]) => ({ source, lastAt: r.data?.[0]?.at ?? null, lastType: r.data?.[0]?.message ?? null })),
+    // A school gets its Stripe customer from the checkout webhook within seconds; allow 30 minutes for slow checkouts.
+    unlinked: process.env.STRIPE_SECRET_KEY ? live.filter((s) => !s.stripeLinked && Date.parse(s.createdAt) < nowMs - 30 * 60_000).map((s) => s.name) : [],
   };
 
   const decided = paying.length + lost.length + trialing.filter((s) => s.daysLeft !== null && s.daysLeft < 0).length;
@@ -147,6 +162,7 @@ export async function loadHq(opts: { nowMs?: number; showHidden?: boolean } = {}
       trialing: trialing.length, trialPipeline: trialing.reduce((n, s) => n + price(s), 0), canceled: lost.length,
       goalYearly: GOAL_YEARLY, schoolsToGoal: Math.max(0, Math.ceil((GOAL_YEARLY / 12 - mrr) / PRICE_PRO)),
       cardCents30: counted.reduce((n, s) => n + s.cardCents30, 0),
+      pro: live.filter((s) => s.plan === "pro").length, base: live.filter((s) => s.plan === "starter").length, movedUp30,
     },
     funnel30: {
       visitors: visits.reduce((n, v) => n + Number(v.visits), 0),
@@ -178,7 +194,7 @@ async function schoolRow(o: Org, nowMs: number, since30: string, hidden: boolean
     name: o.name, tenantKey: key, email: o.contact_email, status: o.subscription_status,
     priceCents: Number(o.monthly_price_cents ?? PRICE_PRO * 100), createdAt: o.created_at,
     source: o.source ?? null, canceledAt: o.canceled_at ?? null, cancelReason: o.cancel_reason ?? null, cancelComment: o.cancel_comment ?? null,
-    paymentsOn: !!o.stripe_charges_enabled, hidden,
+    paymentsOn: !!o.stripe_charges_enabled, hidden, plan: planKey(o.plan_tier ?? null), stripeLinked: !!o.stripe_customer_id,
   };
   try {
     const [flights, last, students, instructors, aircraft, notes, cards, flown, setup] = await Promise.all([

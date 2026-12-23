@@ -73,6 +73,8 @@ export async function POST(req: Request) {
   if (!verifyStripeSignature(rawBody, sigHeader, webhookSecret)) {
     return NextResponse.json({ ok: false, error: "Invalid Stripe signature" }, { status: 401 });
   }
+  // HQ shows when Stripe last reached us (a signed delivery proves the webhook and its secret work).
+  await recordEvent("stripe", "subscriptions", (() => { try { return String(JSON.parse(rawBody)?.type ?? "event"); } catch { return "event"; } })());
 
   let event: {
     type?: string;

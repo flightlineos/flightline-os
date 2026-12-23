@@ -1,10 +1,10 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
 
-export type EventKind = "error" | "email_failed" | "cron";
+export type EventKind = "error" | "email_failed" | "cron" | "stripe" | "plan";
 
 /**
- * Records an app error, failed email or scheduled-job run for the founder dashboard. Never throws.
+ * Records an app error, failed email, scheduled-job run, Stripe webhook delivery or plan change for the founder dashboard. Never throws.
  * Only the live site records (local development shares the database), unless HQ_RECORD_EVENTS=1.
  */
 export async function recordEvent(kind: EventKind, source: string, message: string): Promise<void> {

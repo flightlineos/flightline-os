@@ -19,6 +19,10 @@ export function buildTodos(d: HqData, now: number): Todo[] {
   const customers = d.customers.filter((s) => !s.hidden);
 
   // Problems with the app itself come first: they affect every school.
+  if (d.health.unlinked.length > 0) {
+    const n = d.health.unlinked.length;
+    t.push({ tone: "warn", text: `${plural(n, "school")} never got linked to Stripe`, detail: `${d.health.unlinked.slice(0, 3).join(", ")}${n > 3 ? "…" : ""}. Stripe's signup message isn't reaching FlightLine, so billing and the customer portal won't work for them. Check Stripe → Workbench → Webhooks (the subscriptions destination and its failed deliveries) and STRIPE_WEBHOOK_SECRET in Vercel.` });
+  }
   if (d.health.errors24 > 0) {
     const last = d.health.recent.find((e) => e.kind === "error");
     t.push({ tone: "warn", text: `${plural(d.health.errors24, "app error")} in the last 24 hours`, detail: last ? `Latest: ${last.source} · ${last.message.slice(0, 160)}` : "See System health." });
