@@ -102,7 +102,7 @@ export default function LandingPage() {
           <div className="text-center lg:text-left">
             <div className="liquid-glass-pill mb-5 inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-sky-400"><Sparkles className="h-3.5 w-3.5" aria-hidden /><span>For Part 61 flight schools &amp; flying clubs</span></div>
             <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">Put your flight school on autopilot.</h1>
-            <p className="mx-auto mt-5 max-w-xl text-base text-ink-2 sm:text-lg lg:mx-0">Scheduling, billing, payments, maintenance and training records in one app, all kept up to date every time a flight is checked in.</p>
+            <p className="mx-auto mt-5 max-w-xl text-base text-ink-2 sm:text-lg lg:mx-0">Scheduling, billing, payments, maintenance and training records in one app, all kept up to date every time a flight is checked in, when the instructor enters the Hobbs after landing.</p>
             <div className="mt-7 flex flex-col items-center gap-3 lg:items-start">
               <Link href="/trial" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400"><span>Start my 30-day free trial</span><ArrowRight className="h-5 w-5" aria-hidden /></Link>
               <Link href="/demo" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl border border-line bg-panel px-8 py-3.5 text-sm font-bold text-ink hover:border-emerald-500">Or try the live demo first. No sales call, ready in seconds.</Link>

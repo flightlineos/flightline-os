@@ -71,7 +71,7 @@ export default async function TrialPage({
                   Put your flight school on autopilot, free for 30 days.
                 </h1>
                 <p className="text-base leading-relaxed text-ink-2">
-                  Scheduling, automatic billing, online payments, maintenance and training records in one app. Most schools are up and running the same afternoon.
+                  Scheduling, automatic billing, online payments, maintenance and training records in one app. You can be up and running the same afternoon.
                 </p>
               </div>
 
