@@ -7,6 +7,23 @@ import { DEMO_OFF, isDemoTenant } from "@/lib/demo/tenant";
 import { requireRole } from "@/lib/session";
 import { createServiceClient } from "@/lib/supabase/service";
 
+const AutopayInput = z.object({ allow: z.boolean() });
+
+/** Admin: let students turn on auto-pay (their saved card is charged after each flight). Off by default. */
+export async function setAllowAutopay(input: unknown): Promise<ActionResult> {
+  return guard(async () => {
+    const p = AutopayInput.safeParse(input);
+    if (!p.success) return invalid(p.error);
+    const s = await requireRole("admin");
+    if (isDemoTenant(s.locationId)) return fail("DEMO", DEMO_OFF);
+    const { error } = await createServiceClient().from("organizations").update({ allow_autopay: p.data.allow }).eq("tenant_key", s.locationId);
+    if (error) return fail("DB_ERROR", "Couldn't save that. Please try again.");
+    revalidatePath("/billing");
+    revalidatePath("/");
+    return { ok: true };
+  });
+}
+
 const ReplyToInput = z.object({ email: z.string().trim().toLowerCase().email("Enter a valid email address").max(254) });
 
 /** Admin: where students' replies to Flightline emails go (the school's contact email). */

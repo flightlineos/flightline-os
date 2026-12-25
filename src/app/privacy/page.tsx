@@ -50,7 +50,7 @@ export default function PrivacyPage() {
         </ul>
         <h3>Online payments</h3>
         <p>
-          When a school turns on online payments, students pay through Stripe-hosted pages on the school&apos;s own Stripe account. If a student turns on auto-pay, Stripe stores the card. We keep only Stripe&apos;s reference IDs and a label such as &quot;Visa ••4242&quot; so we can show which card is on file and charge it after a flight.
+          When a school turns on online payments, students pay through Stripe-hosted pages on the school&apos;s own Stripe account. If the school offers auto-pay and a student turns it on, Stripe stores the card. We keep only Stripe&apos;s reference IDs and a label such as &quot;Visa ••4242&quot; so we can show which card is on file and charge it after a flight.
         </p>
         <h3>Calendar links</h3>
         <ul>

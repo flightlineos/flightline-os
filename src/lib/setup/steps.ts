@@ -37,7 +37,7 @@ export function buildSetupSteps(c: SetupCounts): SetupStep[] {
     {
       key: "payments", title: "Turn on online payments", href: "/billing#online-payments", cta: "Connect Stripe",
       done: c.paymentsEnabled,
-      detail: c.paymentsEnabled ? "Students can pay by card and use auto-pay" : "Connect your own Stripe account. Money goes straight to you.",
+      detail: c.paymentsEnabled ? "Students can pay by card from their phone" : "Connect your own Stripe account. Money goes straight to you.",
     },
     {
       key: "first-flight", title: "Book your first flight", href: "/dispatch#schedule", cta: "Book a flight",

@@ -12,7 +12,8 @@ import { MAX_PAYMENT_CENTS } from "./connect";
  * what the student owes, whichever is less (account credit is used first).
  */
 
-export type AutopayInfo = { card: string | null; failed: boolean };
+/** allowed: the school lets students use auto-pay (Billing → Auto-pay). card: the saved card, if auto-pay is on. */
+export type AutopayInfo = { allowed: boolean; card: string | null; failed: boolean };
 export type AutopayOutcome =
   | { status: "off" | "nothing_due" | "skipped" }
   | { status: "paid" | "pending"; amountCents: number; card: string }
@@ -28,6 +29,12 @@ async function org(tenantKey: string): Promise<Org | null> {
   return (data as Org | null) ?? null;
 }
 
+/** Whether the school lets students use auto-pay. Off by default, and off if the setting can't be read. */
+export async function schoolAllowsAutopay(tenantKey: string): Promise<boolean> {
+  const { data, error } = await createServiceClient().from("organizations").select("allow_autopay").eq("tenant_key", tenantKey).maybeSingle();
+  return !error && data?.allow_autopay === true;
+}
+
 async function person(tenantKey: string, studentId: string): Promise<Person | null> {
   const { data, error } = await createServiceClient().from("people")
     .select("id, full_name, email, stripe_customer_id, autopay_account_id, autopay_pm_id, autopay_card_label, autopay_failed_at")
@@ -38,15 +45,16 @@ async function person(tenantKey: string, studentId: string): Promise<Person | nu
 
 /** Saved card for display. A card saved on a Stripe account the school no longer uses counts as none. */
 export async function getAutopayInfo(tenantKey: string, studentId: string): Promise<AutopayInfo> {
-  const [p, o] = await Promise.all([person(tenantKey, studentId), org(tenantKey)]);
-  const on = !!p?.autopay_pm_id && !!o?.stripe_account_id && p.autopay_account_id === o.stripe_account_id;
-  return { card: on ? p!.autopay_card_label ?? "Card" : null, failed: on && !!p!.autopay_failed_at };
+  const [p, o, allowed] = await Promise.all([person(tenantKey, studentId), org(tenantKey), schoolAllowsAutopay(tenantKey)]);
+  const on = allowed && !!p?.autopay_pm_id && !!o?.stripe_account_id && p.autopay_account_id === o.stripe_account_id;
+  return { allowed, card: on ? p!.autopay_card_label ?? "Card" : null, failed: on && !!p!.autopay_failed_at };
 }
 
 /** Student: Stripe-hosted page to save a card for auto-pay. Returns its URL. */
 export async function startAutopaySetup(p: { tenantKey: string; studentId: string }): Promise<{ ok: true; url: string } | { ok: false; message: string }> {
   const o = await org(p.tenantKey);
   if (!o?.stripe_account_id || !o.stripe_charges_enabled) return { ok: false, message: "Your school isn't set up for online payments yet." };
+  if (!(await schoolAllowsAutopay(p.tenantKey))) return { ok: false, message: "Your school doesn't offer auto-pay. You can still pay by card anytime." };
   const me = await person(p.tenantKey, p.studentId);
   if (!me) return { ok: false, message: "Your student account isn't set up yet. Ask your school." };
   const acct = o.stripe_account_id;
@@ -140,7 +148,9 @@ export async function chargeAfterCheckin(tenantKey: string, reservationId: strin
     const { data: r } = await svc.from("reservations").select("id, student_id").eq("ghl_location_id", tenantKey).eq("id", reservationId).maybeSingle();
     if (!r?.student_id) return { status: "off" };
     const studentId = String(r.student_id);
-    const [me, o] = await Promise.all([person(tenantKey, studentId), org(tenantKey)]);
+    const [me, o, allowed] = await Promise.all([person(tenantKey, studentId), org(tenantKey), schoolAllowsAutopay(tenantKey)]);
+    // The school turned auto-pay off: saved cards stay saved, but nothing is charged automatically.
+    if (!allowed) return { status: "off" };
     if (!me?.autopay_pm_id || !me.stripe_customer_id || !o?.stripe_account_id || !o.stripe_charges_enabled || me.autopay_account_id !== o.stripe_account_id) return { status: "off" };
     const card = me.autopay_card_label ?? "Card";
 

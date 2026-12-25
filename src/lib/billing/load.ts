@@ -145,7 +145,7 @@ export async function loadStudentAccount(locationId: string, studentId: string):
     timezoneOf(locationId),
     svc.from("people").select("id, full_name, email, role").eq("ghl_location_id", locationId).eq("id", studentId).maybeSingle(),
     svc.from("ledger_entries").select("*").eq("ghl_location_id", locationId).eq("student_id", studentId).order("created_at", { ascending: false }),
-    getAutopayInfo(locationId, studentId).catch((): AutopayInfo => ({ card: null, failed: false })),
+    getAutopayInfo(locationId, studentId).catch((): AutopayInfo => ({ allowed: false, card: null, failed: false })),
   ]);
   if (!p.data) return null;
   const entries = e.error ? [] : mapEntries((e.data ?? []) as Row[]);

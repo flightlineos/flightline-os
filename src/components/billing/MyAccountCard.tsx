@@ -35,7 +35,7 @@ export default function MyAccountCard({ account, canPayOnline = false, notice }:
         </ul>
       )}
       {notice && <p role="status" className="mt-2 rounded-lg bg-panel-2 p-2 text-xs text-ink-2">{notice}</p>}
-      {canPayOnline && <AutoPay autopay={account.autopay} />}
+      {canPayOnline && account.autopay.allowed && <AutoPay autopay={account.autopay} />}
       {canPayOnline ? <PayOnline balanceCents={b} /> : b > 0 && <p className="mt-2 text-xs text-ink-3">Pay at the front desk. Questions about a charge? Ask your school.</p>}
     </section>
   );

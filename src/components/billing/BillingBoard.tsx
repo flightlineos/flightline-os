@@ -10,6 +10,7 @@ import { money, parseDollars } from "@/lib/billing/pricing";
 import type { PaymentsStatus } from "@/lib/payments/connect";
 import OnlinePaymentsCard from "./OnlinePaymentsCard";
 import ReplyToCard from "./ReplyToCard";
+import AutopaySettingCard from "./AutopaySettingCard";
 import ManageSubscriptionButton from "./ManageSubscriptionButton";
 import PlanCard from "./PlanCard";
 import type { PlanKey } from "@/lib/saas/plans";
@@ -83,7 +84,7 @@ function InstructorRateForm({ p }: { p: InstructorRateRow }) {
   );
 }
 
-export default function BillingBoard({ data, payments, isAdmin, flash, replyTo = "", plan = null }: { data: BillingOverview; payments: PaymentsStatus; isAdmin: boolean; flash?: "return" | "refresh"; replyTo?: string; plan?: { plan: PlanKey; aircraftCount: number } | null }) {
+export default function BillingBoard({ data, payments, isAdmin, flash, replyTo = "", plan = null, allowAutopay = false }: { data: BillingOverview; payments: PaymentsStatus; isAdmin: boolean; flash?: "return" | "refresh"; replyTo?: string; allowAutopay?: boolean; plan?: { plan: PlanKey; aircraftCount: number } | null }) {
   const owing = data.students.filter((s) => s.balanceCents > 0).length;
   const noRates = data.aircraft.every((a) => !a.hourlyRateCents) && data.instructors.every((p) => !p.flightRateCents);
   return (
@@ -108,6 +109,7 @@ export default function BillingBoard({ data, payments, isAdmin, flash, replyTo =
       {data.ready && noRates && <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-sm text-ink-2"><strong className="text-ink">Start here:</strong> set an hourly rate for each aircraft and instructor below. From then on, every check-in creates the charges for you.</p>}
 
       {data.ready && <OnlinePaymentsCard status={payments} isAdmin={isAdmin} flash={flash} />}
+      {isAdmin && data.ready && <AutopaySettingCard allowed={allowAutopay} paymentsOn={payments.chargesEnabled} />}
       {isAdmin && <ReplyToCard email={replyTo} />}
 
       {data.unbilled.length > 0 && (

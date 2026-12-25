@@ -54,7 +54,7 @@ export default function TermsPage() {
         <ul>
           <li>Online payments run through Stripe on the school&apos;s own Stripe account. Your use of Stripe is governed by your agreement with Stripe, and money from students goes directly to your Stripe account.</li>
           <li>The school sells flight training and rentals to its students, so the school is responsible for its prices and charges, refunds, receipts, chargebacks and disputes, and Stripe&apos;s fees. Flightline isn&apos;t a party to the payments between a school and its students.</li>
-          <li>With auto-pay, a student authorizes the school to charge their saved card for each completed flight. Students can turn auto-pay off at any time.</li>
+          <li>Each school chooses whether to offer auto-pay. With auto-pay, a student authorizes the school to charge their saved card for each completed flight. Students can turn auto-pay off at any time, and a school that stops offering it stops all automatic charges.</li>
           <li>Flightline doesn&apos;t currently charge a fee on student payments. If that changes, we&apos;ll tell you in advance and it won&apos;t apply until you&apos;ve had notice.</li>
         </ul>
       </section>
