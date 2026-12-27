@@ -78,7 +78,8 @@ export const TOPICS: Topic[] = [
       },
     ],
     faq: [
-      { q: "Where does the students' money go?", a: "Straight to your own Stripe account, then to your bank. Flightline never holds your money. Stripe's standard card processing fees apply." },
+      { q: "Where does the students' money go?", a: "Straight to your own Stripe account, then to your bank. The account is yours, Flightline never holds your money, and we don't take a cut or add a monthly payment fee. You pay only Stripe's standard card fees." },
+      { q: "Do we have to use Stripe?", a: "No. Online card payments from students' phones run through your own Stripe account, but they're optional. If you already use Square, Clover or your bank's card machine, keep it, and record each payment in Flightline in a couple of taps. Balances and receipts work the same either way." },
       { q: "Can students still pay at the front desk?", a: "Yes. Record cash, check or card payments in a couple of taps, and they show on the student's account and balance right away." },
       { q: "Does it handle wet and dry rates?", a: "Yes. Each airplane has its own rate and can be billed on Hobbs or tach time, wet or dry, and each instructor has their own rate." },
     ],
@@ -170,7 +171,7 @@ export const TOPICS: Topic[] = [
     ],
     faq: [
       { q: "Is the price per member?", a: "No. It's $99 a month for up to 4 airplanes, or $249 for 5 or more, with unlimited members and instructors." },
-      { q: "Where do member payments go?", a: "Straight to the club's own Stripe account, then to the club's bank. Flightline never holds the money." },
+      { q: "Where do member payments go?", a: "Straight to the club's own Stripe account, then to the club's bank. Flightline never holds the money, and the club doesn't pay Flightline a cut either. Only Stripe's standard card fees apply." },
       { q: "Can we try it first?", a: "Yes. Click around a live demo school with no signup beyond your first name and email, or start a 30-day free trial with your own airplanes and members." },
     ],
   },
