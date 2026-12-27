@@ -3,6 +3,7 @@
 import LocalWeatherMap, { type LocalPayload } from "@/components/dispatch/LocalWeatherMap";
 import { toLandingWeather, type LandingWeather } from "@/lib/weather/landing";
 import DemoDispatchBoard from "@/components/landing/DemoDispatchBoard";
+import DemoDebrief from "@/components/landing/DemoDebrief";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarCheck, Check, CheckCircle2, ChevronDown, ClipboardCheck, GraduationCap, Mail, NotebookPen, Plane, ShieldAlert, ShieldCheck, Sparkles, Wallet, Wrench, X } from "lucide-react";
@@ -194,26 +195,30 @@ export default function LandingPage() {
           </div>
           <p className="mx-auto mt-4 max-w-2xl text-center text-base font-semibold text-ink">Happy students keep flying. Happy instructors stay.</p>
           <div className="mt-8 grid gap-4 md:grid-cols-2">
-            <div className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
+            <div className="rounded-2xl border border-line bg-panel p-5 sm:p-6 md:col-span-2">
+              <div className="grid gap-5 md:grid-cols-2 md:items-center">
+              <div>
               <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-300"><NotebookPen className="h-4 w-4" aria-hidden /> Lesson notes</p>
               <h3 className="mt-2 text-xl font-extrabold text-ink sm:text-2xl">&ldquo;What did we do last time?&rdquo; Your instructors never have to ask again.</h3>
-              <p className="mt-2 text-sm text-ink-2">After the flight, the instructor taps what was covered and writes one line on what to work on and what&apos;s next. It takes about 30 seconds. The student gets it on their phone and by email, and whoever flies with them next sees it before they walk out to the airplane.</p>
-              <div aria-hidden className="mt-4 rounded-xl border border-sky-400/30 bg-sky-400/[0.06] p-3 text-sm">
-                <p className="text-xs font-bold uppercase tracking-wide text-sky-300">Last time</p>
-                <p className="mt-0.5 text-xs text-ink-3">Tue, Dec 8 · with Maria Ortiz · N172SP</p>
-                <p className="mt-2 flex flex-wrap gap-1">{["Steep turns", "Slow flight", "Power-off stalls"].map((c) => <span key={c} className="rounded-md bg-panel px-1.5 py-0.5 text-xs font-medium text-ink">{c}</span>)}</p>
-                <p className="mt-2"><span className="font-semibold text-amber-200">Work on: </span><span className="text-ink">Holding altitude in steep turns (±100 ft)</span></p>
-                <p className="mt-1"><span className="font-semibold text-emerald-300">Next: </span><span className="text-ink">Power-on stalls, then pattern work</span></p>
+              <p className="mt-2 text-sm text-ink-2">After the flight, the instructor taps what was covered (or adds their own) and writes one line on what to work on and what&apos;s next. It takes about 30 seconds. The student gets it on their phone and by email, and whoever flies with them next sees it before they walk out to the airplane.</p>
+              </div>
+              <DemoDebrief />
               </div>
             </div>
-            <div className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
+            <div className="rounded-2xl border border-line bg-panel p-5 sm:p-6 md:col-span-2">
+              <div className="grid gap-5 md:grid-cols-2 md:items-center">
+              <div>
               <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-red-300"><ShieldAlert className="h-4 w-4" aria-hidden /> Endorsements &amp; medicals</p>
               <h3 className="mt-2 text-xl font-extrabold text-ink sm:text-2xl">Flightline won&apos;t let a student fly solo on an expired endorsement.</h3>
               <p className="mt-2 text-sm text-ink-2">Record each student&apos;s solo endorsement and medical once. Flightline shows what expires in the next two weeks, flags solo flights on the dispatch board, and won&apos;t book a solo flight past the day either one runs out. Renewing takes one tap.</p>
-              <div aria-hidden className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
+              </div>
+              <div>
+              <div aria-hidden className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
                 <p className="flex items-start gap-2"><ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" /><span><span className="font-semibold">Can&apos;t book this solo flight.</span> Riya&apos;s solo endorsement expired Dec 10, before this flight. A CFI can renew it on the Training page.</span></p>
               </div>
               <p className="mt-3 text-xs text-ink-3">Flightline tracks the endorsement your CFI signs in the logbook. The logbook is still the official record.</p>
+              </div>
+              </div>
             </div>
             <div className="rounded-2xl border border-line bg-panel p-5 sm:p-6 md:col-span-2">
               <div className="grid gap-5 md:grid-cols-2 md:items-center">
@@ -225,6 +230,7 @@ export default function LandingPage() {
                 <div aria-hidden className="rounded-xl border border-line bg-canvas/60 p-4">
                   <div className="flex items-baseline justify-between"><p className="text-sm font-bold text-ink">Private Pilot progress</p><p className="font-mono text-xl font-bold text-ink">68%</p></div>
                   <div className="mt-1.5 h-2 rounded-full bg-panel-2"><div className="h-full w-[68%] rounded-full bg-emerald-500" /></div>
+                  <p className="mt-1 text-right text-[11px] text-ink-3">Across all 12 FAA requirements · 4 shown</p>
                   <ul className="mt-3 space-y-2 text-sm">
                     {([["Total flight time", "34.9 / 40 hr", 87, false], ["Solo cross-country", "5.0 / 5 hr", 100, true], ["Night training", "1.4 / 3 hr", 47, false], ["Instrument training", "3.0 / 3 hr", 100, true]] as const).map(([l, v, pct, done]) => (
                       <li key={l}>
