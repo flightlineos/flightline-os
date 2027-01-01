@@ -12,6 +12,9 @@ import FeedbackCard from "@/components/feedback/FeedbackCard";
 import SetupChecklist from "@/components/setup/SetupChecklist";
 import NotificationsSetup from "@/components/push/NotificationsSetup";
 import { loadSetupSteps } from "@/lib/setup/checklist";
+import SetupHelper from "@/components/setup/SetupHelper";
+import { setupIssues } from "@/lib/setup/helper/knowledge";
+import { helperEnabled, loadHelperSnapshot } from "@/lib/setup/helper/server";
 import { isDemoTenant } from "@/lib/demo/tenant";
 
 export const dynamic = "force-dynamic";
@@ -41,9 +44,12 @@ export default async function DispatchPage({ searchParams }: { searchParams: Pro
     const home = await ensureHomeAirport(locationId, org?.homeIcao);
     if (home) data.airports = [home];
   }
+  // The setup helper is there until the checklist is finished.
+  const helper = setup && helperEnabled() && setup.some((s) => !s.done) ? await loadHelperSnapshot(locationId, setup).catch(() => null) : null;
   return (
-    <main className="mx-auto max-w-[110rem] space-y-3 p-3 md:p-4">
+    <main className="mx-auto max-w-[110rem] space-y-3 p-3 md:p-4 xl:has-[[data-setup-helper=open]]:pr-[28rem]">
       {setup && <SetupChecklist steps={setup} schoolKey={locationId} />}
+      {helper && <SetupHelper issues={setupIssues(helper)} schoolKey={locationId} />}
       {!setup && !isDemoTenant(locationId) && <NotificationsSetup variant="prompt" />}
       <DayNav date={data.date} timezone={data.timezone} />
       <WeatherSection schoolIcao={org?.homeIcao} openOnDesktop>

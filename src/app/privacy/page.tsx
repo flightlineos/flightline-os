@@ -94,6 +94,7 @@ export default function PrivacyPage() {
           <li><strong>Supabase</strong>: database and private file storage.</li>
           <li><strong>Stripe</strong>: Flightline subscription billing and schools&apos; online payments.</li>
           <li><strong>Resend</strong>: delivering email.</li>
+          <li><strong>Anthropic</strong>: answering questions school admins ask the setup helper, an AI assistant. It gets what the admin types, plus setup details such as tail numbers, how many people have been added and which rates are missing. We don&apos;t send it names, contact details or training records, so please don&apos;t type them in.</li>
           <li><strong>Apple, Google, Mozilla and Microsoft push services</strong>: delivering notifications to devices that turned them on. Notifications are encrypted so these services pass them along without being able to read them.</li>
         </ul>
         <p>
