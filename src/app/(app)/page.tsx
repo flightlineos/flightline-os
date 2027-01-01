@@ -3,7 +3,7 @@ import HomeStructuredData from "@/components/HomeStructuredData";
 import { Suspense } from "react";
 import { ChevronRight, ExternalLink, Wallet } from "lucide-react";
 import { redirect } from "next/navigation";
-import { readSession } from "@/lib/session";
+import { readBlockedSession, readSession } from "@/lib/session";
 import { createTenantSupabaseClient } from "@/lib/supabase/tenant";
 import type { AirportLite } from "@/lib/dispatch/types";
 import { loadMyFlights } from "@/lib/student/load";
@@ -30,7 +30,9 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ pay?: string }> }) {
-  const session = await readSession(); if (!session) return <><HomeStructuredData /><LandingPage /></>;
+  const session = await readSession();
+  if (!session && (await readBlockedSession())) redirect("/activate");
+  if (!session) return <><HomeStructuredData /><LandingPage /></>;
   if (session.userId === "dev-owner") redirect("/admin/clients");
   if (session.appRole !== "student") redirect("/dispatch");
 

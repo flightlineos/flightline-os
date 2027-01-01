@@ -27,7 +27,7 @@ export default function DemoBanner({ role }: { role: AppRole }) {
               </button>
             ))}
           </form>
-          <Link href="/trial" className="inline-flex min-h-[36px] items-center rounded-lg bg-emerald-500 px-3 text-xs font-bold text-canvas hover:bg-emerald-400">Start your free trial</Link>
+          <Link href="/trial/start" className="inline-flex min-h-[36px] items-center rounded-lg bg-emerald-500 px-3 text-xs font-bold text-canvas hover:bg-emerald-400">Start your free trial</Link>
         </div>
       </div>
     </div>

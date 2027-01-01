@@ -3,7 +3,7 @@
 import Link from "next/link";
 import PasswordInput from "@/components/ui/PasswordInput";
 import { useState } from "react";
-import { ArrowRight, CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
+import { ArrowRight, Loader2, ShieldCheck } from "lucide-react";
 import { BASE_MAX_AIRCRAFT, PLANS } from "@/lib/saas/plans";
 
 const TIMEZONES = [
@@ -54,10 +54,7 @@ export default function TrialSignupForm() {
   return (
     <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-line bg-panel p-6 shadow-xl">
       <div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> 30-Day Free Trial
-        </span>
-        <h2 className="mt-3 text-xl font-bold text-ink">Create your school account</h2>
+        <h2 className="text-xl font-bold text-ink">Create your school account</h2>
         <p className="mt-1 text-sm text-ink-3">Then add your airplanes, people and rates, or import them from a spreadsheet.</p>
         <p className="mt-2 text-sm text-ink-3">
           Free for 30 days, then <span className="font-semibold text-ink">${PLANS.starter.priceMonthly}/mo</span> for up to {BASE_MAX_AIRCRAFT} airplanes or <span className="font-semibold text-ink">${PLANS.pro.priceMonthly}/mo</span> for {BASE_MAX_AIRCRAFT + 1} or more. We&apos;ll email you a week before your trial ends. Cancel anytime.

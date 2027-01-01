@@ -98,7 +98,7 @@ export default function DemoGuide({ role, initial }: { role: Role; initial: Guid
       {count === 5 ? (
         <div className="mt-3">
           <p className="flex items-start gap-2 text-sm text-ink-2"><PartyPopper className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" aria-hidden /> Automatic billing, lesson notes, safety locks, and the student and instructor apps. There's plenty more to explore, so keep clicking around, or start your trial and set up your own school.</p>
-          <Link href="/trial" className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 text-base font-extrabold text-canvas hover:bg-emerald-400">Start my 30-day free trial <ArrowRight className="h-5 w-5" aria-hidden /></Link>
+          <Link href="/trial/start" className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 text-base font-extrabold text-canvas hover:bg-emerald-400">Start my 30-day free trial <ArrowRight className="h-5 w-5" aria-hidden /></Link>
           <p className="mt-1.5 text-center text-xs text-ink-3">Free for 30 days. Cancel anytime online.</p>
         </div>
       ) : (
@@ -124,7 +124,7 @@ export default function DemoGuide({ role, initial }: { role: Role; initial: Guid
         </ol>
       )}
       {count > 0 && count < 5 && (
-        <Link href="/trial" className="mt-2 block text-center text-sm font-semibold text-emerald-400 hover:underline">Seen enough? Start your free trial →</Link>
+        <Link href="/trial/start" className="mt-2 block text-center text-sm font-semibold text-emerald-400 hover:underline">Seen enough? Start your free trial →</Link>
       )}
       {toast && <p role="status" className="sr-only">{toast} done</p>}
     </aside>

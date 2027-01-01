@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS, signSession, verifySessionToken, type AppRole, type Session } from "@/lib/session-token";
 import { AuthError } from "@/lib/auth/errors";
 import { checkMemberSession } from "@/lib/auth/live";
+import type { AccessBlock } from "@/lib/saas/access";
 
 // One check per request, however many components read the session.
 const liveCheck = cache(checkMemberSession);
@@ -29,13 +30,25 @@ export async function readSession(): Promise<Session | null> {
   const { issuedAt, ...session } = s;
   if (session.memberId) {
     const live = await liveCheck(session.memberId, issuedAt);
-    if (live.status === "revoked") return null;
+    // A school that isn't active counts as signed out everywhere; only /activate looks further.
+    if (live.status === "revoked" || live.status === "blocked") return null;
     if (live.status === "ok") {
       session.appRole = live.role;
       session.name = live.name ?? session.name;
     }
   }
   return session;
+}
+
+/** A valid sign-in whose school hasn't finished signing up or has canceled. For /activate only. */
+export async function readBlockedSession(): Promise<{ session: Session; reason: AccessBlock } | null> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const s = token ? await verifySessionToken(token) : null;
+  if (!s?.memberId) return null;
+  const { issuedAt, ...session } = s;
+  const live = await liveCheck(s.memberId, issuedAt);
+  if (live.status !== "blocked") return null;
+  return { session: { ...session, appRole: live.role, name: live.name ?? session.name }, reason: live.reason };
 }
 
 /** For Server Actions and Route Handlers: throws AuthError (401). */
@@ -57,6 +70,7 @@ export async function requireRole(...roles: AppRole[]): Promise<Session> {
  */
 export async function requirePageSession(currentPath: string): Promise<Session> {
   const s = await readSession();
+  if (!s && (await readBlockedSession())) redirect("/activate");
   if (!s) redirect(`/connect?next=${encodeURIComponent(currentPath)}`);
   return s;
 }

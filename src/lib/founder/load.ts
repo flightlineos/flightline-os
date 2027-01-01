@@ -5,6 +5,7 @@ import { isGuideStep, type GuideStep } from "@/lib/demo/guide";
 import { loadSetupSteps } from "@/lib/setup/checklist";
 import { addDays, todayInTz } from "@/lib/dispatch/time";
 import { PRICE_PRO, TRIAL_DAYS, planKey, type PlanKey } from "@/lib/saas/plans";
+import { accessBlock } from "@/lib/saas/access";
 import { schoolHealth, type Health } from "./health";
 
 export const HQ_TZ = "America/Chicago";
@@ -31,7 +32,7 @@ export type HqHealth = {
   tracking: boolean;
   /** Last signed delivery from each Stripe webhook (null = none recorded yet). */
   stripe: { source: "subscriptions" | "student payments"; lastAt: string | null; lastType: string | null }[];
-  /** Counted schools in trial or paying that never got a Stripe customer: the subscription webhook isn't reaching us. */
+  /** Counted paying schools that never got a Stripe customer: the subscription webhook isn't reaching us. */
   unlinked: string[];
 };
 export type HqData = {
@@ -43,6 +44,8 @@ export type HqData = {
   sources: HqSourceRow[];
   leads: HqLead[];
   trials: HqSchool[];
+  /** Signed up but never finished the card page. They can't use Flightline until they do. */
+  unfinished: HqSchool[];
   customers: HqSchool[];
   lost: HqSchool[];
   feedback: HqFeedback[];
@@ -105,7 +108,8 @@ export async function loadHq(opts: { nowMs?: number; showHidden?: boolean } = {}
   for (let i = 0; i < orgs.length; i += 8) {
     schools.push(...await Promise.all(orgs.slice(i, i + 8).map((o) => schoolRow(o, nowMs, since30, orgHidden(o), warnings))));
   }
-  const counted = schools.filter((s) => !s.hidden);
+  const isUnfinished = (s: HqSchool) => accessBlock({ tenantKey: s.tenantKey, status: s.status, stripeCustomerId: s.stripeLinked ? "linked" : null }, !!process.env.STRIPE_SECRET_KEY) === "unfinished";
+  const counted = schools.filter((s) => !s.hidden && !isUnfinished(s));
 
   const price = (s: HqSchool) => s.priceCents / 100;
   const paying = counted.filter((s) => s.status === "active" || s.status === "past_due");
@@ -176,7 +180,8 @@ export async function loadHq(opts: { nowMs?: number; showHidden?: boolean } = {}
     daily: days.map((d) => tally.get(d)!),
     sources,
     leads,
-    trials: schools.filter((s) => s.status === "trialing").sort((a, b) => (a.daysLeft ?? 99) - (b.daysLeft ?? 99)),
+    unfinished: schools.filter(isUnfinished),
+    trials: schools.filter((s) => s.status === "trialing" && !isUnfinished(s)).sort((a, b) => (a.daysLeft ?? 99) - (b.daysLeft ?? 99)),
     customers: schools.filter((s) => s.status === "active" || s.status === "past_due").sort((a, b) => a.health.score - b.health.score),
     lost: schools.filter((s) => s.status === "canceled"),
     feedback: (feedbackR.data ?? []).map((f) => ({ id: String(f.id), createdAt: f.created_at, school: f.school_name, who: f.user_name, role: f.user_role, category: f.category, message: f.message, status: f.status })),

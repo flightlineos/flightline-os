@@ -49,7 +49,7 @@ export const TOPICS: Topic[] = [
     ],
     faq: [
       { q: "Can students book their own flights?", a: "Yes. Students book open times with an instructor and an airplane from their phone or computer, and the booking emails and calendar invites go out automatically." },
-      { q: "Does it work on phones?", a: "Yes. Students and instructors add Flightline to their phone's home screen in one tap. It opens full screen and sends notifications for bookings, weather holds and reminders." },
+      { q: "Does it work on phones?", a: "Yes. Students and instructors add Flightline to their phone's home screen in a few taps. It opens full screen and sends notifications for bookings, weather holds and reminders." },
       { q: "How much does it cost?", a: "$99 a month for up to 4 airplanes, or $249 a month for 5 or more, with unlimited instructors and students on both. The first 30 days are free, and it's month to month." },
     ],
   },

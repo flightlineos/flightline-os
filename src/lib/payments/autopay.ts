@@ -12,8 +12,9 @@ import { MAX_PAYMENT_CENTS } from "./connect";
  * what the student owes, whichever is less (account credit is used first).
  */
 
-/** allowed: the school lets students use auto-pay (Billing → Auto-pay). card: the saved card, if auto-pay is on. */
-export type AutopayInfo = { allowed: boolean; card: string | null; failed: boolean };
+/** allowed: the school lets students use auto-pay (Billing → Auto-pay). card: the saved card, if auto-pay is on.
+ * saved: a card on file either way, so a student can remove it even after the school turns auto-pay off. */
+export type AutopayInfo = { allowed: boolean; card: string | null; saved: string | null; failed: boolean };
 export type AutopayOutcome =
   | { status: "off" | "nothing_due" | "skipped" }
   | { status: "paid" | "pending"; amountCents: number; card: string }
@@ -47,7 +48,7 @@ async function person(tenantKey: string, studentId: string): Promise<Person | nu
 export async function getAutopayInfo(tenantKey: string, studentId: string): Promise<AutopayInfo> {
   const [p, o, allowed] = await Promise.all([person(tenantKey, studentId), org(tenantKey), schoolAllowsAutopay(tenantKey)]);
   const on = allowed && !!p?.autopay_pm_id && !!o?.stripe_account_id && p.autopay_account_id === o.stripe_account_id;
-  return { allowed, card: on ? p!.autopay_card_label ?? "Card" : null, failed: on && !!p!.autopay_failed_at };
+  return { allowed, saved: p?.autopay_pm_id ? p.autopay_card_label ?? "Card" : null, card: on ? p!.autopay_card_label ?? "Card" : null, failed: on && !!p!.autopay_failed_at };
 }
 
 /** Student: Stripe-hosted page to save a card for auto-pay. Returns its URL. */

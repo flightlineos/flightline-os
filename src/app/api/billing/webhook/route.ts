@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { updateOrganizationSubscription, type PlanTier, type SubscriptionStatus } from "@/lib/saas/store";
 import { createServiceClient } from "@/lib/supabase/service";
 import { recordEvent } from "@/lib/founder/events";
-import { stripePriceFor } from "@/lib/saas/plan";
+import { liveStatus } from "@/lib/saas/access";
+import { applySubscription, loadBillingOrg, lookUpSubscription, tierForPrice } from "@/lib/saas/subscription";
 
 const VALID_TIERS: PlanTier[] = ["starter", "pro", "fleet"];
 
@@ -32,12 +33,6 @@ function verifyStripeSignature(rawBody: string, signatureHeader: string | null, 
   });
 }
 
-function tierForPrice(priceId: string): PlanTier | undefined {
-  if (priceId === stripePriceFor("starter")) return "starter";
-  if (priceId === stripePriceFor("pro")) return "pro";
-  return undefined;
-}
-
 function parsePlanTier(raw: unknown): PlanTier | undefined {
   if (typeof raw !== "string") return undefined;
   if (raw === "flat") return "pro"; // the old single $249 plan
@@ -46,18 +41,11 @@ function parsePlanTier(raw: unknown): PlanTier | undefined {
 
 function mapStripeSubStatus(raw: unknown): SubscriptionStatus | undefined {
   switch (raw) {
-    case "trialing":
-      return "trialing";
-    case "active":
-      return "active";
-    case "past_due":
-    case "unpaid":
-      return "past_due";
     case "canceled":
     case "incomplete_expired":
       return "canceled";
     default:
-      return undefined;
+      return liveStatus(raw as string) ?? undefined; // incomplete: not started yet, so nothing to save
   }
 }
 
@@ -125,7 +113,7 @@ export async function POST(req: Request) {
       break;
     case "customer.subscription.created":
     case "customer.subscription.updated":
-      nextStatus = mapStripeSubStatus(obj?.status) ?? (obj?.trial_end ? "trialing" : "active");
+      nextStatus = mapStripeSubStatus(obj?.status);
       break;
     case "invoice.paid":
       // A trial starts with a $0 invoice that is "paid" at once: that is not a paying school. Only real money
@@ -142,27 +130,37 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true, ignored: true, eventType: event.type ?? "unknown" });
   }
 
-  // Remember the school's Stripe customer so admins can open Stripe's billing portal (card, invoices, cancel).
-  if (typeof obj?.customer === "string" && obj.customer.startsWith("cus_")) {
-    const { error } = await createServiceClient().from("organizations").update({ stripe_customer_id: obj.customer }).eq("id", organizationId);
-    if (error) { console.error("[billing/webhook] could not save customer id", error.message); await recordEvent("error", "subscription webhook", `could not save customer id: ${error.message}`); }
-  }
-
-  // Keep the trial end date (for the "trial ends in a week" email). A changed trial end resets the reminder.
-  if ((event.type === "customer.subscription.created" || event.type === "customer.subscription.updated") && typeof obj?.trial_end === "number") {
-    const trialEndsAt = new Date(obj.trial_end * 1000).toISOString();
-    const svc = createServiceClient();
-    const { data: cur } = await svc.from("organizations").select("trial_ends_at").eq("id", organizationId).maybeSingle();
-    if (cur && (!cur.trial_ends_at || Date.parse(String(cur.trial_ends_at)) !== Date.parse(trialEndsAt))) {
-      const { error } = await svc.from("organizations").update({ trial_ends_at: trialEndsAt, trial_reminder_sent_at: null }).eq("id", organizationId);
-      if (error) { console.error("[billing/webhook] could not save trial end", error.message); await recordEvent("error", "subscription webhook", `could not save trial end: ${error.message}`); }
+  // Stripe can deliver late, twice or out of order, so an event only tells us something changed. What we save is
+  // the school's subscription as Stripe has it now; the event itself is used only if Stripe refuses to answer (a key without read access).
+  const org = await loadBillingOrg({ id: organizationId });
+  if (!org) return NextResponse.json({ ok: true, ignored: true, reason: "Unknown school" });
+  const customer = typeof obj?.customer === "string" && obj.customer.startsWith("cus_") ? obj.customer : null;
+  const now = await lookUpSubscription(organizationId, [customer, org.stripeCustomerId]);
+  // Stripe is having trouble: ask it to send this again later rather than trust a possibly stale event.
+  if (!now.ok && now.outage) return NextResponse.json({ ok: false, error: "Stripe unavailable, retry" }, { status: 503 });
+  if (now.ok && now.sub) {
+    await applySubscription(organizationId, now.sub);
+    nextStatus = liveStatus(now.sub.status) ?? undefined;
+  } else if (now.ok) {
+    // Nothing live: over if it ever started; otherwise (a checkout that never completed) leave it unfinished.
+    nextStatus = org.stripeCustomerId || event.type === "customer.subscription.deleted" ? "canceled" : undefined;
+    if (nextStatus) await updateOrganizationSubscription(organizationId, { subscriptionStatus: nextStatus });
+  } else {
+    await recordEvent("error", "subscription webhook", `could not check with Stripe, used the event: ${now.message}`);
+    if (nextStatus && nextStatus !== "canceled" && customer) {
+      const isSub = event.type?.startsWith("customer.subscription.");
+      await applySubscription(organizationId, { id: "", status: nextStatus, customer, items: obj?.items, trial_end: isSub ? obj?.trial_end : undefined, cancel_at_period_end: isSub ? obj?.cancel_at_period_end : true });
+    } else if (nextStatus) {
+      await updateOrganizationSubscription(organizationId, { subscriptionStatus: nextStatus });
     }
   }
 
   // Why a school canceled (Stripe's billing portal asks when "cancellation reasons" is turned on).
   const cd = obj?.cancellation_details;
   const canceling = event.type === "customer.subscription.deleted" || obj?.cancel_at_period_end === true;
-  if ((event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") && canceling) {
+  // Not when it's about an old subscription and the school has a new one.
+  const aboutCurrent = !now.ok || !now.sub || (now.sub.id === obj?.id && !!now.sub.cancel_at_period_end);
+  if ((event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") && canceling && aboutCurrent) {
     const upd: Record<string, string | null> = {
       canceled_at: new Date(typeof obj?.canceled_at === "number" ? obj.canceled_at * 1000 : Date.now()).toISOString(),
     };
@@ -171,16 +169,6 @@ export async function POST(req: Request) {
     const { error } = await createServiceClient().from("organizations").update(upd).eq("id", organizationId);
     if (error) { console.error("[billing/webhook] could not save cancellation", error.message); await recordEvent("error", "subscription webhook", `could not save cancellation: ${error.message}`); }
   }
-  // They changed their mind before the period ended: clear it.
-  if (event.type === "customer.subscription.updated" && obj?.cancel_at_period_end === false && obj?.status !== "canceled") {
-    await createServiceClient().from("organizations").update({ canceled_at: null, cancel_reason: null, cancel_comment: null }).eq("id", organizationId).not("canceled_at", "is", null);
-  }
-
-  await updateOrganizationSubscription(organizationId, {
-    planTier,
-    subscriptionStatus: nextStatus,
-  });
-
   return NextResponse.json({
     ok: true,
     eventType: event.type,

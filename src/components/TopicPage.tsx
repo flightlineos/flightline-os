@@ -42,7 +42,7 @@ export default function TopicPage({ t }: { t: Topic }) {
           </Link>
           <div className="flex items-center gap-2 sm:gap-3">
             <Link href="/connect" className="inline-flex items-center whitespace-nowrap rounded-xl border border-line bg-panel px-3 py-2 text-xs font-bold text-ink hover:border-emerald-400/50">Sign In</Link>
-            <Link href="/trial" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-emerald-500 px-3 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 sm:px-4 sm:text-sm"><span className="sm:hidden">Try free</span><span className="hidden sm:inline">Start Free Trial</span><ArrowRight className="h-4 w-4" aria-hidden /></Link>
+            <Link href="/trial/start" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-emerald-500 px-3 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 sm:px-4 sm:text-sm"><span className="sm:hidden">Try free</span><span className="hidden sm:inline">Start Free Trial</span><ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </div>
         </div>
       </header>
@@ -116,7 +116,7 @@ function Ctas() {
   return (
     <div className="mt-7 flex flex-col items-center gap-3">
       <Link href="/demo" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400">Try the live demo <ArrowRight className="h-5 w-5" aria-hidden /></Link>
-      <Link href="/trial" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl border border-line bg-panel px-8 py-3.5 text-sm font-bold text-ink hover:border-emerald-500">Or start your {TRIAL_DAYS}-day free trial</Link>
+      <Link href="/trial/start" className="inline-flex w-full max-w-md items-center justify-center gap-2 rounded-2xl border border-line bg-panel px-8 py-3.5 text-sm font-bold text-ink hover:border-emerald-500">Or start your {TRIAL_DAYS}-day free trial</Link>
       <p className="text-xs text-ink-2"><span className="font-bold text-vfr">Free for {TRIAL_DAYS} days</span> • then from <strong className="text-ink">${PRICE_BASE}/mo</strong> • cancel anytime online</p>
     </div>
   );

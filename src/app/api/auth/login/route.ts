@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
   });
 
   const landing = landingFor(identity.appRole, next);
-  const res = identity.mustChangePassword
+  const res = identity.blocked ? redirectTo(req, "/activate") : identity.mustChangePassword
     ? redirectTo(req, "/account/password", { first: "1", next: landing })
     : redirectTo(req, landing);
   for (const c of buildSessionCookies(token, { devInsecure: isDevAuthEnabled() })) res.headers.append("Set-Cookie", c);

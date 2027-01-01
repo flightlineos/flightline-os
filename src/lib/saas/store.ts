@@ -21,6 +21,7 @@ export type SaasOrganization = {
   monthlyPriceCents: number;
   contactEmail: string;
   createdAt: string;
+  stripeCustomerId?: string | null;
 };
 
 export type UserProfileRecord = {
@@ -115,6 +116,7 @@ function mapOrgRow(r: Record<string, unknown>): SaasOrganization {
     monthlyPriceCents: Number(r.monthly_price_cents ?? planFor(r.plan_tier as string).priceMonthly * 100),
     contactEmail: String(r.contact_email ?? ""),
     createdAt: String(r.created_at ?? new Date().toISOString()),
+    stripeCustomerId: (r.stripe_customer_id as string | null) ?? null,
   };
 }
 

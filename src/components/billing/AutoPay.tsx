@@ -6,7 +6,7 @@ import { startAutopay, turnOffAutopay } from "@/lib/payments/actions";
 import type { AutopayInfo } from "@/lib/payments/autopay";
 
 /** Student: save a card once and every flight is paid automatically after check-in. */
-export default function AutoPay({ autopay }: { autopay: AutopayInfo }) {
+export default function AutoPay({ autopay, available }: { autopay: AutopayInfo; available: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<"save" | "off" | null>(null);
@@ -20,7 +20,7 @@ export default function AutoPay({ autopay }: { autopay: AutopayInfo }) {
     });
   }
   function off() {
-    if (!confirm("Turn off auto-pay? Your saved card will be removed and you'll pay for flights yourself.")) return;
+    if (!confirm(available ? "Turn off auto-pay? Your saved card will be removed and you'll pay for flights yourself." : "Remove your saved card?")) return;
     setError(null); setBusy("off");
     start(async () => {
       const r = await turnOffAutopay();
@@ -33,7 +33,14 @@ export default function AutoPay({ autopay }: { autopay: AutopayInfo }) {
   return (
     <div className={`mt-3 rounded-xl border p-3 ${autopay.failed ? "border-amber-500/40 bg-amber-500/10" : "border-line bg-panel-2"}`}>
       <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-3"><Repeat className="h-3.5 w-3.5" aria-hidden /> Auto-pay</p>
-      {autopay.card ? (
+      {!available ? (
+        <>
+          <p className="mt-1 text-sm text-ink-2">Your school isn&apos;t using auto-pay right now, so nothing is charged automatically. Your {autopay.saved} is still saved.</p>
+          <button type="button" onClick={off} disabled={pending} className={`${btn} mt-2 border border-line bg-panel text-ink hover:border-emerald-500`}>
+            {busy === "off" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}Remove card
+          </button>
+        </>
+      ) : autopay.card ? (
         <>
           {autopay.failed ? (
             <p className="mt-1 flex items-start gap-1.5 text-sm text-amber-100"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />Your {autopay.card} was declined on your last flight. Update your card to keep auto-pay on.</p>

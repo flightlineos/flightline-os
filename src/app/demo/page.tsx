@@ -33,7 +33,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
       <header className="border-b border-line bg-panel/70">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
           <Link href="/" className="flex items-center gap-2 font-bold tracking-tight"><Plane className="h-5 w-5 text-emerald-400" aria-hidden /> Flightline OS</Link>
-          <Link href="/trial" className="text-xs font-semibold text-ink-2 hover:text-ink">Start a free trial</Link>
+          <Link href="/trial/start" className="text-xs font-semibold text-ink-2 hover:text-ink">Start a free trial</Link>
         </div>
       </header>
       <div className="mx-auto max-w-3xl px-4 py-12 text-center md:py-16">

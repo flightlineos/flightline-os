@@ -31,7 +31,8 @@ export async function middleware(req: NextRequest) {
     // Never extend a session that was revoked (password changed, member removed).
     const live = await checkMemberSession(session.memberId, session.issuedAt);
     if (live.status === "revoked") return signOut(req);
-    if (live.status === "unknown") return NextResponse.next();
+    // Not renewed while the school is inactive, but kept so /activate works.
+    if (live.status === "unknown" || live.status === "blocked") return NextResponse.next();
     let identity: Awaited<ReturnType<typeof resolveMember>>;
     try {
       identity = await resolveMember(session.memberId);

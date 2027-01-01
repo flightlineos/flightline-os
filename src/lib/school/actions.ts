@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { fail, guard, invalid, type ActionResult } from "@/lib/actions/common";
 import { DEMO_OFF, isDemoTenant } from "@/lib/demo/tenant";
+import { sendAutopayBackOnEmails } from "@/lib/email/payments";
 import { requireRole } from "@/lib/session";
 import { createServiceClient } from "@/lib/supabase/service";
 
@@ -16,8 +18,12 @@ export async function setAllowAutopay(input: unknown): Promise<ActionResult> {
     if (!p.success) return invalid(p.error);
     const s = await requireRole("admin");
     if (isDemoTenant(s.locationId)) return fail("DEMO", DEMO_OFF);
-    const { error } = await createServiceClient().from("organizations").update({ allow_autopay: p.data.allow }).eq("tenant_key", s.locationId);
+    // Only a real change from off to on counts, so a double click doesn't email twice.
+    const { data: changed, error } = await createServiceClient().from("organizations").update({ allow_autopay: p.data.allow })
+      .eq("tenant_key", s.locationId).eq("allow_autopay", !p.data.allow).select("id");
     if (error) return fail("DB_ERROR", "Couldn't save that. Please try again.");
+    // Saved cards start being charged again: tell those students.
+    if (p.data.allow && changed?.length) try { after(() => sendAutopayBackOnEmails(s.locationId)); } catch (e) { console.error("[email] could not schedule auto-pay notice", e); }
     revalidatePath("/billing");
     revalidatePath("/");
     return { ok: true };

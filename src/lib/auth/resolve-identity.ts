@@ -1,5 +1,6 @@
 import "server-only";
 import { findMemberCredentials, getMemberById, getOrganizationById, type UserProfileRecord } from "@/lib/saas/store";
+import { accessBlock, type AccessBlock } from "@/lib/saas/access";
 import { createClientForClaims } from "@/lib/supabase/claims";
 import { verifyPassword, normalizeUsername } from "@/lib/auth/password";
 import type { AppRole } from "@/lib/session";
@@ -14,11 +15,13 @@ export type ResolvedIdentity = {
   email?: string;
   name?: string;
   mustChangePassword: boolean;
+  /** Set when the school isn't active: they can sign in, but only reach /activate. */
+  blocked: AccessBlock | null;
 };
 
 /**
  * Username + password sign-in against the SaaS store (src/lib/saas/store.ts).
- * Returns null for unknown users, wrong passwords, suspended members and canceled schools alike,
+ * Returns null for unknown users, wrong passwords and suspended members alike,
  * so callers can't reveal which one it was.
  */
 export async function authenticate(rawUsername: unknown, password: unknown): Promise<ResolvedIdentity | null> {
@@ -40,7 +43,6 @@ export async function resolveMember(memberId: string): Promise<ResolvedIdentity 
 async function toIdentity(member: UserProfileRecord): Promise<ResolvedIdentity | null> {
   if (member.status !== "active") return null;
   const org = await getOrganizationById(member.organizationId);
-  if (org?.subscriptionStatus === "canceled") return null;
   const locationId = org?.tenantKey ?? member.organizationId;
   const email = member.email || undefined;
 
@@ -53,6 +55,7 @@ async function toIdentity(member: UserProfileRecord): Promise<ResolvedIdentity |
     email,
     name: member.fullName || undefined,
     mustChangePassword: Boolean(member.mustChangePassword),
+    blocked: org ? accessBlock({ tenantKey: org.tenantKey, status: org.subscriptionStatus, stripeCustomerId: org.stripeCustomerId }, !!process.env.STRIPE_SECRET_KEY) : null,
   };
 }
 

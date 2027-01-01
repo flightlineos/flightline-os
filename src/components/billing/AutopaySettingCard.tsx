@@ -27,7 +27,7 @@ export default function AutopaySettingCard({ allowed, paymentsOn }: { allowed: b
           <h2 id="autopay-label" className="flex items-center gap-2 text-sm font-bold text-ink"><Repeat className="h-4 w-4 text-emerald-400" aria-hidden /> Let students turn on auto-pay</h2>
           <p className="mt-0.5 text-xs text-ink-3">
             Students who turn it on save a card, and each flight is charged to it automatically after check-in. Stripe&apos;s card fees apply to each charge.
-            {" "}{on ? "Turning this off stops automatic charges right away." : "When it's off, students can still pay by card whenever they choose."}
+            {" "}{on ? "Turning this off stops automatic charges right away." : "When it's off, students can still pay by card whenever they choose. If you turn it back on, students with a card already saved are emailed right away."}
           </p>
           {!paymentsOn && <p className="mt-1 text-xs text-ink-3">Works once online payments are set up above.</p>}
           {error && <p role="alert" className="mt-1 text-xs text-red-300">{error}</p>}
