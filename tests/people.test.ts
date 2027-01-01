@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ContactDetailsSchema, OwnDetailsSchema, normalizePhone } from "../src/lib/people/contact";
+import { ContactDetailsSchema, MedicalSchema, OwnDetailsSchema, normalizePhone } from "../src/lib/people/contact";
 
 test("phone numbers are stored as E.164", () => {
   assert.equal(normalizePhone("(608) 555-1234"), "+16085551234");
@@ -32,4 +32,11 @@ test("phone display", async () => {
   assert.equal(formatPhone("+442079460958"), "+442079460958");
   assert.equal(formatPhone(""), "");
   assert.equal(formatPhone(null), "");
+});
+
+test("a medical can be updated or cleared, but not set to nonsense", () => {
+  assert.equal(MedicalSchema.safeParse({ medicalClass: "3rd Class", medicalExpiresAt: "2028-02-29" }).success, true);
+  assert.equal(MedicalSchema.safeParse({ medicalClass: "", medicalExpiresAt: "" }).success, true);
+  for (const bad of ["2027-02-29", "soon", "02/03/2027"]) assert.equal(MedicalSchema.safeParse({ medicalClass: "", medicalExpiresAt: bad }).success, false, bad);
+  assert.equal(MedicalSchema.safeParse({ medicalClass: "9th Class", medicalExpiresAt: "" }).success, false);
 });

@@ -61,7 +61,7 @@ export default async function TrialPage({
               </p>
               <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">Put your flight school on autopilot.</h1>
               <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-ink-2 sm:text-lg">
-                Scheduling, automatic billing, online payments, maintenance and training records in one app. You can be up and running the same afternoon.
+                Scheduling, automatic billing, online payments, maintenance and training records in one app. You can be up and running the same afternoon. An AI setup helper answers your questions along the way.
               </p>
               <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link href="/trial/start" className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-emerald-500 px-8 text-base font-bold text-canvas hover:bg-emerald-400">

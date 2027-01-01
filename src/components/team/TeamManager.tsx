@@ -2,10 +2,10 @@
 
 import { useCallback, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AtSign, Bell, Calendar, CheckCircle2, FileText, IdCard, KeyRound, Pencil, Phone, Search, ShieldCheck, Trash2, Upload, UserPlus, X } from "lucide-react";
+import { AtSign, CheckCircle2, FileText, IdCard, KeyRound, Pencil, Phone, Search, ShieldCheck, Trash2, Upload, UserPlus, X } from "lucide-react";
 import type { AppRole } from "@/lib/session";
 import type { UserProfileRecord } from "@/lib/saas/store";
-import { formatPhone } from "@/lib/people/contact";
+import { formatPhone, MEDICAL_CLASSES, type MedicalDetails } from "@/lib/people/contact";
 import SpreadsheetImport, { type ImportResult } from "@/components/import/SpreadsheetImport";
 import { PEOPLE_TEMPLATE, parsePeople, type ImportRole, type PersonImportRow } from "@/lib/import/table";
 
@@ -18,7 +18,6 @@ const ROLES: { value: AppRole; label: string; hint: string }[] = [
 
 export type TeamActionResult = { ok: true } | { ok: false; error: string };
 
-const MED_CLASSES = ["1st Class", "2nd Class", "3rd Class", "BasicMed", "None yet"];
 
 async function uploadDoc(file: File, kind: "medical" | "license") {
   const fd = new FormData();
@@ -45,7 +44,7 @@ export default function TeamManager({
   onToggleStatus: (id: string) => Promise<TeamActionResult>;
   onRemoveMember: (id: string) => Promise<TeamActionResult>;
   onResetPassword: (id: string, temporaryPassword: string) => Promise<TeamActionResult>;
-  onUpdateMember: (id: string, input: { fullName: string; email: string; phone: string }) => Promise<TeamActionResult>;
+  onUpdateMember: (id: string, input: { fullName: string; email: string; phone: string; medical?: MedicalDetails }) => Promise<TeamActionResult>;
   canAddAdmin?: boolean;
   onImportPeople: (rows: PersonImportRow[], sendInvites: boolean) => Promise<ImportResult[]>;
 }) {
@@ -53,7 +52,7 @@ export default function TeamManager({
   const [sendInvites, setSendInvites] = useState(true);
   const parseImport = useCallback((t: string) => parsePeople(t, importRole), [importRole]);
   const [cardMsg, setCardMsg] = useState<{ id: string; text: string; ok: boolean } | null>(null);
-  const [editing, setEditing] = useState<{ id: string; fullName: string; email: string; phone: string } | null>(null);
+  const [editing, setEditing] = useState<{ id: string; fullName: string; email: string; phone: string; medical?: MedicalDetails } | null>(null);
   const router = useRouter();
   const [pending, start] = useTransition();
   const [role, setRole] = useState<AppRole>("student");
@@ -69,8 +68,6 @@ export default function TeamManager({
   const [medicalFile, setMedicalFile] = useState<File | null>(null);
   const [driverLicenseExpiresAt, setDriverLicenseExpiresAt] = useState("");
   const [licenseFile, setLicenseFile] = useState<File | null>(null);
-  const [smsEnabled, setSmsEnabled] = useState(true);
-  const [calendarInvitesEnabled, setCalendarInvitesEnabled] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | AppRole>("all");
 
@@ -133,8 +130,8 @@ export default function TeamManager({
               temporaryPassword,
               phoneE164,
               role,
-              smsEnabled,
-              calendarInvitesEnabled,
+              smsEnabled: true,
+              calendarInvitesEnabled: true,
               certificateNumber: isPilot ? certificateNumber : "",
               medicalClass: isPilot ? medicalClass : undefined,
               medicalExpiresAt: isPilot ? medicalExpiresAt : "",
@@ -208,7 +205,7 @@ export default function TeamManager({
               <label className="block text-xs font-semibold text-ink-2">Medical Certificate</label>
               <div className="flex gap-2">
                 <select value={medicalClass} onChange={(e) => setMedicalClass(e.target.value)} className="liquid-glass-pill h-11 rounded-xl px-2 text-xs font-semibold text-ink">
-                  {MED_CLASSES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  {MEDICAL_CLASSES.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
                 <input type="date" value={medicalExpiresAt} onChange={(e) => setMedicalExpiresAt(e.target.value)} className="liquid-glass-pill h-11 flex-1 rounded-xl px-2 font-mono text-xs text-ink" />
               </div>
@@ -234,11 +231,7 @@ export default function TeamManager({
         {err && <p role="alert" className="rounded-lg bg-red-500/15 px-3 py-2 text-xs font-medium text-red-300">{err}</p>}
         {notice && <p role="status" className="rounded-lg bg-emerald-500/15 px-3 py-2 text-xs font-medium text-emerald-200">{notice}</p>}
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <label className="liquid-glass-pill flex h-10 cursor-pointer items-center gap-2 rounded-xl px-3 text-xs text-ink-2"><input type="checkbox" checked={smsEnabled} onChange={(e) => setSmsEnabled(e.target.checked)} /> <Bell className="h-3.5 w-3.5 text-emerald-400" /> SMS</label>
-            <label className="liquid-glass-pill flex h-10 cursor-pointer items-center gap-2 rounded-xl px-3 text-xs text-ink-2"><input type="checkbox" checked={calendarInvitesEnabled} onChange={(e) => setCalendarInvitesEnabled(e.target.checked)} /> <Calendar className="h-3.5 w-3.5 text-emerald-400" /> .ics</label>
-          </div>
+        <div className="flex justify-end">
           <button type="submit" disabled={pending} className="h-11 rounded-xl bg-emerald-500 px-5 text-sm font-bold text-canvas disabled:opacity-50">
             {pending ? "Saving..." : "Add Person"}
           </button>
@@ -290,7 +283,7 @@ export default function TeamManager({
                   const v = editing;
                   setCardMsg(null);
                   start(async () => {
-                    const r = await onUpdateMember(m.id, { fullName: v.fullName, email: v.email, phone: v.phone });
+                    const r = await onUpdateMember(m.id, { fullName: v.fullName, email: v.email, phone: v.phone, medical: v.medical });
                     if (!r.ok) return setCardMsg({ id: m.id, text: r.error, ok: false });
                     setEditing(null);
                     setCardMsg({ id: m.id, text: "Saved.", ok: true });
@@ -308,6 +301,19 @@ export default function TeamManager({
                 <label className="block text-[11px] font-semibold uppercase tracking-wide text-ink-3">Phone
                   <input type="tel" value={editing.phone} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} placeholder="(608) 555-1234" className="mt-1 h-10 w-full rounded-lg border border-line bg-panel-2 px-3 font-mono text-sm normal-case tracking-normal text-ink focus:border-emerald-500 focus:outline-none" />
                 </label>
+                {editing.medical && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wide text-ink-3">Medical
+                      <select value={editing.medical.medicalClass} onChange={(e) => setEditing({ ...editing, medical: { ...editing.medical!, medicalClass: e.target.value as MedicalDetails["medicalClass"] } })} className="mt-1 h-10 w-full rounded-lg border border-line bg-panel-2 px-3 text-sm normal-case tracking-normal text-ink focus:border-emerald-500 focus:outline-none">
+                        <option value="">Not set</option>
+                        {MEDICAL_CLASSES.map((c) => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                    </label>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wide text-ink-3">Medical expires
+                      <input type="date" value={editing.medical.medicalExpiresAt} onChange={(e) => setEditing({ ...editing, medical: { ...editing.medical!, medicalExpiresAt: e.target.value } })} className="mt-1 h-10 w-full rounded-lg border border-line bg-panel-2 px-2 font-mono text-sm normal-case tracking-normal text-ink focus:border-emerald-500 focus:outline-none" />
+                    </label>
+                  </div>
+                )}
                 <div className="flex gap-2 pt-1">
                   <button type="submit" disabled={pending} className="h-10 rounded-lg bg-emerald-500 px-4 text-sm font-semibold text-canvas hover:bg-emerald-400 disabled:opacity-60">Save</button>
                   <button type="button" onClick={() => setEditing(null)} className="h-10 rounded-lg px-3 text-sm font-semibold text-ink-3 hover:text-ink">Cancel</button>
@@ -343,7 +349,8 @@ export default function TeamManager({
                   type="button"
                   title="Edit details"
                   aria-label={`Edit ${m.fullName}`}
-                  onClick={() => { setCardMsg(null); setEditing({ id: m.id, fullName: m.fullName, email: m.email, phone: formatPhone(m.phoneE164) }); }}
+                  onClick={() => { setCardMsg(null); setEditing({ id: m.id, fullName: m.fullName, email: m.email, phone: formatPhone(m.phoneE164),
+                    medical: m.role === "student" || m.role === "cfi" ? { medicalClass: MEDICAL_CLASSES.find((c) => c === m.medicalClass) ?? "", medicalExpiresAt: m.medicalExpiresAt } : undefined }); }}
                   className="rounded-xl p-1.5 text-ink-3 hover:bg-white/10 hover:text-ink"
                 >
                   <Pencil className="h-4 w-4" />

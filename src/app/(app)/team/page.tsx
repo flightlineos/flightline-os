@@ -16,7 +16,7 @@ import {
   getMemberById,
   updateMemberDetails,
 } from "@/lib/saas/store";
-import { ContactDetailsSchema, normalizePhone } from "@/lib/people/contact";
+import { ContactDetailsSchema, MedicalSchema, type MedicalDetails, normalizePhone } from "@/lib/people/contact";
 import crypto from "node:crypto";
 import { z } from "zod";
 import { isUsernameTaken } from "@/lib/saas/store";
@@ -148,15 +148,17 @@ export default async function TeamPage() {
     }
   }
 
-  async function updateMemberAction(id: string, input: { fullName: string; email: string; phone: string }): Promise<TeamActionResult> {
+  async function updateMemberAction(id: string, input: { fullName: string; email: string; phone: string; medical?: MedicalDetails }): Promise<TeamActionResult> {
     "use server";
     const ctx = await requireTeamManager();
     const p = ContactDetailsSchema.safeParse(input);
     if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Check the details and try again." };
+    const med = input.medical ? MedicalSchema.safeParse(input.medical) : null;
+    if (med && !med.success) return { ok: false, error: med.error.issues[0]?.message ?? "Check the medical date and try again." };
     const blocked = await blockedFor(ctx, id);
     if (blocked) return blocked;
     try {
-      await updateMemberDetails(ctx.organizationId, id, { fullName: p.data.fullName, email: p.data.email, phoneE164: p.data.phone });
+      await updateMemberDetails(ctx.organizationId, id, { fullName: p.data.fullName, email: p.data.email, phoneE164: p.data.phone, medical: med?.data });
       return { ok: true };
     } catch (e) {
       return failure(e);
@@ -210,7 +212,7 @@ export default async function TeamPage() {
 
   return (
     <main className="mx-auto max-w-[110rem] space-y-4 p-3 md:p-4">
-      <div><h1 className="text-xl font-bold text-ink">Users, Profiles & Alerts</h1><p className="text-sm text-ink-3">Create student, CFI, and dispatcher profiles, manage SMS/calendar preferences, or remove access.</p></div>
+      <div><h1 className="text-xl font-bold text-ink">Users, Profiles & Alerts</h1><p className="text-sm text-ink-3">Add students, instructors and staff, update their details, or remove access.</p></div>
       <TeamManager organizationId={organizationId} initialMembers={members} onAddMember={addMemberAction} onToggleStatus={toggleStatusAction} onRemoveMember={removeMemberAction} onResetPassword={resetPasswordAction} onUpdateMember={updateMemberAction} canAddAdmin={session.appRole === "admin"} onImportPeople={importPeopleAction} />
     </main>
   );

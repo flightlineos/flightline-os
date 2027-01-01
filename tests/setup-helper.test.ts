@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { HELPER_INSTRUCTIONS, cleanMessages, describeSnapshot, isHelperLink, setupIssues } from "../src/lib/setup/helper/knowledge";
 import { PLANS } from "../src/lib/saas/plans";
 
@@ -30,4 +31,10 @@ test("only a real conversation ending in a question is accepted", () => {
 test("the prices it quotes match the real plans", () => {
   assert.ok(HELPER_INSTRUCTIONS.includes(`$${PLANS.starter.priceMonthly} a month`) && HELPER_INSTRUCTIONS.includes(`$${PLANS.pro.priceMonthly} a month`));
   assert.ok(HELPER_INSTRUCTIONS.includes(`up to ${PLANS.starter.maxAircraft} airplanes`));
+});
+
+test("it knows the refund guarantee on the homepage, and that there are no text messages", () => {
+  const home = readFileSync(new URL("../src/components/LandingPage.tsx", import.meta.url), "utf8");
+  assert.ok(home.includes("within 30 days of the charge") && HELPER_INSTRUCTIONS.includes("within 30 days of that charge"));
+  assert.ok(HELPER_INSTRUCTIONS.includes("does not send text messages"));
 });

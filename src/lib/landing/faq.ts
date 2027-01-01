@@ -1,6 +1,6 @@
 // Landing page FAQ. Also published to search engines as FAQ data (see the home page), so keep answers plain text.
 export const FAQ: { q: string; a: string }[] = [
-  { q: "How long does setup take?", a: "You can be running the same afternoon. Import your students and airplanes from a spreadsheet, set an hourly rate for each, and you're ready." },
+  { q: "How long does setup take?", a: "You can be running the same afternoon. Import your students and airplanes from a spreadsheet, set an hourly rate for each, and you're ready. If you get stuck, the built-in AI setup helper shows you what's missing and answers your questions." },
   { q: "Is there a contract?", a: "No. It's month to month. An admin can cancel online from the Billing page in a couple of clicks, with no phone call and no one trying to talk you out of it. You keep using Flightline until the end of the month you've paid for. If you ever want a copy of your school's data, just ask, even after you cancel." },
   { q: "Where does the students' money go?", a: "Straight to your own Stripe account, then to your bank. The account is yours, Flightline never holds your money, and we don't take a cut or add a monthly payment fee. You pay only Stripe's standard card fees." },
   { q: "Do we have to use Stripe?", a: "No. Online card payments from students' phones run through your own Stripe account, but they're optional. If you already use Square, Clover or your bank's card machine, keep it, and record each payment in Flightline in a couple of taps. Balances and receipts work the same either way." },

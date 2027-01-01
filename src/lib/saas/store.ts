@@ -463,13 +463,13 @@ export async function setMemberPassword(
 }
 
 /**
- * Name, email and phone. Scoped to organizationId. email === undefined leaves the email alone
+ * Name, email, phone and medical. Scoped to organizationId. medical === undefined leaves it alone; email === undefined leaves the email alone
  * (people editing their own profile can't change it). Mirrors the change onto the Dispatch board.
  */
 export async function updateMemberDetails(
   organizationId: string,
   memberId: string,
-  d: { fullName: string; phoneE164: string; email?: string }
+  d: { fullName: string; phoneE164: string; email?: string; medical?: { medicalClass: string; medicalExpiresAt: string } }
 ): Promise<void> {
   if (!isSupabaseId(organizationId)) {
     const state = readState();
@@ -478,6 +478,7 @@ export async function updateMemberDetails(
     if (d.email && state.members.some((x) => x.id !== memberId && x.email.toLowerCase() === d.email)) throw new StoreError("EMAIL_TAKEN");
     m.fullName = d.fullName; m.phoneE164 = d.phoneE164;
     if (d.email) m.email = d.email;
+    if (d.medical) { m.medicalClass = d.medical.medicalClass || undefined; m.medicalExpiresAt = d.medical.medicalExpiresAt; }
     writeState(state);
     return;
   }
@@ -486,6 +487,7 @@ export async function updateMemberDetails(
   if (error) throw new StoreError("DB_ERROR", error.message);
   if (!mem) throw new StoreError("NOT_FOUND");
   const values: Record<string, unknown> = { full_name: d.fullName, phone_e164: d.phoneE164 || null };
+  if (d.medical) { values.medical_class = d.medical.medicalClass || null; values.medical_expires_at = d.medical.medicalExpiresAt || null; }
   if (d.email) {
     const { data: other, error: e2 } = await svc.from("profiles").select("id").eq("email", d.email).neq("id", mem.profile_id).limit(1);
     if (e2) throw new StoreError("DB_ERROR", e2.message);

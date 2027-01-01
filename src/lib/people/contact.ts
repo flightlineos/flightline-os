@@ -37,4 +37,11 @@ export const ContactDetailsSchema = z.object({
   email: z.string().trim().toLowerCase().max(254).pipe(z.email("Enter a valid email")),
   phone: Phone,
 });
+/** Medical class and expiration for students and instructors. An empty date clears it. */
+export const MEDICAL_CLASSES = ["1st Class", "2nd Class", "3rd Class", "BasicMed", "None yet"] as const;
+export const MedicalSchema = z.object({
+  medicalClass: z.union([z.enum(MEDICAL_CLASSES), z.literal("")]),
+  medicalExpiresAt: z.union([z.iso.date("Enter a real date"), z.literal("")]),
+});
+export type MedicalDetails = z.infer<typeof MedicalSchema>;
 export type ContactDetails = z.infer<typeof ContactDetailsSchema>;
