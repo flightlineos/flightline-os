@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/", 1, "weekly"),
     page("/demo", 0.9, "monthly"),
     page("/trial", 0.9, "monthly"),
+    page("/switching", 0.8, "monthly"),
     ...TOPICS.map((t) => page(`/${t.slug}`, 0.8, "monthly")),
     page("/privacy", 0.2, "yearly"),
     page("/terms", 0.2, "yearly"),

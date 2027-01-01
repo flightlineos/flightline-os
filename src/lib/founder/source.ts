@@ -5,7 +5,7 @@ import { TOPICS } from "@/lib/landing/topics";
 export const SRC_COOKIE = "fl_src";
 export const SRC_MAX_AGE = 90 * 86_400; // seconds
 
-export const TRACKED_PATHS: readonly string[] = ["/", "/demo", "/trial", ...TOPICS.map((t) => `/${t.slug}`)];
+export const TRACKED_PATHS: readonly string[] = ["/", "/demo", "/trial", "/switching", ...TOPICS.map((t) => `/${t.slug}`)];
 
 export type LeadSource = { source: string; campaign: string | null };
 

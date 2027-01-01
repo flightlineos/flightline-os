@@ -99,6 +99,7 @@ export default function TopicPage({ t }: { t: Topic }) {
         <div className="mx-auto max-w-6xl space-y-3 px-4 sm:px-6">
           <nav aria-label="More about Flightline" className="flex flex-wrap gap-x-5 gap-y-2">
             <Link href="/" className="hover:text-ink">Flightline home</Link>
+            <Link href="/switching" className="hover:text-ink">Switching to Flightline</Link>
             {others.map((o) => <Link key={o.slug} href={`/${o.slug}`} className="hover:text-ink">{o.nav}</Link>)}
           </nav>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
