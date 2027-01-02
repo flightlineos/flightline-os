@@ -75,7 +75,7 @@ export default function DemoGuide({ role, initial }: { role: Role; initial: Guid
 
   if (!open) {
     return (
-      <div className="fixed bottom-3 left-3 z-40 flex flex-col items-start gap-2 print:hidden">
+      <div className="fixed bottom-3 left-3 z-40 flex flex-col items-start gap-2 md:group-has-[[data-nav]]/shell:left-20 xl:group-has-[[data-nav=full]]/shell:left-60 print:hidden">
         {toast && <p role="status" className="flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 text-sm font-bold text-canvas shadow-lg"><CheckCircle2 className="h-4 w-4" aria-hidden /> {toast} · {count} of 5{next ? ` · Next: ${STEPS[next].title}` : ""}</p>}
         <button type="button" onClick={() => toggle(true)} className="flex min-h-[44px] items-center gap-2 rounded-full border border-amber-300/50 bg-canvas/95 px-4 text-sm font-bold text-ink shadow-xl backdrop-blur">
           <Compass className="h-4 w-4 text-amber-300" aria-hidden /> {count === 5 ? "Demo guide · 5 of 5" : `Demo guide · ${count} of 5`}
@@ -85,7 +85,7 @@ export default function DemoGuide({ role, initial }: { role: Role; initial: Guid
   }
 
   return (
-    <aside aria-label="Demo guide" className="fixed inset-x-3 bottom-3 z-40 max-h-[75dvh] overflow-y-auto rounded-2xl border border-amber-300/40 bg-canvas/95 p-4 shadow-2xl backdrop-blur sm:inset-x-auto sm:left-4 sm:w-[23rem] print:hidden">
+    <aside aria-label="Demo guide" className="fixed inset-x-3 bottom-3 z-40 max-h-[75dvh] overflow-y-auto rounded-2xl border border-amber-300/40 bg-canvas/95 p-4 shadow-2xl backdrop-blur sm:inset-x-auto sm:left-4 sm:w-[23rem] md:group-has-[[data-nav]]/shell:left-20 xl:group-has-[[data-nav=full]]/shell:left-60 print:hidden">
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300"><Compass className="h-3.5 w-3.5" aria-hidden /> Demo guide</p>

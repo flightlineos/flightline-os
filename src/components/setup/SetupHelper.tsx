@@ -96,7 +96,7 @@ export default function SetupHelper({ issues, schoolKey }: { issues: HelperIssue
   );
   return (
     <aside data-setup-helper="open" aria-label="Setup helper" onKeyDown={(e) => { if (e.key === "Escape") hide(); }}
-      className="fixed inset-0 z-50 m-0 flex flex-col border-line bg-panel sm:left-auto sm:w-[27rem] sm:border-l md:top-12 md:z-30 print:hidden">
+      className="fixed inset-0 z-50 m-0 flex flex-col border-line bg-panel sm:left-auto sm:w-[27rem] sm:border-l md:z-30 print:hidden">
       <header className="flex items-center gap-3 border-b border-line px-4 py-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400"><Plane className="h-5 w-5" aria-hidden /></span>
         <div className="min-w-0 flex-1"><h2 className="font-bold leading-tight text-ink">Setup helper</h2><p className="text-xs text-ink-2">AI assistant. It can&apos;t change your account.</p></div>

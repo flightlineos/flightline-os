@@ -8,7 +8,7 @@ import { buildSessionCookies, readSession, signSession } from "@/lib/session";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const HOME: Record<DemoRole, string> = { admin: "/dispatch", cfi: "/dispatch", student: "/" };
+const HOME: Record<DemoRole, string> = { admin: "/dashboard", cfi: "/dispatch", student: "/" };
 
 /** Demo banner "View as": signs in as the same demo school's admin, instructor or student. Demos only. */
 export async function POST(req: NextRequest) {

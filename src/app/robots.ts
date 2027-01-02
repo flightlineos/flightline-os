@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       disallow: [
-        "/api/", "/hq", "/dispatch", "/flight-line", "/maintenance", "/my-flights", "/pay", "/receipt", "/squawks",
+        "/api/", "/hq", "/dashboard", "/dispatch", "/flight-line", "/maintenance", "/my-flights", "/pay", "/receipt", "/squawks",
         "/student", "/team", "/training", "/account", "/admin", "/billing", "/whoami", "/connect", "/forgot", "/reset",
       ],
     },

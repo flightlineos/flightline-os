@@ -4,6 +4,7 @@ import { hashPassword } from "@/lib/auth/password";
 import { addDays, todayInTz, zonedToUtcMs } from "@/lib/dispatch/time";
 import { ensureSchoolLocation } from "@/lib/saas/location";
 import { createTeamMember, syncAllMembersToDispatch } from "@/lib/saas/store";
+import { allRows } from "@/lib/supabase/all-rows";
 import { createServiceClient } from "@/lib/supabase/service";
 import { DEMO_PREFIX, DEMO_TTL_HOURS } from "./tenant";
 
@@ -20,6 +21,11 @@ const STAFF = [
 // The last one (Noah) isn't in the schedule rotation: he last flew 23 days ago and has nothing booked ("stalled").
 const STUDENTS = ["Jamie Carter", "Avery Brooks", "Riya Patel", "Daniel Kim", "Lena Shaw", "Tomas Reyes", "Emma Walsh", "Ben Okafor", "Noah Fischer"];
 const ROTATION = STUDENTS.length - 1;
+// Certificated pilots who did most of the flying in the two months before, so the dashboard has real history
+// without pushing the student pilots' hours past their checkrides.
+const RENTERS = ["Grace Lin", "Owen Price", "Maya Torres", "Luke Bennett", "Hannah Cole", "Eli Foster"];
+const HISTORY_START = -63;
+const NOAH_LAST = -23;
 const FLEET = [
   { tail: "N172FL", model: "Cessna 172S", rate: 16500, hobbs: 4812.4, tach: 3920.1, to100: 42.6, annualDays: 118 },
   { tail: "N28PA", model: "Piper Archer", rate: 17500, hobbs: 3190.8, tach: 2711.5, to100: 8.4, annualDays: 61 },
@@ -33,7 +39,7 @@ const SLOTS: [number, number, number][] = [[8, 0, 2], [10, 30, 2], [13, 30, 2], 
 const rand = (s: string) => (crypto.createHash("sha256").update(s).digest().readUInt32BE(0) / 2 ** 32);
 
 /**
- * Builds a fresh demo school: staff, students, fleet with rates, ten days of flown and billed flights,
+ * Builds a fresh demo school: staff, students, fleet with rates, two months of flown and billed flights,
  * a week of bookings ahead, payments, and a couple of squawks. Returns the tenant key and the members to
  * sign in as. Everyone's email is on the reserved ".invalid" domain, so nothing could ever be delivered.
  */
@@ -51,7 +57,7 @@ export async function createDemoSchool(): Promise<{ tenantKey: string; members: 
   try {
     await ensureSchoolLocation(tenantKey);
     const passwordHash = await hashPassword(crypto.randomBytes(24).toString("base64url")); // nobody signs in with a password
-    const people = [...STAFF, ...STUDENTS.map((name, i) => ({ key: `stu${i + 1}`, name, role: "student" as const }))];
+    const people = [...STAFF, ...[...STUDENTS, ...RENTERS].map((name, i) => ({ key: `stu${i + 1}`, name, role: "student" as const }))];
     const made = await Promise.all(people.map((p) => {
       const username = `demo-${id}-${p.key}`;
       return createTeamMember({
@@ -99,6 +105,22 @@ export async function createDemoSchool(): Promise<{ tenantKey: string; members: 
         }
       });
     }
+    // The two months before: a school that's been getting busier, flown by the renters.
+    for (let day = HISTORY_START; day < -7; day++) {
+      const date = addDays(today, day);
+      const sunday = new Date(`${date}T12:00:00Z`).getUTCDay() === 0;
+      const busy = 0.24 + 0.2 * ((day - HISTORY_START) / (-7 - HISTORY_START));
+      SLOTS.forEach(([hh, mm, hrs], slot) => {
+        for (let lane = 0; lane < FLEET.length; lane++) {
+          if (day === NOAH_LAST && lane === 0) continue; // the airplane and instructor for Noah's last lesson, below
+          const r = rand(`${id}:h:${day}:${slot}:${lane}`);
+          if (r > (sunday ? busy / 2 : busy)) continue;
+          const start = zonedToUtcMs(date, hh, mm, TZ);
+          const dual = lane < cfis.length;
+          flights.push({ day, start, end: start + hrs * 3600e3, type: dual ? "dual" : "solo", ac: lane, cfi: dual ? lane : null, stu: STUDENTS.length + ((Math.abs(day) + slot + lane) % RENTERS.length), note: dual ? NOTES[Math.floor(r * 1000) % NOTES.length] : "Rental", past: true });
+        }
+      });
+    }
     // One upcoming solo goes to Riya, whose solo endorsement has expired, so the board shows the red warning.
     const riya = flights.find((f) => f.type === "solo" && !f.past && f.day >= 1 && !flights.some((o) => o !== f && o.stu === 2 && o.start < f.end && f.start < o.end));
     if (riya) riya.stu = 2;
@@ -131,9 +153,11 @@ export async function createDemoSchool(): Promise<{ tenantKey: string; members: 
       // The billing trigger writes each flight's charges; then date them to the flight instead of today.
       const { data: cis, error: cErr } = await svc.from("checkins").insert(checkinRows).select("id, created_at");
       if (cErr || !cis) throw new Error(`demo checkins: ${cErr?.message}`);
-      for (let i = 0; i < cis.length; i += 20) {
-        await Promise.all(cis.slice(i, i + 20).map((c) => svc.from("ledger_entries").update({ created_at: c.created_at }).eq("checkin_id", String(c.id))));
-      }
+      const flownAt = new Map(cis.map((c) => [String(c.id), c.created_at]));
+      const { data: charges, error: lErr } = await allRows((a, b) => svc.from("ledger_entries").select("*").eq("ghl_location_id", tenantKey).order("id").range(a, b));
+      if (lErr) throw new Error(`demo charges: ${lErr.message}`);
+      const { error: uErr } = await svc.from("ledger_entries").upsert(charges.map((l) => ({ ...l, created_at: flownAt.get(String(l.checkin_id)) ?? l.created_at })));
+      if (uErr) throw new Error(`demo charge dates: ${uErr.message}`);
       await svc.from("reservations").update({ status: "checked_in" }).in("id", flown.map((x) => x.id));
     }
     // Inspection countdowns are set after the history so "N28PA: 100-hour due soon" stays a warning, not a grounding.
@@ -141,16 +165,25 @@ export async function createDemoSchool(): Promise<{ tenantKey: string; members: 
       current_hobbs: a.hobbsNow, current_tach: a.tachNow, next_100hr_tach: Math.round((a.tachNow + a.to100) * 10) / 10, status: "available", grounded_reason: null,
     }).eq("id", a.id)));
 
-    // ---- payments: most students are paid up to a few days ago, one prepaid, a couple owe money
-    const { data: ledger } = await svc.from("ledger_entries").select("student_id, amount_cents, created_at").eq("ghl_location_id", tenantKey);
-    const payments = students.map((sid, i) => {
-      const cutoff = now - (i % 3) * 86400e3 - 1.5 * 86400e3;
-      const owed = (ledger ?? []).filter((l) => l.student_id === sid && Date.parse(String(l.created_at)) < cutoff).reduce((t, l) => t + Number(l.amount_cents), 0);
-      const amount = i === 2 ? owed + 100000 : owed; // Riya bought a $1,000 block
-      if (amount <= 0 || i === 5) return null;
-      return { ghl_location_id: tenantKey, student_id: sid, kind: "payment", method: i % 3 === 0 ? "cash" : "card", amount_cents: -amount,
-        description: i === 2 ? "Payment · Card · Prepaid block" : `Payment · ${i % 3 === 0 ? "Cash" : "Card"}`, created_by: admin.id, created_at: new Date(cutoff).toISOString() };
-    }).filter((p) => p !== null);
+    // ---- payments: everyone settles up weekly until a few days ago, one prepaid, a couple owe money
+    const { data: ledger } = await allRows((a, b) => svc.from("ledger_entries").select("student_id, amount_cents, created_at").eq("ghl_location_id", tenantKey).order("id").range(a, b));
+    const payments = students.flatMap((sid, i) => {
+      if (i === 5) return []; // Tomas hasn't paid yet
+      // Owen (a renter) stopped paying two weeks ago.
+      const cutoff = now - (i === STUDENTS.length + 1 ? 14 : (i % 3) + 1.5) * 86400e3;
+      const weekly = new Map<number, number>();
+      for (const l of ledger) {
+        const at = Date.parse(String(l.created_at));
+        if (l.student_id !== sid || at >= cutoff) continue;
+        const week = Math.floor((cutoff - at) / (7 * 86400e3));
+        weekly.set(week, (weekly.get(week) ?? 0) + Number(l.amount_cents));
+      }
+      if (i === 2) weekly.set(0, (weekly.get(0) ?? 0) + 100000); // Riya bought a $1,000 block
+      return [...weekly].filter(([, amount]) => amount > 0).map(([week, amount]) => ({
+        ghl_location_id: tenantKey, student_id: sid, kind: "payment", method: i % 3 === 0 ? "cash" : "card", amount_cents: -amount,
+        description: i === 2 && week === 0 ? "Payment · Card · Prepaid block" : `Payment · ${i % 3 === 0 ? "Cash" : "Card"}`, created_by: admin.id, created_at: new Date(cutoff - week * 7 * 86400e3).toISOString(),
+      }));
+    });
     if (payments.length) await svc.from("ledger_entries").insert(payments);
 
     // ---- endorsements: Jamie's solo endorsement runs out soon, Riya's has expired (her solo flights show red)
@@ -202,11 +235,12 @@ export async function createDemoSchool(): Promise<{ tenantKey: string; members: 
     if (pErr) console.error("[demo] prior hours not seeded", pErr.message);
     // Noah: one lesson 23 days ago, nothing since.
     {
-      const start = zonedToUtcMs(addDays(today, -23), 10, 30, TZ);
-      const { data: nr } = await svc.from("reservations").insert({
+      const start = zonedToUtcMs(addDays(today, NOAH_LAST), 10, 30, TZ);
+      const { data: nr, error: nrErr } = await svc.from("reservations").insert({
         ghl_location_id: tenantKey, flight_type: "dual", status: "booked", student_id: students[8], aircraft_id: fleet[0].id, cfi_id: cfis[0],
         start_time: new Date(start).toISOString(), end_time: new Date(start + 2 * 3600e3).toISOString(), estimated_tach_hours: 1.5, notes: "Steep turns & slow flight", created_by: admin.id,
       }).select("id").single();
+      if (nrErr) console.error("[demo] stalled student not seeded", nrErr.message);
       if (nr) {
         await svc.from("checkins").insert({ ghl_location_id: tenantKey, reservation_id: nr.id, hobbs_start: 1000.0, hobbs_end: 1001.4, tach_start: 800.0, tach_end: 801.2, billed_rate_cents: fleet[0].rate, cfi_minutes: 84, checked_in_by: admin.id, created_at: new Date(start + 2 * 3600e3).toISOString() });
         await svc.from("reservations").update({ status: "checked_in" }).eq("id", nr.id);
@@ -214,9 +248,9 @@ export async function createDemoSchool(): Promise<{ tenantKey: string; members: 
       }
       await svc.from("prior_flight_time").insert(prior(8, 12.3, 12.3, 0));
     }
-    // Ben already holds a private certificate and just rents; everyone else is a student pilot.
-    await svc.from("people").update({ certificates_held: ["student"] }).in("id", students.filter((_, i) => i !== 7));
-    await svc.from("people").update({ training_goal: "none", certificates_held: ["private"] }).eq("id", students[7]);
+    // Ben and the renters already hold private certificates; everyone else is a student pilot.
+    await svc.from("people").update({ certificates_held: ["student"] }).in("id", students.filter((_, i) => i !== 7 && i < STUDENTS.length));
+    await svc.from("people").update({ training_goal: "none", certificates_held: ["private"] }).in("id", students.filter((_, i) => i === 7 || i >= STUDENTS.length));
 
     // ---- lesson notes on each student's latest flown lesson, so "Last time" shows on their next flight
     const SAMPLE_NOTES = [
@@ -227,7 +261,7 @@ export async function createDemoSchool(): Promise<{ tenantKey: string; members: 
       { covered: ["Hood work", "Approaches", "Holds"], work_on: "Hold entries. Decide the entry before you reach the fix.", next_up: "VOR approach to KJVL", went_well: null },
     ];
     const lastFlown = new Map<number, { f: Flight; id: string }>();
-    for (const x of flown) if (x.f.cfi !== null) lastFlown.set(x.f.stu, x);
+    for (const x of flown) if (x.f.cfi !== null && x.f.stu < STUDENTS.length) lastFlown.set(x.f.stu, x);
     const noteRows = [...lastFlown.entries()].map(([stu, { f, id: rid }], i) => {
       const n = SAMPLE_NOTES[(stu + i) % SAMPLE_NOTES.length];
       return {

@@ -1,5 +1,6 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
+import { allRows } from "@/lib/supabase/all-rows";
 import type { BillingBasis, FuelBilling } from "./pricing";
 import { getAutopayInfo, type AutopayInfo } from "@/lib/payments/autopay";
 
@@ -67,10 +68,10 @@ export async function loadBillingOverview(locationId: string): Promise<BillingOv
   const since = new Date(Date.now() - 60 * 86_400_000).toISOString();
   const [tz, people, aircraft, ledger, checkins] = await Promise.all([
     timezoneOf(locationId),
-    svc.from("people").select("*").eq("ghl_location_id", locationId).order("full_name"),
+    allRows((a, b) => svc.from("people").select("*").eq("ghl_location_id", locationId).order("full_name").order("id").range(a, b)),
     svc.from("aircraft").select("*").eq("ghl_location_id", locationId).order("tail_number"),
-    svc.from("ledger_entries").select("student_id, amount_cents, created_at, checkin_id").eq("ghl_location_id", locationId),
-    svc.from("checkins").select("id, reservation_id, created_at").eq("ghl_location_id", locationId).gte("created_at", since).order("created_at", { ascending: false }),
+    allRows((a, b) => svc.from("ledger_entries").select("student_id, amount_cents, created_at, checkin_id").eq("ghl_location_id", locationId).order("id").range(a, b)),
+    allRows((a, b) => svc.from("checkins").select("id, reservation_id, created_at").eq("ghl_location_id", locationId).gte("created_at", since).order("created_at", { ascending: false }).order("id").range(a, b)),
   ]);
   if (people.error) throw new Error(`people read failed: ${people.error.message}`);
   if (aircraft.error) throw new Error(`aircraft read failed: ${aircraft.error.message}`);
@@ -144,7 +145,7 @@ export async function loadStudentAccount(locationId: string, studentId: string):
   const [tz, p, e, autopay] = await Promise.all([
     timezoneOf(locationId),
     svc.from("people").select("id, full_name, email, role").eq("ghl_location_id", locationId).eq("id", studentId).maybeSingle(),
-    svc.from("ledger_entries").select("*").eq("ghl_location_id", locationId).eq("student_id", studentId).order("created_at", { ascending: false }),
+    allRows((a, b) => svc.from("ledger_entries").select("*").eq("ghl_location_id", locationId).eq("student_id", studentId).order("created_at", { ascending: false }).order("id").range(a, b)),
     getAutopayInfo(locationId, studentId).catch((): AutopayInfo => ({ allowed: false, card: null, saved: null, failed: false })),
   ]);
   if (!p.data) return null;

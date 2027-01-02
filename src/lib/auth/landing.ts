@@ -6,7 +6,7 @@ export function safeNext(v: unknown): string | null {
 }
 
 export function homeFor(role: AppRole): string {
-  return role === "student" ? "/student" : "/dispatch";
+  return role === "student" ? "/student" : role === "admin" ? "/dashboard" : "/dispatch";
 }
 
 const STUDENT_PATHS = ["/", "/student", "/my-flights", "/squawks", "/account", "/receipt", "/pay"];
@@ -23,6 +23,7 @@ export function canLand(role: AppRole, path: string): boolean {
   if (NEVER_LAND.some((p) => path.startsWith(p))) return false;
   if (role === "student") return STUDENT_PATHS.some((p) => matches(path, p));
   if (matches(path, "/student")) return false;
+  if (matches(path, "/dashboard")) return role === "admin";
   if (STAFF_ONLY_FOR_MANAGERS.some((p) => matches(path, p))) return role === "admin" || role === "dispatcher";
   return true;
 }

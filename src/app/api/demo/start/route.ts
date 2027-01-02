@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     try { after(() => sendDemoLeadAlert(lead.data.firstName, lead.data.email).catch((e) => console.error("[demo] lead alert failed", e))); } catch {}
     const a = demo.members.admin;
     const token = await signSession({ userId: a.id, memberId: a.id, locationId: demo.tenantKey, appRole: "admin", email: a.email, name: a.name });
-    const res = NextResponse.redirect(new URL("/dispatch", appOrigin(req)), 303);
+    const res = NextResponse.redirect(new URL("/dashboard", appOrigin(req)), 303);
     for (const c of buildSessionCookies(token, { devInsecure: isDevAuthEnabled() })) res.headers.append("Set-Cookie", c);
     res.headers.set("Cache-Control", "no-store");
     return res;

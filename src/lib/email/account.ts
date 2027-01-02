@@ -25,7 +25,7 @@ export function welcomeEmailMessage(p: WelcomeInput): EmailMessage {
       : `${p.schoolName} added you to Flightline as ${ROLE[p.role] ?? "a member"}. Sign in to see your schedule.`,
     rows: [["Username", p.username]],
     cta: invite ? { label: "Set your password", url: p.setPasswordUrl! } : { label: "Sign in", url: appUrl(`/connect?u=${encodeURIComponent(p.username)}`) },
-    outro: p.isOwner ? "Have a question? Ask the setup helper on your Dispatch page, or reply to this email."
+    outro: p.isOwner ? "Have a question? Ask the setup helper on your dashboard, or reply to this email."
       : invite ? "Choose a password to finish setting up your account. This link works once and expires in 7 days. After that, use \"Forgot password\" on the sign-in page."
       : "Your school will give you a temporary password. You'll choose your own the first time you sign in.",
     footer: `${p.schoolName} · sent by Flightline`,

@@ -23,7 +23,7 @@ export default async function ActivatePage({ searchParams }: { searchParams: Pro
   if (!org?.block) redirect(homeFor(session.appRole));
   const admin = session.appRole === "admin";
   // They may have paid and Stripe's message is late or lost: ask Stripe before asking them for a card.
-  if (admin && (await syncIfPaid(org, session.email).catch(() => "unknown")) === "open") redirect("/dispatch");
+  if (admin && (await syncIfPaid(org, session.email).catch(() => "unknown")) === "open") redirect("/dashboard");
 
   const plan = PLANS[org.plan];
   const price = `$${plan.priceMonthly}/mo`;

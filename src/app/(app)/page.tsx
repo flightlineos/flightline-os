@@ -3,6 +3,7 @@ import HomeStructuredData from "@/components/HomeStructuredData";
 import { Suspense } from "react";
 import { ChevronRight, ExternalLink, Wallet } from "lucide-react";
 import { redirect } from "next/navigation";
+import { homeFor } from "@/lib/auth/landing";
 import { readBlockedSession, readSession } from "@/lib/session";
 import { createTenantSupabaseClient } from "@/lib/supabase/tenant";
 import type { AirportLite } from "@/lib/dispatch/types";
@@ -34,7 +35,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   if (!session && (await readBlockedSession())) redirect("/activate");
   if (!session) return <><HomeStructuredData /><LandingPage /></>;
   if (session.userId === "dev-owner") redirect("/admin/clients");
-  if (session.appRole !== "student") redirect("/dispatch");
+  if (session.appRole !== "student") redirect(homeFor(session.appRole));
 
   const { supabase, locationId } = await createTenantSupabaseClient();
   const [{ data: rows }, flightsData, account, org, training, lessons, myProgress] = await Promise.all([

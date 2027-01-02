@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
     const before = await loadBillingOrg({ id: orgId });
     if (!before) return go("/activate");
     if (before.block) await applySubscription(orgId, sub);
-    return go(before.status === "canceled" ? "/dispatch" : `/trial?activated=1&school=${encodeURIComponent(before.name)}&icao=${encodeURIComponent(before.homeIcao)}`);
+    return go(before.status === "canceled" ? "/dashboard" : `/trial?activated=1&school=${encodeURIComponent(before.name)}&icao=${encodeURIComponent(before.homeIcao)}`);
   } catch (e) {
     console.error("[billing/return]", e);
     await recordEvent("error", "checkout return", errorText(e));

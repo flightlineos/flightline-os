@@ -43,7 +43,7 @@ async function resume(who: ResolvedIdentity, planTier: "starter" | "pro"): Promi
   if (!org?.block) return no(EMAIL_TAKEN, 409);
   if (org.block === "canceled") return withSession(NextResponse.json({ ok: true, checkoutUrl: "/activate" }), who); // shows the price first
   const paid = await syncIfPaid(org, who.email);
-  if (paid === "open") return withSession(NextResponse.json({ ok: true, checkoutUrl: "/dispatch" }), who);
+  if (paid === "open") return withSession(NextResponse.json({ ok: true, checkoutUrl: "/dashboard" }), who);
   const checkout = paid === "none" ? await createCheckout(org, org.block, who.email) : null;
   return withSession(NextResponse.json({ ok: true, checkoutUrl: checkout?.ok ? checkout.url : "/activate?error=1" }), who);
 }

@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     if (!org?.block) return go("/activate");
     // Never start a second subscription for a school that already has one.
     const now = await syncIfPaid(org, blocked.session.email);
-    if (now === "open") return go("/dispatch");
+    if (now === "open") return go("/dashboard");
     if (now === "unknown") return go("/activate?error=1");
     const c = await createCheckout(org, org.block, blocked.session.email);
     return go(c.ok ? c.url : "/activate?error=1");

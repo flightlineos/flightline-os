@@ -11,8 +11,8 @@ function initials(name: string): string {
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
 }
 
-/** Top-right account button: initials, then a menu with Profile & password and Sign out. */
-export default function ProfileMenu({ name, roleLabel }: { name: string; roleLabel?: string }) {
+/** Account button: initials, then a menu with Profile & password and Sign out. Top right, or at the foot of the sidebar. */
+export default function ProfileMenu({ name, roleLabel, sidebar }: { name: string; roleLabel?: string; sidebar?: "full" | "mini" }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const path = usePathname();
@@ -30,12 +30,13 @@ export default function ProfileMenu({ name, roleLabel }: { name: string; roleLab
   return (
     <div ref={ref} className="relative">
       <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label="Account menu" onClick={() => setOpen((o) => !o)}
-        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full py-1 pl-1 pr-2 text-ink-2 hover:bg-white/5 hover:text-ink">
-        <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full border border-emerald-500/40 bg-emerald-500/15 text-xs font-bold text-emerald-300">{initials(name)}</span>
-        <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+        className={sidebar ? `flex min-h-11 w-full items-center justify-center gap-2.5 rounded-lg px-2 text-ink-2 hover:bg-white/5 hover:text-ink ${sidebar === "full" ? "xl:justify-start" : ""}` : "inline-flex min-h-[40px] items-center gap-1.5 rounded-full py-1 pl-1 pr-2 text-ink-2 hover:bg-white/5 hover:text-ink"}>
+        <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-emerald-500/40 bg-emerald-500/15 text-xs font-bold text-emerald-300">{initials(name)}</span>
+        {sidebar === "full" && <span className="hidden min-w-0 flex-1 truncate text-left text-sm font-semibold text-ink xl:block">{name}</span>}
+        <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform ${open !== !!sidebar ? "rotate-180" : ""} ${sidebar === "full" ? "hidden xl:block" : sidebar ? "hidden" : ""}`} aria-hidden />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full mt-1.5 w-60 rounded-xl border border-line bg-panel p-1.5 shadow-2xl shadow-black/50">
+        <div role="menu" className={`absolute w-60 ${sidebar ? "bottom-full left-0 mb-1.5" : "right-0 top-full mt-1.5"} rounded-xl border border-line bg-panel p-1.5 shadow-2xl shadow-black/50`}>
           <div className="border-b border-line px-3 pb-2 pt-1.5">
             <p className="truncate text-sm font-bold text-ink">{name}</p>
             {roleLabel && <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-ink-3">{roleLabel}</p>}
