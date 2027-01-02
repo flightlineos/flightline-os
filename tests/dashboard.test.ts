@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildAttention, buildTotals, change, inspectionAlert, type FleetCheck, type MoneyEntry } from "../src/lib/dashboard/summary";
+import { afterCheckIn, afterPayment, buildDemoDashboard } from "../src/lib/demo/dashboard";
 import { allRows } from "../src/lib/supabase/all-rows";
 
 const TZ = "America/Chicago", today = "2027-01-01";
@@ -73,4 +74,17 @@ test("allRows keeps reading past the 1,000-row page", async () => {
   const r = await allRows(async (a, b) => ({ data: rows.slice(a, b + 1), error: null }));
   assert.equal(r.data.length, 2300);
   assert.equal((await allRows(async () => ({ data: null, error: { message: "x" } }))).error?.message, "x");
+});
+
+test("homepage sample: totals agree with each other at every step", () => {
+  const sum = (xs: { billedCents: number }[]) => xs.reduce((n, x) => n + x.billedCents, 0);
+  const a = buildDemoDashboard(today, TZ), b = afterCheckIn(a), c = afterPayment(b);
+  for (const d of [a, b, c]) {
+    assert.equal(d.billed.now, sum(d.fleet) + sum(d.instructors));
+    assert.equal(d.owedCents, d.owing.reduce((n, o) => n + o.balanceCents, 0));
+    assert.equal(d.hours.now, Math.round(d.fleet.reduce((n, x) => n + x.hours, 0) * 10) / 10);
+  }
+  assert.equal(b.billed.now - a.billed.now, 38400);
+  assert.ok(a.attention.some((x) => x.key === "waiting") && !b.attention.some((x) => x.key === "waiting"));
+  assert.equal(c.collected.now - b.collected.now, b.owedCents - c.owedCents);
 });

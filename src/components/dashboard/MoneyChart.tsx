@@ -14,8 +14,9 @@ function niceTop(max: number): number {
 }
 
 /** Billed and collected for each of the last 8 weeks. Hover, tap or tab to a week for its exact amounts. */
-export default function MoneyChart({ weeks }: { weeks: WeekBar[] }) {
-  const [on, setOn] = useState<number | null>(null);
+export default function MoneyChart({ weeks, active }: { weeks: WeekBar[]; /** Homepage animation only: the week to point at. */ active?: number | null }) {
+  const [hover, setOn] = useState<number | null>(null);
+  const on = active ?? hover;
   const top = niceTop(Math.max(0, ...weeks.flatMap((w) => [w.billedCents, w.collectedCents])));
   const h = (c: number) => `${(Math.max(0, c) / top) * 100}%`;
   return (
@@ -36,7 +37,7 @@ export default function MoneyChart({ weeks }: { weeks: WeekBar[] }) {
             {[0, 1, 2, 3, 4].map((i) => <div key={i} aria-hidden className={`absolute inset-x-0 border-t ${i ? "border-white/[0.06]" : "border-white/20"}`} style={{ bottom: `${i * 25}%` }} />)}
             <div className="absolute inset-0 flex">
               {weeks.map((w, i) => (
-                <button key={w.to} type="button" onMouseEnter={() => setOn(i)} onMouseLeave={() => setOn(null)} onFocus={() => setOn(i)} onBlur={() => setOn(null)} onClick={() => setOn(i)}
+                <button key={w.to} type="button" data-week={i} onMouseEnter={() => setOn(i)} onMouseLeave={() => setOn(null)} onFocus={() => setOn(i)} onBlur={() => setOn(null)} onClick={() => setOn(i)}
                   aria-label={`${day(w.from)} to ${day(w.to)}: billed ${usd(w.billedCents)}, collected ${usd(w.collectedCents)}`}
                   className={`relative flex h-full flex-1 items-end justify-center gap-0.5 rounded-t-md ${on === i ? "bg-white/[0.05]" : ""}`}>
                   <span className="w-[30%] max-w-6 rounded-t bg-blue-500" style={{ height: h(w.billedCents) }} />

@@ -1,11 +1,10 @@
 "use client";
 
 import StoryMore from "@/components/landing/StoryMore";
-import LocalWeatherMap, { type LocalPayload } from "@/components/dispatch/LocalWeatherMap";
-import { toLandingWeather, type LandingWeather } from "@/lib/weather/landing";
 import DemoDispatchBoard from "@/components/landing/DemoDispatchBoard";
+import DemoDashboard from "@/components/landing/DemoDashboard";
 import DemoDebrief from "@/components/landing/DemoDebrief";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarCheck, Check, CheckCircle2, ChevronDown, ClipboardCheck, GraduationCap, Mail, NotebookPen, Plane, ShieldAlert, ShieldCheck, Sparkles, Wallet, Wrench, X } from "lucide-react";
 import DemoCheckIn from "@/components/landing/DemoCheckIn";
@@ -28,7 +27,7 @@ const STEPS = [
 ];
 
 const FEATURE_GROUPS = [
-  { title: "Get paid", icon: Wallet, items: ["Automatic charges at check-in (Hobbs or tach, wet or dry)", "Student accounts with live balances", "Online card payments to your own Stripe", "Itemized receipts by email", "Payments, credits and refunds tracked"] },
+  { title: "Get paid", icon: Wallet, items: ["Owner dashboard with revenue, hours and balances", "Automatic charges at check-in (Hobbs or tach, wet or dry)", "Student accounts with live balances", "Online card payments to your own Stripe", "Itemized receipts by email", "Payments, credits and refunds tracked"] },
   { title: "Run the day", icon: CalendarCheck, items: ["Dispatch board for every airplane and instructor", "Students book their own flights", "Live METAR/TAF weather and radar", "Weather holds in one tap", "Flights show up in Google, Apple or Outlook Calendar", "Instructors block time from their other calendars", "Phone app for students and instructors, with notifications"] },
   { title: "Train better", icon: GraduationCap, items: ["Lesson notes sent to the student after every flight", "\"Last time\" notes before every lesson", "Checkride progress on every student's phone", "Prior hours count for transfer students", "Flight log download for the student's logbook", "Stalled students flagged before they quit"] },
   { title: "Stay safe & legal", icon: Wrench, items: ["Squawks logged from the ramp, with photos", "Grounding squawks block dispatch", "Solo endorsement and medical expirations tracked", "Solo flights blocked when either has expired", "100-hour and annual countdowns"] },
@@ -46,22 +45,11 @@ const FIT_NO = [
 ];
 
 const INCLUDED = [
-  "Unlimited instructors & students", "Automatic flight billing", "Online card payments",
+  "Unlimited instructors & students", "Owner dashboard", "Automatic flight billing", "Online card payments",
   "Dispatch board & live weather", "Squawks & maintenance tracking", "Lesson notes & endorsement tracking", "Checkride progress for every student", "Email confirmations & reminders", "Support from the founder",
 ];
 
 
-
-/** The landing board shows one field's live weather (La Crosse, WI). */
-const ICAO = "KLSE";
-
-const CATEGORY_TEXT: Record<LandingWeather["flightCategory"], string> = {
-  VFR: "text-vfr",
-  MVFR: "text-mvfr",
-  IFR: "text-ifr",
-  LIFR: "text-lifr",
-  UNKNOWN: "text-ink-3",
-};
 
 
 export default function LandingPage() {
@@ -74,15 +62,6 @@ export default function LandingPage() {
     document.addEventListener("mousedown", onDocClick);
     return () => document.removeEventListener("mousedown", onDocClick);
   }, []);
-  const [wxLoading, setWxLoading] = useState(true);
-  const [wx, setWx] = useState<LandingWeather | null>(null);
-  const handleWeather = useCallback(
-    (payload: LocalPayload | null) => {
-      setWx(toLandingWeather(ICAO, payload));
-      setWxLoading(false);
-    },
-    []
-  );
 
   return (
     <div className="min-h-screen text-ink">
@@ -138,46 +117,26 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+      <section aria-labelledby="dashboard" className="border-b border-line py-14 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="text-center">
+            <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-vfr">Owner dashboard</span>
+            <h2 id="dashboard" className="mt-3 text-2xl font-extrabold text-ink sm:text-4xl">See how your school is doing the moment you sign in</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-sm text-ink-2 sm:text-base">Revenue, hours, balances and anything that needs you today, all on one page. There are no reports to build. Every check-in keeps it up to date.</p>
+          </div>
+          <div className="mt-8"><DemoDashboard /></div>
+        </div>
+      </section>
       <section id="demo" className="border-b border-line py-14">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <div className="text-center">
             <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-vfr">The real app, live</span>
             <h2 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">Run the whole day from one screen</h2>
-            <p className="mx-auto mt-2 max-w-2xl text-sm text-ink-2">Live weather for your field, next to the dispatch board your instructors and dispatchers use. This is the same screen you get on day one of your trial.</p>
+            <p className="mx-auto mt-2 max-w-2xl text-sm text-ink-2">The dispatch board your instructors and dispatchers use, with every airplane, every instructor and live weather for your field.</p>
             <Link href="/demo" className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-vfr hover:underline">Open the full demo school: book, check in, bill <ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </div>
           <div className="liquid-glass mt-8 rounded-3xl p-4 sm:p-6">
-            <div className="rounded-2xl border border-line bg-canvas/95 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                  <span className="whitespace-nowrap font-mono text-xs font-bold uppercase text-ink">Live Weather Feed</span><span className="hidden font-mono text-[10px] font-normal text-ink-3 sm:inline">aviationweather.gov</span>
-                  {wx && <span className={`whitespace-nowrap rounded-md border border-line bg-panel px-2 py-0.5 font-mono text-[11px] font-bold ${CATEGORY_TEXT[wx.flightCategory]}`}>{wx.station} • {wx.flightCategory}</span>}
-                  {wxLoading && <span className="font-mono text-[11px] text-ink-3">Updating…</span>}
-                </div>
-                <span className="font-mono text-[11px] text-ink-3">La Crosse, WI</span>
-              </div>
-              {wx ? (
-                <>
-                  <p className="mt-3 rounded-xl border border-line bg-panel px-3 py-2 font-mono text-xs text-ink-2">{wx.rawMetar}</p>
-                  <div className="mt-3 grid gap-2 sm:grid-cols-3 font-mono text-xs">
-                    <div className="rounded-xl border border-line bg-panel/70 px-3 py-2"><span className="text-ink-3">WIND: </span><strong className="text-ink">{wx.wind}</strong></div>
-                    <div className="rounded-xl border border-line bg-panel/70 px-3 py-2"><span className="text-ink-3">VIS / CLG: </span><strong className="text-ink">{wx.visibility} • {wx.ceiling}</strong></div>
-                    <div className="rounded-xl border border-line bg-panel/70 px-3 py-2"><span className="text-ink-3">TEMP / DEW: </span><strong className="text-ink">{wx.tempDew}</strong></div>
-                  </div>
-                </>
-              ) : (
-                !wxLoading && (
-                  <p role="status" className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 font-mono text-xs text-amber-200">
-                    No current observation for {ICAO}. Check aviationweather.gov before flying.
-                  </p>
-                )
-              )}
-            </div>
-            <div inert className="mt-4 select-none overflow-hidden rounded-2xl border border-line bg-canvas/70"><LocalWeatherMap icao={ICAO} onData={handleWeather} onSelectAirport={() => undefined} /></div>
-            <div className="mt-4">
-              <DemoDispatchBoard />
-            </div>
+            <DemoDispatchBoard />
         </div>
       </div></section>
 

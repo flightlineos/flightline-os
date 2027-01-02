@@ -9,26 +9,30 @@ import MoneyChart from "./MoneyChart";
 const usd = (c: number) => (c < 0 ? "-" : "") + "$" + Math.round(Math.abs(c) / 100).toLocaleString("en-US");
 const hrs = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const card = "liquid-glass min-w-0 rounded-2xl p-4";
+// On the homepage nothing is clickable, and its links and headings shouldn't count as the homepage's own.
+type Kit = { A: React.ComponentType<React.ComponentProps<typeof Link>>; H1: "h1" | "p"; H2: "h2" | "p" };
+const APP: Kit = { A: Link, H1: "h1", H2: "h2" };
+const PREVIEW: Kit = { A: ({ href: _href, children, className }) => <span className={className}>{children}</span>, H1: "p", H2: "p" };
 const TYPE = { dual: "Dual", solo: "Solo", ground: "Ground", sim: "Sim" } as const;
 
-function Tile({ label, value, h, comparable, note, href }: { label: string; value: string; h?: Headline; comparable?: boolean; note?: string; href: string }) {
+function Tile({ kit: { A }, label, value, h, comparable, note, href }: { label: string; value: string; h?: Headline; comparable?: boolean; note?: string; href: string; kit: Kit }) {
   const c = h ? change(h, !!comparable) : null;
   return (
-    <Link href={href} className={`${card} group block hover:border-emerald-500/60`}>
+    <A href={href} className={`${card} group block hover:border-emerald-500/60`}>
       <p className="text-sm font-semibold text-ink-2">{label}</p>
       <p className="mt-1 text-2xl font-extrabold tabular-nums tracking-tight text-ink sm:text-3xl">{value}</p>
       <p className="mt-1 text-xs text-ink-3">
         {c ? <><span className={`font-semibold ${c.dir === "up" ? "text-emerald-300" : c.dir === "down" ? "text-amber-200" : "text-ink-2"}`}>{c.dir === "flat" ? "Same" : `${c.dir === "up" ? "Up" : "Down"} ${c.pct}%`}</span>{c.dir === "flat" ? " as" : " from"} the 30 days before</> : note ?? "Last 30 days"}
       </p>
-    </Link>
+    </A>
   );
 }
 
-function Head({ icon: Icon, title, note, href, link }: { icon: typeof Plane; title: string; note?: string; href?: string; link?: string }) {
+function Head({ kit: { A, H2 }, icon: Icon, title, note, href, link }: { icon: typeof Plane; title: string; note?: string; href?: string; link?: string; kit: Kit }) {
   return (
     <div className="flex min-h-9 items-center justify-between gap-3">
-      <h2 className="flex min-w-0 items-center gap-2 text-base font-bold text-ink"><Icon className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden /> {title}{note && <span className="truncate text-sm font-normal text-ink-3">{note}</span>}</h2>
-      {href && <Link href={href} className="inline-flex min-h-[36px] shrink-0 items-center gap-0.5 text-sm font-semibold text-emerald-400 hover:underline">{link}<ChevronRight className="h-4 w-4" aria-hidden /></Link>}
+      <H2 className="flex min-w-0 items-center gap-2 text-base font-bold text-ink"><Icon className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden /> {title}{note && <span className="truncate text-sm font-normal text-ink-3">{note}</span>}</H2>
+      {href && <A href={href} className="inline-flex min-h-[36px] shrink-0 items-center gap-0.5 text-sm font-semibold text-emerald-400 hover:underline">{link}<ChevronRight className="h-4 w-4" aria-hidden /></A>}
     </div>
   );
 }
@@ -49,7 +53,8 @@ function FleetStatus({ a }: { a: FleetRow }) {
 }
 
 /** The owner's first page: what needs attention, today's flying, and the money. Every number links to where it's managed. */
-export default function DashboardBoard({ data: d, firstName, hour, nowMs, setup }: { data: DashboardData; firstName: string; hour: number; nowMs: number; setup?: React.ReactNode }) {
+export default function DashboardBoard({ data: d, firstName, hour, nowMs, setup, preview = false, chartWeek }: { data: DashboardData; firstName: string; hour: number; nowMs: number; setup?: React.ReactNode; /** Homepage animation. */ preview?: boolean; chartWeek?: number | null }) {
+  const kit = preview ? PREVIEW : APP, { A, H1 } = kit;
   const left = d.todayFlights.filter((f) => f.status === "booked").length;
   const shown = d.todayFlights.length <= 5 ? d.todayFlights : [...d.todayFlights].sort((a, b) => Number(a.status === "checked_in") - Number(b.status === "checked_in") || a.startMs - b.startMs).slice(0, 5).sort((a, b) => a.startMs - b.startMs);
   const busiest = Math.max(1, ...d.weekAhead.map((w) => w.flights));
@@ -57,12 +62,12 @@ export default function DashboardBoard({ data: d, firstName, hour, nowMs, setup 
     <div className="@container space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-ink">Good {hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}{firstName ? `, ${firstName}` : ""}</h1>
+          <H1 className="text-xl font-bold text-ink">Good {hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}{firstName ? `, ${firstName}` : ""}</H1>
           <p className="text-sm text-ink-3">{fmtDateLong(d.today)}</p>
         </div>
         <div className="flex items-center gap-3">
-          <AutoRefresh />
-          <Link href="/dispatch" className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-emerald-500 px-4 text-sm font-bold text-canvas hover:bg-emerald-400">Open Dispatch <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          {!preview && <AutoRefresh />}
+          <A href="/dispatch" className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-emerald-500 px-4 text-sm font-bold text-canvas hover:bg-emerald-400">Open Dispatch <ArrowRight className="h-4 w-4" aria-hidden /></A>
         </div>
       </div>
 
@@ -72,10 +77,10 @@ export default function DashboardBoard({ data: d, firstName, hour, nowMs, setup 
       {!d.hasFlights ? <p className={`${card} text-sm text-ink-2`}>Once you book your first flight, this page shows today&apos;s flying, your revenue, outstanding balances, and anything that needs attention.</p> : <>
       {d.hasHistory ? (
         <section aria-label="Last 30 days" className="grid grid-cols-2 gap-3 @4xl:grid-cols-4">
-          <Tile label="Billed in 30 days" value={usd(d.billed.now)} h={d.billed} comparable={d.comparable} note="After credits and discounts" href="/billing" />
-          <Tile label="Collected in 30 days" value={usd(d.collected.now)} h={d.collected} comparable={d.comparable} note="Payments minus refunds" href="/billing" />
-          <Tile label="Outstanding balances" value={usd(d.owedCents)} note={d.owingCount ? `${d.owingCount} ${d.owingCount === 1 ? "student" : "students"} with a balance` : "Everyone is paid up"} href="/billing" />
-          <Tile label="Hours in 30 days" value={hrs(d.hours.now)} h={d.hours} comparable={d.comparable} note={`${d.flights.now} ${d.flights.now === 1 ? "flight" : "flights"}`} href="/maintenance" />
+          <Tile kit={kit} label="Billed in 30 days" value={usd(d.billed.now)} h={d.billed} comparable={d.comparable} note="After credits and discounts" href="/billing" />
+          <Tile kit={kit} label="Collected in 30 days" value={usd(d.collected.now)} h={d.collected} comparable={d.comparable} note="Payments minus refunds" href="/billing" />
+          <Tile kit={kit} label="Outstanding balances" value={usd(d.owedCents)} note={d.owingCount ? `${d.owingCount} ${d.owingCount === 1 ? "student" : "students"} with a balance` : "Everyone is paid up"} href="/billing" />
+          <Tile kit={kit} label="Hours in 30 days" value={hrs(d.hours.now)} h={d.hours} comparable={d.comparable} note={`${d.flights.now} ${d.flights.now === 1 ? "flight" : "flights"}`} href="/maintenance" />
         </section>
       ) : (
         <p className={`${card} text-sm text-ink-2`}>Revenue, hours and balances show up here after your first check-in.</p>
@@ -83,18 +88,18 @@ export default function DashboardBoard({ data: d, firstName, hour, nowMs, setup 
 
       <div className="grid gap-4 @4xl:grid-cols-2">
         <section aria-label="Needs attention" className={card}>
-          <Head icon={CircleAlert} title="Needs attention" />
+          <Head kit={kit} icon={CircleAlert} title="Needs attention" />
           {d.attention.length === 0 ? (
             <p className="mt-3 flex items-center gap-2 text-sm text-ink-2"><CheckCircle2 className="h-5 w-5 text-emerald-400" aria-hidden /> Nothing needs you right now.</p>
           ) : (
             <ul className="mt-2 divide-y divide-white/10">
               {d.attention.map((a) => (
                 <li key={a.key}>
-                  <Link href={a.href} className="group flex min-h-[56px] items-center gap-3 py-2">
+                  <A href={a.href} className="group flex min-h-[56px] items-center gap-3 py-2">
                     <AlertTriangle className={`h-5 w-5 shrink-0 ${a.tone === "red" ? "text-red-400" : "text-amber-300"}`} aria-label={a.tone === "red" ? "Urgent" : "Soon"} />
                     <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-ink">{a.title}</span><span className="block text-sm text-ink-2">{a.detail}</span></span>
                     <span className="inline-flex shrink-0 items-center text-sm font-semibold text-emerald-400 group-hover:underline">{a.cta}<ChevronRight className="h-4 w-4" aria-hidden /></span>
-                  </Link>
+                  </A>
                 </li>
               ))}
             </ul>
@@ -102,7 +107,7 @@ export default function DashboardBoard({ data: d, firstName, hour, nowMs, setup 
         </section>
 
         <section aria-label="Today" className={card}>
-          <Head icon={Plane} title="Today" note={d.todayFlights.length ? (left ? `${left} of ${d.todayFlights.length} still to check in` : "All checked in") : undefined} href="/dispatch" link="Schedule" />
+          <Head kit={kit} icon={Plane} title="Today" note={d.todayFlights.length ? (left ? `${left} of ${d.todayFlights.length} still to check in` : "All checked in") : undefined} href="/dispatch" link="Schedule" />
           {d.todayFlights.length === 0 ? <p className="mt-3 text-sm text-ink-2">Nothing is booked today.</p> : (
             <ul className="mt-2 divide-y divide-white/10">
               {shown.map((f) => { const s = flightState(f, nowMs); return (
@@ -119,17 +124,17 @@ export default function DashboardBoard({ data: d, firstName, hour, nowMs, setup 
       </div>
 
       <div className="grid gap-4 @4xl:grid-cols-3">
-        {d.hasHistory && <section aria-label="Billed and collected by week" className={`${card} @4xl:col-span-2`}><MoneyChart weeks={d.weeks} /></section>}
+        {d.hasHistory && <section aria-label="Billed and collected by week" className={`${card} @4xl:col-span-2`}><MoneyChart weeks={d.weeks} active={chartWeek} /></section>}
         <section aria-label="Next 7 days" className={`${card} ${d.hasHistory ? "" : "@4xl:col-span-3"}`}>
-          <Head icon={CalendarDays} title="Next 7 days" note={`${d.weekAhead.reduce((n, w) => n + w.flights, 0)} booked`} />
+          <Head kit={kit} icon={CalendarDays} title="Next 7 days" note={`${d.weekAhead.reduce((n, w) => n + w.flights, 0)} booked`} />
           <ul className="mt-2">
             {d.weekAhead.map((w, i) => (
               <li key={w.date}>
-                <Link href={`/dispatch?date=${w.date}`} className="group flex min-h-[36px] items-center gap-3 text-sm">
+                <A href={`/dispatch?date=${w.date}`} className="group flex min-h-[36px] items-center gap-3 text-sm">
                   <span className="w-20 shrink-0 text-ink-2 group-hover:text-ink">{i === 0 ? "Today" : new Date(`${w.date}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).replace(",", "")}</span>
                   <span aria-hidden className="h-2.5 flex-1 rounded-full bg-white/[0.06]"><span className="block h-full rounded-full bg-emerald-500" style={{ width: `${(w.flights / busiest) * 100}%` }} /></span>
                   <span className="w-6 shrink-0 text-right font-mono font-semibold tabular-nums text-ink">{w.flights}<span className="sr-only"> booked</span></span>
-                </Link>
+                </A>
               </li>
             ))}
           </ul>
@@ -138,8 +143,8 @@ export default function DashboardBoard({ data: d, firstName, hour, nowMs, setup 
 
       <div className="grid gap-4 @4xl:grid-cols-3">
         <section aria-label="Airplanes" className={`${card} @4xl:col-span-2`}>
-          <Head icon={Plane} title="Airplanes" note="last 30 days" href="/maintenance" link="Fleet" />
-          {d.fleet.length === 0 ? <p className="mt-3 text-sm text-ink-2">No airplanes yet. <Link href="/maintenance" className="font-semibold text-emerald-400 underline">Add your first one</Link>.</p> : (
+          <Head kit={kit} icon={Plane} title="Airplanes" note="last 30 days" href="/maintenance" link="Fleet" />
+          {d.fleet.length === 0 ? <p className="mt-3 text-sm text-ink-2">No airplanes yet. <A href="/maintenance" className="font-semibold text-emerald-400 underline">Add your first one</A>.</p> : (
             <table className="mt-2 w-full text-left text-sm">
               <thead className="text-xs text-ink-3"><tr><th className="py-2 font-semibold">Airplane</th><th className="py-2 pl-2 text-right font-semibold">Hours</th><th className="py-2 pl-2 text-right font-semibold">Billed</th><th className="hidden py-2 pl-2 text-right font-semibold sm:table-cell">To 100-hour</th><th className="hidden py-2 pl-6 font-semibold sm:table-cell">Status</th></tr></thead>
               <tbody className="divide-y divide-white/10 border-t border-white/10">
@@ -157,11 +162,11 @@ export default function DashboardBoard({ data: d, firstName, hour, nowMs, setup 
           )}
         </section>
 
-        <section aria-label="Balances" className={card}>
-          <Head icon={Wallet} title="Outstanding balances" href="/billing" link="Billing" />
+        <section aria-label="Outstanding balances" className={card}>
+          <Head kit={kit} icon={Wallet} title="Outstanding balances" href="/billing" link="Billing" />
           {d.owing.length === 0 ? <p className="mt-3 text-sm text-ink-2">Everyone is paid up.</p> : (
             <ul className="mt-2 divide-y divide-white/10">
-              {d.owing.map((s) => <li key={s.id}><Link href={`/billing/students/${s.id}`} className="group flex min-h-[44px] items-center justify-between gap-3 text-sm"><span className="truncate font-semibold text-ink group-hover:underline">{s.name}</span><span className="font-mono font-semibold tabular-nums text-amber-200">{usd(s.balanceCents)}</span></Link></li>)}
+              {d.owing.map((s) => <li key={s.id}><A href={`/billing/students/${s.id}`} className="group flex min-h-[44px] items-center justify-between gap-3 text-sm"><span className="truncate font-semibold text-ink group-hover:underline">{s.name}</span><span className="font-mono font-semibold tabular-nums text-amber-200">{usd(s.balanceCents)}</span></A></li>)}
             </ul>
           )}
           {d.owingCount > d.owing.length && <p className="mt-2 text-xs text-ink-3">and {d.owingCount - d.owing.length} more</p>}
@@ -170,7 +175,7 @@ export default function DashboardBoard({ data: d, firstName, hour, nowMs, setup 
 
       <div className="grid gap-4 @4xl:grid-cols-3">
         <section aria-label="Instructors" className={`${card} @4xl:col-span-2`}>
-          <Head icon={Users} title="Instructors" note="last 30 days" href="/team" link="People" />
+          <Head kit={kit} icon={Users} title="Instructors" note="last 30 days" href="/team" link="People" />
           {d.instructors.length === 0 ? <p className="mt-3 text-sm text-ink-2">No instructors yet.</p> : (
             <table className="mt-2 w-full text-left text-sm">
               <thead className="text-xs text-ink-3"><tr><th className="py-2 font-semibold">Instructor</th><th className="py-2 pl-2 text-right font-semibold">Hours taught</th><th className="py-2 pl-2 text-right font-semibold">Billed</th><th className="py-2 pl-2 text-right font-semibold">Next 7 days</th></tr></thead>
@@ -182,7 +187,7 @@ export default function DashboardBoard({ data: d, firstName, hour, nowMs, setup 
         </section>
 
         <section aria-label="Students to call" className={card}>
-          <Head icon={Phone} title="Students to call" href="/training" link="Training" />
+          <Head kit={kit} icon={Phone} title="Students to call" href="/training" link="Training" />
           <p className="mt-1 text-xs text-ink-3">No lesson in 14 days and nothing booked.</p>
           {d.toCall.length === 0 ? <p className="mt-3 text-sm text-ink-2">{d.activeStudents ? `All ${d.activeStudents} active students are flying or booked.` : "No students yet."}</p> : (
             <ul className="mt-2 divide-y divide-white/10">
